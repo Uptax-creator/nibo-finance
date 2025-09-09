@@ -1,0 +1,289 @@
+{
+  "name": "Component 3 - API Nibo Definitivo v1.0",
+  "description": "Component 3 definitivo - API Nibo funcional baseada na configuração que funciona",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "component3-v1/nibo",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook_component3_v1",
+      "name": "Webhook Component 3 v1",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-1200, 2000],
+      "webhookId": "component3-v1-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// COMPONENT 3 v1.0 - Router Principal\nconsole.log('=== COMPONENT 3 v1.0 ROUTER ===');\nconsole.log('Input:', JSON.stringify($json));\n\nconst userInput = ($json.chatInput || $json.message || '').toLowerCase().trim();\nconst action = $json.action || 'list_accounts';\n\n// Determinar operação baseada na entrada\nlet operation = 'list_accounts';\nif (userInput.includes('extrato') || userInput.includes('statement') || action === 'get_statement') {\n  operation = 'get_statement';\n} else if (userInput.includes('selecionar') || userInput.match(/\\d+/) || action === 'select_account') {\n  operation = 'select_account';\n}\n\nconsole.log('Component 3 v1 Operation:', operation);\n\nreturn [{\n  operation: operation,\n  userInput: userInput,\n  timestamp: new Date().toISOString(),\n  account_id: $json.account_id || 'f1760167-02c5-45a8-a750-96ff384330d4',\n  start_date: $json.start_date || '2020-01-01',\n  end_date: $json.end_date || '2020-01-31',\n  apitoken: $json.apitoken || '1111111111111111111111111112'\n}];"
+      },
+      "id": "router_v1",
+      "name": "Router v1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-1000, 2000]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "list_accounts",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "get_statement",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "select_account",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "fallbackOutput": "extra"
+      },
+      "id": "switch_v1",
+      "name": "Switch v1",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [-800, 2000]
+    },
+    {
+      "parameters": {
+        "url": "https://api.nibo.com.br/empresas/v1/accounts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apitoken",
+              "value": "={{ $json.apitoken }}"
+            },
+            {
+              "name": "accept",
+              "value": "application/json"
+            },
+            {
+              "name": "user-agent",
+              "value": "N8N-Component3-v1/1.0"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000,
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "list_accounts_v1",
+      "name": "List Accounts v1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-600, 1900]
+    },
+    {
+      "parameters": {
+        "url": "=https://api.nibo.com.br/empresas/v1/accounts/{{ $json.account_id }}/views/statement",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "startDate",
+              "value": "={{ $json.start_date }}"
+            },
+            {
+              "name": "endDate",
+              "value": "={{ $json.end_date }}"
+            },
+            {
+              "name": "$orderby",
+              "value": "transactionDate"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apitoken",
+              "value": "={{ $json.apitoken }}"
+            },
+            {
+              "name": "accept",
+              "value": "application/json"
+            },
+            {
+              "name": "user-agent",
+              "value": "N8N-Component3-v1/1.0"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000,
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "get_statement_v1",
+      "name": "Get Statement v1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-600, 2000]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ACCOUNT SELECTOR v1\nconsole.log('=== ACCOUNT SELECTOR v1 ===');\n\nconst userInput = $json.userInput;\nlet selectedAccountId = 'f1760167-02c5-45a8-a750-96ff384330d4';\nlet accountName = '1.2.1.Bradesco - C/C';\n\n// Contas disponíveis (baseadas nos dados reais)\nconst accounts = [\n  { id: 'f1760167-02c5-45a8-a750-96ff384330d4', name: '1.2.1.Bradesco - C/C', number: 1 },\n  { id: 'd4d1965c-a41f-46d7-a0e5-8c36e8ea5b7a', name: 'Bradesco POUPANÇA', number: 2 },\n  { id: '51621850-3210-45b6-b077-6d9ddc3f5573', name: '1.3.2.Bradesco Aplicação Automática', number: 3 },\n  { id: '7cfa8c2c-72c7-485d-82e2-ae3b3f50a758', name: '1.1.1.Fundo de Caixa', number: 4 }\n];\n\n// Extrair número se fornecido\nconst accountMatch = userInput.match(/\\d+/);\nif (accountMatch) {\n  const accountNumber = parseInt(accountMatch[0]);\n  const selected = accounts.find(acc => acc.number === accountNumber);\n  if (selected) {\n    selectedAccountId = selected.id;\n    accountName = selected.name;\n  }\n}\n\nreturn [{\n  success: true,\n  component: 'component3_v1',\n  operation: 'select_account',\n  account_id: selectedAccountId,\n  account_name: accountName,\n  message: `✅ Component 3 v1: Conta selecionada ${accountName}`,\n  timestamp: new Date().toISOString()\n}];"
+      },
+      "id": "account_selector_v1",
+      "name": "Account Selector v1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-600, 2100]
+    },
+    {
+      "parameters": {
+        "jsCode": "// PROCESS ACCOUNTS v1\nconsole.log('=== PROCESS ACCOUNTS v1 ===');\nconsole.log('API Response received');\n\nlet accounts = [];\nlet message = '';\nlet success = false;\n\ntry {\n  if ($json.error) {\n    message = `❌ Component 3 v1 ERROR: ${$json.error.message}\\nCódigo: ${$json.error.httpCode}`;\n  } else if ($json.items && Array.isArray($json.items)) {\n    // Processar contas bancárias\n    const bankAccounts = $json.items.filter(account => \n      account.type === 'BankAccount' && \n      !account.isArchived &&\n      account.isReconcilable\n    );\n    \n    accounts = bankAccounts.map((account, index) => ({\n      number: index + 1,\n      id: account.id,\n      name: account.name,\n      openBalance: account.openBalance || 0,\n      bankNumber: account.bankNumber || 'N/A'\n    }));\n    \n    success = true;\n    \n    message = `🎉 Component 3 v1.0 SUCCESS! ${accounts.length} contas carregadas:\\n\\n` +\n              accounts.slice(0, 5).map(acc => \n                `${acc.number}. 🏦 ${acc.name}\\n   💰 R$ ${acc.openBalance.toFixed(2)}\\n`\n              ).join('\\n') +\n              '\\n✅ API NIBO FUNCIONANDO PERFEITAMENTE!';\n  } else {\n    message = '❌ Component 3 v1: Formato inesperado';\n  }\n} catch (error) {\n  message = `❌ Component 3 v1 ERROR: ${error.message}`;\n}\n\nconst response = {\n  success: success,\n  component: 'component3_v1',\n  operation: 'list_accounts',\n  accounts: accounts,\n  totalAccounts: accounts.length,\n  message: message,\n  timestamp: new Date().toISOString(),\n  version: 'v1.0',\n  status: success ? 'FUNCIONANDO' : 'COM_PROBLEMAS'\n};\n\nreturn [response];"
+      },
+      "id": "process_accounts_v1",
+      "name": "Process Accounts v1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-400, 1900]
+    },
+    {
+      "parameters": {
+        "jsCode": "// PROCESS STATEMENT v1\nconsole.log('=== PROCESS STATEMENT v1 ===');\n\nlet transactions = [];\nlet message = '';\nlet success = false;\n\ntry {\n  if ($json.error) {\n    message = `❌ Component 3 v1 STATEMENT ERROR: ${$json.error.message}`;\n  } else if ($json.items && Array.isArray($json.items)) {\n    transactions = $json.items.map((entry, index) => ({\n      id: entry.id || `entry_${index}`,\n      date: entry.transactionDate ? entry.transactionDate.slice(0, 10) : 'N/A',\n      description: entry.description || 'Sem descrição',\n      value: parseFloat(entry.value || 0)\n    }));\n    \n    const totalCredits = transactions.filter(t => t.value > 0).reduce((sum, t) => sum + t.value, 0);\n    const totalDebits = transactions.filter(t => t.value < 0).reduce((sum, t) => sum + Math.abs(t.value), 0);\n    \n    success = true;\n    message = `🎉 Component 3 v1 STATEMENT SUCCESS!\\n${transactions.length} lançamentos encontrados\\n\\n` +\n              `💰 Total Créditos: R$ ${totalCredits.toFixed(2)}\\n` +\n              `💸 Total Débitos: R$ ${totalDebits.toFixed(2)}\\n\\n` +\n              `✅ EXTRATO FUNCIONANDO PERFEITAMENTE!`;\n  } else {\n    message = '❌ Component 3 v1: Sem lançamentos no período';\n  }\n} catch (error) {\n  message = `❌ Component 3 v1 STATEMENT ERROR: ${error.message}`;\n}\n\nreturn [{\n  success: success,\n  component: 'component3_v1',\n  operation: 'get_statement',\n  transactions: transactions,\n  message: message,\n  timestamp: new Date().toISOString(),\n  version: 'v1.0'\n}];"
+      },
+      "id": "process_statement_v1",
+      "name": "Process Statement v1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-400, 2000]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "merge_v1",
+      "name": "Merge v1",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [-200, 2000]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "respond_v1",
+      "name": "Respond v1",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [0, 2000]
+    }
+  ],
+  "connections": {
+    "Webhook Component 3 v1": {
+      "main": [[{
+        "node": "Router v1",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Router v1": {
+      "main": [[{
+        "node": "Switch v1",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Switch v1": {
+      "main": [
+        [{
+          "node": "List Accounts v1",
+          "type": "main",
+          "index": 0
+        }],
+        [{
+          "node": "Get Statement v1",
+          "type": "main",
+          "index": 0
+        }],
+        [{
+          "node": "Account Selector v1",
+          "type": "main",
+          "index": 0
+        }]
+      ]
+    },
+    "List Accounts v1": {
+      "main": [[{
+        "node": "Process Accounts v1",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Get Statement v1": {
+      "main": [[{
+        "node": "Process Statement v1",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Account Selector v1": {
+      "main": [[{
+        "node": "Merge v1",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Process Accounts v1": {
+      "main": [[{
+        "node": "Merge v1",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Process Statement v1": {
+      "main": [[{
+        "node": "Merge v1",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Merge v1": {
+      "main": [[{
+        "node": "Respond v1",
+        "type": "main",
+        "index": 0
+      }]]
+    }
+  }
+}

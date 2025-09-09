@@ -1,0 +1,202 @@
+{
+  "name": "Component 4 - Reconciliation Engine",
+  "description": "Motor de conciliação que compara dados do PDF com API Nibo",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "component4/reconcile",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook_reconciliation",
+      "name": "Webhook Reconciliation",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-800, 400],
+      "webhookId": "component4-reconciliation"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Preparar dados para conciliação\nconst month = $json.month || 'Janeiro';\nconst year = $json.year || '2020';\nconst accountId = $json.accountId || 'f1760167-02c5-45a8-a750-96ff384330d4';\nconst tolerance = $json.tolerance || { days: 0, value: 0.01 };\n\n// Determinar período\nconst monthMap = {\n  'Janeiro': '01', 'Fevereiro': '02', 'Março': '03', 'Abril': '04',\n  'Maio': '05', 'Junho': '06', 'Julho': '07', 'Agosto': '08',\n  'Setembro': '09', 'Outubro': '10', 'Novembro': '11', 'Dezembro': '12'\n};\n\nconst monthNum = monthMap[month] || '01';\nconst startDate = `${year}-${monthNum}-01`;\nconst lastDay = new Date(year, parseInt(monthNum), 0).getDate();\nconst endDate = `${year}-${monthNum}-${lastDay}`;\n\nreturn [{\n  month: month,\n  year: year,\n  accountId: accountId,\n  startDate: startDate,\n  endDate: endDate,\n  tolerance: tolerance,\n  pdfPath: `zprojects/nibo_finance/movimento_pdf/${year}_pdf/${month} ${year}.pdf`\n}];"
+      },
+      "id": "prepare_reconciliation",
+      "name": "Prepare Reconciliation",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-600, 400]
+    },
+    {
+      "parameters": {
+        "url": "=https://primary-production-56785.up.railway.app/webhook/component2/analyze-pdf",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "pdfPath",
+              "value": "={{ $json.pdfPath }}"
+            },
+            {
+              "name": "accountId",
+              "value": "={{ $json.accountId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "call_pdf_analyzer",
+      "name": "Call PDF Analyzer",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 5,
+      "position": [-400, 300],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "url": "=https://primary-production-56785.up.railway.app/webhook/component3-simples/nibo",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "action",
+              "value": "get_statement"
+            },
+            {
+              "name": "account_id",
+              "value": "={{ $node.prepare_reconciliation.json.accountId }}"
+            },
+            {
+              "name": "start_date",
+              "value": "={{ $node.prepare_reconciliation.json.startDate }}"
+            },
+            {
+              "name": "end_date",
+              "value": "={{ $node.prepare_reconciliation.json.endDate }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "call_nibo_api",
+      "name": "Call Nibo API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 5,
+      "position": [-400, 500],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Motor de Conciliação\nconst pdfData = $node.call_pdf_analyzer.json;\nconst niboData = $node.call_nibo_api.json;\nconst config = $node.prepare_reconciliation.json;\n\n// Verificar erros\nif (!pdfData.success || !niboData.success) {\n  return [{\n    success: false,\n    error: 'Data Collection Error',\n    pdfError: !pdfData.success ? pdfData.error : null,\n    niboError: !niboData.success ? niboData.error : null\n  }];\n}\n\n// Extrair transações\nconst pdfTransactions = pdfData.extractedData?.transactions || [];\nconst niboTransactions = niboData.transactions || [];\n\n// Função para normalizar data\nconst normalizeDate = (dateStr) => {\n  const date = new Date(dateStr);\n  return date.toISOString().split('T')[0];\n};\n\n// Função para comparar valores com tolerância\nconst compareValues = (val1, val2, tolerance = 0.01) => {\n  return Math.abs(val1 - val2) <= tolerance;\n};\n\n// Arrays para resultados\nconst matched = [];\nconst unmatchedPdf = [...pdfTransactions];\nconst unmatchedNibo = [...niboTransactions];\nconst divergent = [];\n\n// Algoritmo de matching\nfor (let i = unmatchedPdf.length - 1; i >= 0; i--) {\n  const pdfTx = unmatchedPdf[i];\n  const pdfDate = normalizeDate(pdfTx.date);\n  const pdfValue = Math.abs(pdfTx.value);\n  \n  for (let j = unmatchedNibo.length - 1; j >= 0; j--) {\n    const niboTx = unmatchedNibo[j];\n    const niboDate = normalizeDate(niboTx.date);\n    const niboValue = Math.abs(niboTx.value);\n    \n    // Match perfeito: mesma data e valor\n    if (pdfDate === niboDate && compareValues(pdfValue, niboValue, config.tolerance.value)) {\n      matched.push({\n        status: 'MATCHED',\n        pdf: pdfTx,\n        nibo: niboTx,\n        confidence: 1.0\n      });\n      unmatchedPdf.splice(i, 1);\n      unmatchedNibo.splice(j, 1);\n      break;\n    }\n    \n    // Divergência: mesmo valor, datas diferentes (até 2 dias)\n    const daysDiff = Math.abs((new Date(pdfDate) - new Date(niboDate)) / (1000 * 60 * 60 * 24));\n    if (daysDiff <= 2 && compareValues(pdfValue, niboValue, config.tolerance.value)) {\n      divergent.push({\n        status: 'DIVERGENT_DATE',\n        pdf: pdfTx,\n        nibo: niboTx,\n        daysDifference: daysDiff,\n        confidence: 0.8\n      });\n      unmatchedPdf.splice(i, 1);\n      unmatchedNibo.splice(j, 1);\n      break;\n    }\n  }\n}\n\n// Preparar relatório\nconst report = {\n  success: true,\n  component: 'component4_reconciliation',\n  period: {\n    month: config.month,\n    year: config.year,\n    startDate: config.startDate,\n    endDate: config.endDate\n  },\n  account: {\n    id: config.accountId,\n    name: niboData.accountName || 'Bradesco C/C'\n  },\n  summary: {\n    totalPdfTransactions: pdfTransactions.length,\n    totalNiboTransactions: niboTransactions.length,\n    matched: matched.length,\n    unmatchedPdf: unmatchedPdf.length,\n    unmatchedNibo: unmatchedNibo.length,\n    divergent: divergent.length,\n    matchRate: pdfTransactions.length > 0 ? \n      ((matched.length / pdfTransactions.length) * 100).toFixed(2) + '%' : '0%'\n  },\n  details: {\n    matched: matched,\n    unmatchedPdf: unmatchedPdf.map(tx => ({\n      status: 'UNMATCHED_PDF',\n      transaction: tx,\n      confidence: 0\n    })),\n    unmatchedNibo: unmatchedNibo.map(tx => ({\n      status: 'UNMATCHED_NIBO',\n      transaction: tx,\n      confidence: 0\n    })),\n    divergent: divergent\n  },\n  financialSummary: {\n    pdf: {\n      totalCredits: pdfTransactions.filter(t => t.value > 0).reduce((sum, t) => sum + t.value, 0),\n      totalDebits: Math.abs(pdfTransactions.filter(t => t.value < 0).reduce((sum, t) => sum + t.value, 0)),\n      balance: pdfTransactions.reduce((sum, t) => sum + t.value, 0)\n    },\n    nibo: {\n      totalCredits: niboTransactions.filter(t => t.value > 0).reduce((sum, t) => sum + t.value, 0),\n      totalDebits: Math.abs(niboTransactions.filter(t => t.value < 0).reduce((sum, t) => sum + t.value, 0)),\n      balance: niboTransactions.reduce((sum, t) => sum + t.value, 0)\n    }\n  },\n  message: `🔄 Conciliação concluída! Taxa de match: ${matched.length}/${pdfTransactions.length} (${((matched.length / pdfTransactions.length) * 100).toFixed(1)}%)`,\n  timestamp: new Date().toISOString()\n};\n\nreturn [report];"
+      },
+      "id": "reconciliation_engine",
+      "name": "Reconciliation Engine",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-200, 400]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Formatar relatório final\nconst report = $json;\n\n// Criar relatório visual\nlet visualReport = `\n📊 **RELATÓRIO DE CONCILIAÇÃO**\n================================\n\n📅 **Período:** ${report.period.month}/${report.period.year}\n🏦 **Conta:** ${report.account.name}\n\n📈 **RESUMO GERAL**\n-------------------\n• Transações PDF: ${report.summary.totalPdfTransactions}\n• Transações Nibo: ${report.summary.totalNiboTransactions}\n• ✅ Matched: ${report.summary.matched}\n• ❌ Não encontradas no Nibo: ${report.summary.unmatchedPdf}\n• ⚠️ Extras no Nibo: ${report.summary.unmatchedNibo}\n• 🔄 Divergentes: ${report.summary.divergent}\n• 📊 Taxa de Match: ${report.summary.matchRate}\n\n💰 **RESUMO FINANCEIRO**\n-----------------------\n**PDF:**\n• Créditos: R$ ${report.financialSummary.pdf.totalCredits.toFixed(2)}\n• Débitos: R$ ${report.financialSummary.pdf.totalDebits.toFixed(2)}\n• Saldo: R$ ${report.financialSummary.pdf.balance.toFixed(2)}\n\n**NIBO:**\n• Créditos: R$ ${report.financialSummary.nibo.totalCredits.toFixed(2)}\n• Débitos: R$ ${report.financialSummary.nibo.totalDebits.toFixed(2)}\n• Saldo: R$ ${report.financialSummary.nibo.balance.toFixed(2)}\n`;\n\n// Adicionar detalhes das divergências\nif (report.summary.unmatchedPdf > 0) {\n  visualReport += `\\n\n❌ **TRANSAÇÕES APENAS NO PDF (${report.summary.unmatchedPdf}):**\\n`;\n  report.details.unmatchedPdf.forEach((item, idx) => {\n    const tx = item.transaction;\n    visualReport += `${idx + 1}. ${tx.date} | ${tx.description} | R$ ${tx.value.toFixed(2)}\\n`;\n  });\n}\n\nif (report.summary.unmatchedNibo > 0) {\n  visualReport += `\\n\n⚠️ **TRANSAÇÕES APENAS NO NIBO (${report.summary.unmatchedNibo}):**\\n`;\n  report.details.unmatchedNibo.forEach((item, idx) => {\n    const tx = item.transaction;\n    visualReport += `${idx + 1}. ${tx.date} | ${tx.description} | R$ ${tx.value.toFixed(2)}\\n`;\n  });\n}\n\nif (report.summary.divergent > 0) {\n  visualReport += `\\n\n🔄 **TRANSAÇÕES DIVERGENTES (${report.summary.divergent}):**\\n`;\n  report.details.divergent.forEach((item, idx) => {\n    visualReport += `${idx + 1}. PDF: ${item.pdf.date} | Nibo: ${item.nibo.date} | Diferença: ${item.daysDifference} dias | R$ ${item.pdf.value.toFixed(2)}\\n`;\n  });\n}\n\n// Retornar relatório completo\nreturn [{\n  ...report,\n  visualReport: visualReport\n}];"
+      },
+      "id": "format_report",
+      "name": "Format Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [0, 400]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "respond_webhook",
+      "name": "Respond Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [200, 400]
+    }
+  ],
+  "connections": {
+    "webhook_reconciliation": {
+      "main": [
+        [
+          {
+            "node": "prepare_reconciliation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "prepare_reconciliation": {
+      "main": [
+        [
+          {
+            "node": "call_pdf_analyzer",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "call_nibo_api",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "call_pdf_analyzer": {
+      "main": [
+        [
+          {
+            "node": "reconciliation_engine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "call_nibo_api": {
+      "main": [
+        [
+          {
+            "node": "reconciliation_engine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "reconciliation_engine": {
+      "main": [
+        [
+          {
+            "node": "format_report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "format_report": {
+      "main": [
+        [
+          {
+            "node": "respond_webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateId": "component4-reconciliation-engine"
+  },
+  "pinData": {},
+  "versionId": "1.0.0",
+  "triggerCount": 1,
+  "tags": []
+}

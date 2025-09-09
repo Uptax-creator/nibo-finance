@@ -1,0 +1,289 @@
+{
+  "name": "Component 3 - API Nibo Simples (Com Credenciais)",
+  "description": "Component 3 que usa credenciais N8N ou token manual como fallback",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "component3-credencial/nibo",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook_credencial",
+      "name": "Webhook Credencial",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-800, 600],
+      "webhookId": "component3-credencial-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Router com Credenciais N8N + Fallback Manual\nconst userInput = ($json.chatInput || $json.message || '').toLowerCase().trim();\nconst action = $json.action || 'list_accounts';\n\nlet operation = 'list_accounts';\nif (userInput.includes('extrato') || action === 'get_statement') {\n  operation = 'get_statement';\n} else if (userInput.includes('selecionar') || action === 'select_account') {\n  operation = 'select_account';\n}\n\n// Tentar obter token das credenciais N8N, com fallback para manual\nlet apitoken;\ntry {\n  // Primeiro tenta pegar das credenciais N8N\n  apitoken = $credentials('Nibo-OceanDive').apitoken || $credentials('Nibo-OceanDive').token;\n  console.log('Token obtido das credenciais N8N');\n} catch (error) {\n  // Se não conseguir, usa token manual ou padrão\n  apitoken = $json.apitoken || 'CONFIGURE_SEU_TOKEN_AQUI';\n  console.log('Usando token manual/padrão:', apitoken === 'CONFIGURE_SEU_TOKEN_AQUI' ? 'PRECISA CONFIGURAR!' : 'Token manual');\n}\n\nreturn [{\n  operation: operation,\n  userInput: userInput,\n  account_id: $json.account_id || 'f1760167-02c5-45a8-a750-96ff384330d4',\n  start_date: $json.start_date || '2020-01-01',\n  end_date: $json.end_date || '2020-01-31',\n  apitoken: apitoken,\n  token_source: apitoken === $json.apitoken ? 'manual' : 'credential'\n}];"
+      },
+      "id": "router_credencial",
+      "name": "Router Credencial",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-600, 600]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "list_accounts",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "get_statement",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "select_account",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "fallbackOutput": "extra"
+      },
+      "id": "switch_credencial",
+      "name": "Switch Credencial",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [-400, 600]
+    },
+    {
+      "parameters": {
+        "url": "https://api.nibo.com.br/empresas/v1/accounts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apitoken",
+              "value": "={{ $json.apitoken }}"
+            },
+            {
+              "name": "accept",
+              "value": "application/json"
+            },
+            {
+              "name": "user-agent",
+              "value": "N8N-Component3-Credencial/1.0"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000,
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "list_accounts_credencial",
+      "name": "List Accounts Credencial",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-200, 500]
+    },
+    {
+      "parameters": {
+        "url": "=https://api.nibo.com.br/empresas/v1/accounts/{{ $json.account_id }}/views/statement",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "startDate",
+              "value": "={{ $json.start_date }}"
+            },
+            {
+              "name": "endDate",
+              "value": "={{ $json.end_date }}"
+            },
+            {
+              "name": "$orderby",
+              "value": "transactionDate"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apitoken",
+              "value": "={{ $json.apitoken }}"
+            },
+            {
+              "name": "accept",
+              "value": "application/json"
+            },
+            {
+              "name": "user-agent",
+              "value": "N8N-Component3-Credencial/1.0"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000,
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "get_statement_credencial",
+      "name": "Get Statement Credencial",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-200, 600]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Account Selector\nconst userInput = $json.userInput;\nlet selectedAccountId = 'f1760167-02c5-45a8-a750-96ff384330d4';\nlet accountName = '1.2.1.Bradesco - C/C';\n\nconst accounts = [\n  { id: 'f1760167-02c5-45a8-a750-96ff384330d4', name: '1.2.1.Bradesco - C/C', number: 1 },\n  { id: 'd4d1965c-a41f-46d7-a0e5-8c36e8ea5b7a', name: 'Bradesco POUPANÇA', number: 2 },\n  { id: '51621850-3210-45b6-b077-6d9ddc3f5573', name: '1.3.2.Bradesco Aplicação Automática', number: 3 },\n  { id: '7cfa8c2c-72c7-485d-82e2-ae3b3f50a758', name: '1.1.1.Fundo de Caixa', number: 4 }\n];\n\nconst accountMatch = userInput.match(/\\d+/);\nif (accountMatch) {\n  const accountNumber = parseInt(accountMatch[0]);\n  const selected = accounts.find(acc => acc.number === accountNumber);\n  if (selected) {\n    selectedAccountId = selected.id;\n    accountName = selected.name;\n  }\n}\n\nreturn [{\n  success: true,\n  account_id: selectedAccountId,\n  account_name: accountName,\n  message: `Conta selecionada: ${accountName}`\n}];"
+      },
+      "id": "account_selector_credencial",
+      "name": "Account Selector Credencial",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-200, 700]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Process Accounts com indicação de fonte do token\nlet message = '';\nlet accounts = [];\nlet success = false;\nconst tokenSource = $input.first().json.token_source || 'unknown';\n\nif ($json.error) {\n  message = `❌ Erro: ${$json.error.message}\\nCódigo: ${$json.error.httpCode || 'N/A'}`;\n  if ($json.error.httpCode === '401') {\n    message += `\\n\\n🔧 Token inválido!\\n📍 Fonte do token: ${tokenSource}\\n\\n`;\n    if (tokenSource === 'credential') {\n      message += '💡 Verifique a credencial \"Nibo-OceanDive\" no N8N';\n    } else {\n      message += '💡 Verifique o token manual ou configure credencial N8N';\n    }\n  }\n} else if ($json.items && Array.isArray($json.items)) {\n  const bankAccounts = $json.items.filter(account => \n    account.type === 'BankAccount' && \n    !account.isArchived &&\n    account.isReconcilable\n  );\n  \n  accounts = bankAccounts.map((account, index) => ({\n    number: index + 1,\n    id: account.id,\n    name: account.name,\n    openBalance: account.openBalance || 0\n  }));\n  \n  success = true;\n  message = `🎉 SUCESSO! ${accounts.length} contas encontradas:\\n\\n` +\n    accounts.map(acc => \n      `${acc.number}. 🏦 ${acc.name}\\n   💰 R$ ${acc.openBalance.toFixed(2)}`\n    ).join('\\n\\n') +\n    `\\n\\n✅ Token obtido via: ${tokenSource === 'credential' ? '🔐 Credencial N8N' : '📝 Manual'}`;\n} else {\n  message = '❌ Formato inesperado da resposta';\n}\n\nreturn [{\n  success: success,\n  component: 'component3_credencial',\n  operation: 'list_accounts',\n  accounts: accounts,\n  tokenSource: tokenSource,\n  message: message,\n  timestamp: new Date().toISOString()\n}];"
+      },
+      "id": "process_accounts_credencial",
+      "name": "Process Accounts Credencial",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [0, 500]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Process Statement\nlet message = '';\nlet transactions = [];\nlet success = false;\n\nif ($json.error) {\n  message = `❌ Erro no extrato: ${$json.error.message}\\nCódigo: ${$json.error.httpCode || 'N/A'}`;\n  if ($json.error.httpCode === '401') {\n    message += '\\n\\n🔧 Verificar token/credencial';\n  }\n} else if ($json.items && Array.isArray($json.items)) {\n  transactions = $json.items.map((entry, index) => ({\n    id: entry.id || `entry_${index}`,\n    date: entry.transactionDate ? entry.transactionDate.slice(0, 10) : 'N/A',\n    description: entry.description || 'Sem descrição',\n    value: parseFloat(entry.value || 0)\n  }));\n  \n  const totalCredits = transactions.filter(t => t.value > 0).reduce((sum, t) => sum + t.value, 0);\n  const totalDebits = transactions.filter(t => t.value < 0).reduce((sum, t) => sum + Math.abs(t.value), 0);\n  \n  success = true;\n  message = `🎉 EXTRATO SUCCESS! ${transactions.length} lançamentos:\\n\\n` +\n            `💰 Créditos: R$ ${totalCredits.toFixed(2)}\\n` +\n            `💸 Débitos: R$ ${totalDebits.toFixed(2)}\\n\\n` +\n            `✅ Component 3 com credenciais funcionando!`;\n} else {\n  message = '❌ Sem lançamentos no período';\n}\n\nreturn [{\n  success: success,\n  component: 'component3_credencial',\n  operation: 'get_statement',\n  transactions: transactions,\n  message: message,\n  timestamp: new Date().toISOString()\n}];"
+      },
+      "id": "process_statement_credencial",
+      "name": "Process Statement Credencial",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [0, 600]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "merge_credencial",
+      "name": "Merge Credencial",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [200, 600]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "respond_credencial",
+      "name": "Respond Credencial",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [400, 600]
+    }
+  ],
+  "connections": {
+    "Webhook Credencial": {
+      "main": [[{
+        "node": "Router Credencial",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Router Credencial": {
+      "main": [[{
+        "node": "Switch Credencial",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Switch Credencial": {
+      "main": [
+        [{
+          "node": "List Accounts Credencial",
+          "type": "main",
+          "index": 0
+        }],
+        [{
+          "node": "Get Statement Credencial",
+          "type": "main",
+          "index": 0
+        }],
+        [{
+          "node": "Account Selector Credencial",
+          "type": "main",
+          "index": 0
+        }]
+      ]
+    },
+    "List Accounts Credencial": {
+      "main": [[{
+        "node": "Process Accounts Credencial",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Get Statement Credencial": {
+      "main": [[{
+        "node": "Process Statement Credencial",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Account Selector Credencial": {
+      "main": [[{
+        "node": "Merge Credencial",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Process Accounts Credencial": {
+      "main": [[{
+        "node": "Merge Credencial",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Process Statement Credencial": {
+      "main": [[{
+        "node": "Merge Credencial",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Merge Credencial": {
+      "main": [[{
+        "node": "Respond Credencial",
+        "type": "main",
+        "index": 0
+      }]]
+    }
+  }
+}

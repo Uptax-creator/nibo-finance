@@ -1,0 +1,224 @@
+{
+  "name": "Component 2 - Gemini HTTP Native PDF Analyzer",
+  "description": "Análise otimizada de PDFs usando Google Gemini API via HTTP Request",
+  "version": "2.2.0",
+  "nodes": [
+    {
+      "id": "webhook_entry",
+      "name": "Webhook PDF Entry",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-1000, 300],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "component2/pdf-gemini-native",
+        "responseMode": "responseNode",
+        "options": {
+          "binaryData": true
+        }
+      }
+    },
+    {
+      "id": "input_validation",
+      "name": "Input Validation",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-800, 300],
+      "parameters": {
+        "jsCode": "// Component 2 - Gemini HTTP Native PDF Analyzer v2.2\nconst input = $json;\nconst debugMode = input.debug || false;\n\nconsole.log('=== COMPONENT 2 GEMINI HTTP START ===');\nconsole.log('Input:', JSON.stringify(input));\nconsole.log('Has Binary:', !!$binary?.file);\n\n// Modo debug\nif (debugMode) {\n  return [{\n    success: true,\n    mode: 'DEBUG',\n    message: 'Component 2 Gemini HTTP Native v2.2 funcionando!',\n    component: 'component2_gemini_http',\n    version: '2.2.0',\n    webhook_url: '/component2/pdf-gemini-native',\n    capabilities: {\n      pdf_binary: true,\n      gemini_api: true,\n      file_upload: true,\n      ai_analysis: true,\n      mock_data: true\n    },\n    examples: {\n      debug: { debug: true },\n      pdf_upload: 'Envie PDF como binary data',\n      mock_test: { month: 'Janeiro', year: '2021' }\n    },\n    operation: 'debug',\n    timestamp: new Date().toISOString()\n  }];\n}\n\n// Verificar entrada\nconst hasPdfBinary = $binary && $binary.file;\nconst month = input.month || input.MONTH || '';\nconst year = input.year || input.YEAR || '';\nconst accountId = input.accountId || input.account_id || 'default-account';\n\nif (!hasPdfBinary && (!month || !year)) {\n  return [{\n    success: false,\n    error: 'Validation Error',\n    message: 'Forneça PDF binary OU month+year para teste mock',\n    examples: {\n      pdf_upload: 'Envie PDF como multipart/form-data',\n      mock_test: { month: 'Janeiro', year: '2021', accountId: 'conta-123' }\n    },\n    component: 'component2_gemini_http',\n    timestamp: new Date().toISOString()\n  }];\n}\n\nreturn [{\n  accountId: accountId,\n  month: month || 'auto-detect',\n  year: year || 'auto-detect',\n  hasPdfBinary: hasPdfBinary,\n  operation: hasPdfBinary ? 'analyze_pdf' : 'generate_mock',\n  component: 'component2_gemini_http',\n  timestamp: new Date().toISOString()\n}];"
+      }
+    },
+    {
+      "id": "check_operation",
+      "name": "Check Operation",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [-600, 300],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "={{ $json.operation }}",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "has_pdf",
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "analyze_pdf",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "prepare_pdf_for_gemini",
+      "name": "Prepare PDF for Gemini",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-450, 200],
+      "parameters": {
+        "jsCode": "// Preparar PDF para envio ao Gemini API\nconst fs = require('fs');\nconst input = $json;\n\n// Verificar se há dados binários do PDF\nif (!$binary || !$binary.file) {\n  return [{\n    success: false,\n    error: 'No Binary Data',\n    message: 'Nenhum arquivo PDF foi enviado',\n    component: 'component2_gemini_http',\n    timestamp: new Date().toISOString()\n  }];\n}\n\n// Obter dados do arquivo\nconst pdfBuffer = $binary.file.data;\nconst pdfBase64 = pdfBuffer.toString('base64');\n\n// Preparar prompt otimizado para Gemini\nconst geminiPrompt = `\nAnalize este extrato bancário em PDF e extraia TODAS as transações bancárias.\n\nRetorne APENAS um JSON válido com esta estrutura:\n\n{\n  \"bank\": \"nome do banco\",\n  \"account\": \"número da conta\",\n  \"period\": {\n    \"start\": \"YYYY-MM-DD\",\n    \"end\": \"YYYY-MM-DD\"\n  },\n  \"transactions\": [\n    {\n      \"date\": \"YYYY-MM-DD\",\n      \"description\": \"descrição da transação\",\n      \"amount\": número (negativo para débitos),\n      \"type\": \"credit\" ou \"debit\",\n      \"balance\": número ou null\n    }\n  ],\n  \"summary\": {\n    \"openingBalance\": número,\n    \"closingBalance\": número,\n    \"totalCredits\": número,\n    \"totalDebits\": número,\n    \"transactionCount\": número\n  }\n}\n\nRegras:\n1. Extraia TODAS as transações\n2. Débitos = valores negativos\n3. Créditos = valores positivos\n4. Data: YYYY-MM-DD\n5. Apenas JSON, sem texto adicional\n`;\n\n// Preparar payload para Gemini API\nconst geminiPayload = {\n  contents: [{\n    parts: [\n      {\n        text: geminiPrompt\n      },\n      {\n        inline_data: {\n          mime_type: \"application/pdf\",\n          data: pdfBase64\n        }\n      }\n    ]\n  }],\n  generationConfig: {\n    temperature: 0.1,\n    topK: 1,\n    topP: 1,\n    maxOutputTokens: 8192,\n    response_mime_type: \"application/json\"\n  }\n};\n\nreturn [{\n  ...input,\n  geminiPayload: geminiPayload,\n  pdfSize: pdfBuffer.length,\n  pdfBase64Length: pdfBase64.length,\n  operation: 'call_gemini'\n}];"
+      },
+      "continueOnFail": true
+    },
+    {
+      "id": "call_gemini_api",
+      "name": "Call Gemini API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [-300, 200],
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-pro:generateContent?key={{ $env.GOOGLE_API_KEY || 'YOUR_API_KEY_HERE' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.geminiPayload) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "continueOnFail": true\n    },\n    {\n      \"id\": \"generate_mock_data\",\n      \"name\": \"Generate Mock Data\",\n      \"type\": \"n8n-nodes-base.code\",\n      \"typeVersion\": 2,\n      \"position\": [-400, 400],\n      \"parameters\": {\n        \"jsCode\": \"// Gerar dados mock detalhados\\nconst month = $json.month || 'Janeiro';\\nconst year = $json.year || '2021';\\nconst accountId = $json.accountId;\\n\\nconst mockTransactions = [\\n  {\\n    date: `${year}-01-03`,\\n    description: 'TED RECEBIDA - EMPRESA ABC LTDA',\\n    amount: 5000.00,\\n    type: 'credit',\\n    balance: 25000.00\\n  },\\n  {\\n    date: `${year}-01-05`,\\n    description: 'PAGTO FORNECEDOR XYZ SERVICOS',\\n    amount: -1500.00,\\n    type: 'debit',\\n    balance: 23500.00\\n  },\\n  {\\n    date: `${year}-01-08`,\\n    description: 'PIX RECEBIDO - VENDAS',\\n    amount: 850.00,\\n    type: 'credit',\\n    balance: 24350.00\\n  },\\n  {\\n    date: `${year}-01-10`,\\n    description: 'TARIFA BANCARIA MANUT CONTA',\\n    amount: -45.00,\\n    type: 'debit',\\n    balance: 24305.00\\n  },\\n  {\\n    date: `${year}-01-12`,\\n    description: 'DEPOSITO DINHEIRO AGENCIA 1234',\\n    amount: 2000.00,\\n    type: 'credit',\\n    balance: 26305.00\\n  },\\n  {\\n    date: `${year}-01-15`,\\n    description: 'PAGTO BOLETO FORNECEDOR DEF',\\n    amount: -890.00,\\n    type: 'debit',\\n    balance: 25415.00\\n  },\\n  {\\n    date: `${year}-01-18`,\\n    description: 'TRANSFERENCIA RECEBIDA - SOCIO',\\n    amount: 3000.00,\\n    type: 'credit',\\n    balance: 28415.00\\n  },\\n  {\\n    date: `${year}-01-20`,\\n    description: 'SAQUE CARTAO 24H AG 5678',\\n    amount: -500.00,\\n    type: 'debit',\\n    balance: 27915.00\\n  },\\n  {\\n    date: `${year}-01-25`,\\n    description: 'PAGTO SALARIO FUNCIONARIO 001',\\n    amount: -3500.00,\\n    type: 'debit',\\n    balance: 24415.00\\n  },\\n  {\\n    date: `${year}-01-30`,\\n    description: 'TARIFA MENSAL CONTA',\\n    amount: -120.00,\\n    type: 'debit',\\n    balance: 24295.00\\n  }\\n];\\n\\nconst totalCredits = mockTransactions.filter(t => t.amount > 0).reduce((sum, t) => sum + t.amount, 0);\\nconst totalDebits = Math.abs(mockTransactions.filter(t => t.amount < 0).reduce((sum, t) => sum + t.amount, 0));\\n\\nconst mockResponse = {\\n  bank: 'BANCO BRADESCO S.A.',\\n  account: '98765-4',\\n  period: {\\n    start: `${year}-01-01`,\\n    end: `${year}-01-31`\\n  },\\n  transactions: mockTransactions,\\n  summary: {\\n    openingBalance: 20000.00,\\n    closingBalance: 24295.00,\\n    totalCredits: parseFloat(totalCredits.toFixed(2)),\\n    totalDebits: parseFloat(totalDebits.toFixed(2)),\\n    transactionCount: mockTransactions.length\\n  }\\n};\\n\\nreturn [{\\n  success: true,\\n  source: 'mock_data',\\n  accountId: accountId,\\n  month: month,\\n  year: year,\\n  geminiResponse: mockResponse,\\n  operation: 'mock_complete'\\n}];\"
+      }
+    },
+    {
+      "id": "process_gemini_response",
+      "name": "Process Gemini Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-150, 200],
+      "parameters": {
+        "jsCode": "// Processar resposta da Gemini API\nconsole.log('=== PROCESSING GEMINI RESPONSE ===');\n\nconst httpResponse = $json;\nconst requestData = $node['prepare_pdf_for_gemini'].json;\n\n// Verificar se a requisição HTTP foi bem-sucedida\nif (httpResponse.statusCode !== 200) {\n  return [{\n    success: false,\n    error: 'Gemini API Error',\n    message: `Erro na API Gemini: Status ${httpResponse.statusCode}`,\n    httpStatus: httpResponse.statusCode,\n    httpResponse: httpResponse,\n    component: 'component2_gemini_http',\n    timestamp: new Date().toISOString()\n  }];\n}\n\n// Extrair resposta da API\nlet geminiContent = null;\ntry {\n  const apiResponse = httpResponse.body || httpResponse;\n  \n  if (apiResponse.candidates && apiResponse.candidates.length > 0) {\n    const candidate = apiResponse.candidates[0];\n    if (candidate.content && candidate.content.parts && candidate.content.parts.length > 0) {\n      geminiContent = candidate.content.parts[0].text;\n    }\n  }\n  \n  if (!geminiContent) {\n    throw new Error('Nenhum conteúdo encontrado na resposta da API');\n  }\n} catch (error) {\n  return [{\n    success: false,\n    error: 'API Response Parse Error',\n    message: 'Erro ao processar resposta da Gemini API',\n    parseError: error.message,\n    rawResponse: httpResponse,\n    component: 'component2_gemini_http',\n    timestamp: new Date().toISOString()\n  }];\n}\n\n// Parse do JSON retornado pelo Gemini\nlet extractedData = null;\ntry {\n  extractedData = JSON.parse(geminiContent);\n} catch (error) {\n  return [{\n    success: false,\n    error: 'JSON Parse Error',\n    message: 'Erro ao fazer parse do JSON retornado pelo Gemini',\n    parseError: error.message,\n    geminiContent: geminiContent,\n    component: 'component2_gemini_http',\n    timestamp: new Date().toISOString()\n  }];\n}\n\n// Validar estrutura dos dados\nif (!extractedData.transactions || !Array.isArray(extractedData.transactions)) {\n  return [{\n    success: false,\n    error: 'Invalid Data Structure',\n    message: 'Estrutura de dados inválida - transações não encontradas',\n    extractedData: extractedData,\n    component: 'component2_gemini_http',\n    timestamp: new Date().toISOString()\n  }];\n}\n\nreturn [{\n  success: true,\n  source: 'gemini_api',\n  accountId: requestData.accountId,\n  geminiResponse: extractedData,\n  pdfProcessed: {\n    size: requestData.pdfSize,\n    base64Length: requestData.pdfBase64Length\n  },\n  operation: 'gemini_complete'\n}];"
+      },
+      "continueOnFail": true
+    },
+    {
+      "id": "final_processing",
+      "name": "Final Processing",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [0, 300],
+      "parameters": {
+        "jsCode": "// Processamento final e formatação da resposta\nconsole.log('=== FINAL PROCESSING ===');\n\nconst data = $json;\nlet extractedData = null;\nlet source = 'unknown';\nlet accountId = data.accountId || 'unknown';\n\n// Determinar fonte dos dados\nif (data.source === 'mock_data') {\n  extractedData = data.geminiResponse;\n  source = 'mock_data';\n} else if (data.source === 'gemini_api') {\n  extractedData = data.geminiResponse;\n  source = 'gemini_api';\n} else {\n  return [{\n    success: false,\n    error: 'No Valid Data',\n    message: 'Nenhum dado válido encontrado para processar',\n    receivedData: data,\n    component: 'component2_gemini_http',\n    timestamp: new Date().toISOString()\n  }];\n}\n\n// Validar dados extraídos\nif (!extractedData || !extractedData.transactions) {\n  return [{\n    success: false,\n    error: 'Invalid Extracted Data',\n    message: 'Dados extraídos são inválidos ou incompletos',\n    extractedData: extractedData,\n    component: 'component2_gemini_http',\n    timestamp: new Date().toISOString()\n  }];\n}\n\n// Calcular estatísticas adicionais\nconst transactions = extractedData.transactions;\nconst credits = transactions.filter(t => t.amount > 0);\nconst debits = transactions.filter(t => t.amount < 0);\n\nconst statistics = {\n  totalTransactions: transactions.length,\n  creditTransactions: credits.length,\n  debitTransactions: debits.length,\n  avgCreditAmount: credits.length ? parseFloat((credits.reduce((sum, t) => sum + t.amount, 0) / credits.length).toFixed(2)) : 0,\n  avgDebitAmount: debits.length ? parseFloat((Math.abs(debits.reduce((sum, t) => sum + t.amount, 0)) / debits.length).toFixed(2)) : 0,\n  netFlow: parseFloat(((extractedData.summary?.totalCredits || 0) - (extractedData.summary?.totalDebits || 0)).toFixed(2)),\n  largestCredit: credits.length ? Math.max(...credits.map(t => t.amount)) : 0,\n  largestDebit: debits.length ? Math.min(...debits.map(t => t.amount)) : 0\n};\n\n// Resposta final otimizada\nreturn [{\n  success: true,\n  component: 'component2_gemini_http',\n  version: '2.2.0',\n  source: source,\n  accountId: accountId,\n  message: `✅ Análise ${source === 'gemini_api' ? 'AI' : 'mock'} concluída! ${transactions.length} transações processadas.`,\n  \n  // Dados bancários\n  bankData: {\n    bank: extractedData.bank || 'N/A',\n    account: extractedData.account || 'N/A',\n    period: extractedData.period || null\n  },\n  \n  // Transações\n  transactions: transactions,\n  \n  // Resumo financeiro\n  financialSummary: {\n    ...extractedData.summary,\n    statistics: statistics\n  },\n  \n  // Metadados de processamento\n  processing: {\n    method: source,\n    timestamp: new Date().toISOString(),\n    dataQuality: transactions.length > 0 ? 'valid' : 'empty',\n    pdfProcessed: data.pdfProcessed || null\n  }\n}];"
+      }
+    },
+    {
+      "id": "response",
+      "name": "Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [200, 300],
+      "parameters": {
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook PDF Entry": {
+      "main": [[
+        {
+          "node": "Input Validation",
+          "type": "main",
+          "index": 0
+        }
+      ]]
+    },
+    "Input Validation": {
+      "main": [[
+        {
+          "node": "Check Operation",
+          "type": "main",
+          "index": 0
+        }
+      ]]
+    },
+    "Check Operation": {
+      "main": [
+        [
+          {
+            "node": "Prepare PDF for Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Generate Mock Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare PDF for Gemini": {
+      "main": [[
+        {
+          "node": "Call Gemini API",
+          "type": "main",
+          "index": 0
+        }
+      ]]
+    },
+    "Call Gemini API": {
+      "main": [[
+        {
+          "node": "Process Gemini Response",
+          "type": "main",
+          "index": 0
+        }
+      ]]
+    },
+    "Generate Mock Data": {
+      "main": [[
+        {
+          "node": "Final Processing",
+          "type": "main",
+          "index": 0
+        }
+      ]]
+    },
+    "Process Gemini Response": {
+      "main": [[
+        {
+          "node": "Final Processing",
+          "type": "main",
+          "index": 0
+        }
+      ]]
+    },
+    "Final Processing": {
+      "main": [[
+        {
+          "node": "Response",
+          "type": "main",
+          "index": 0
+        }
+      ]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null
+}

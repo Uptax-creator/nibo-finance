@@ -1,0 +1,289 @@
+{
+  "name": "Component 3 - Secure Final",
+  "description": "Versão segura usando credenciais N8N - baseada na configuração que funcionou",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "secure-final/nibo",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook_secure_final",
+      "name": "Webhook Secure Final",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-1200, 3400],
+      "webhookId": "secure-final-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// COMPONENT 3 SECURE FINAL - Router com credenciais seguras\nconsole.log('=== SECURE FINAL ROUTER ===');\nconsole.log('Input:', JSON.stringify($json));\n\nconst userInput = ($json.chatInput || $json.message || '').toLowerCase().trim();\nconst action = $json.action || 'list_accounts';\n\n// Definir operação\nlet operation = 'list_accounts';\nif (userInput.includes('conta') || userInput.includes('list') || action === 'list_accounts') {\n  operation = 'list_accounts';\n} else if (userInput.includes('extrato') || userInput.includes('statement') || action === 'get_statement') {\n  operation = 'get_statement';\n} else if (userInput.includes('selecionar') || userInput.match(/\\\\d+/) || action === 'select_account') {\n  operation = 'select_account';\n}\n\nconsole.log('SECURE Operation determined:', operation);\n\nreturn [{\n  operation: operation,\n  userInput: userInput,\n  timestamp: new Date().toISOString(),\n  account_id: $json.account_id || 'f1760167-02c5-45a8-a750-96ff384330d4',\n  start_date: $json.start_date || '2020-01-01',\n  end_date: $json.end_date || '2020-01-31',\n  security_mode: 'CREDENTIAL_BASED'\n}];"
+      },
+      "id": "secure_router",
+      "name": "Secure Router",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-1000, 3400]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "list_accounts",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "get_statement",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "select_account",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "fallbackOutput": "extra"
+      },
+      "id": "secure_switch",
+      "name": "Secure Switch",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [-800, 3400]
+    },
+    {
+      "parameters": {
+        "url": "https://api.nibo.com.br/empresas/v1/accounts",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "secure_list_accounts",
+      "name": "Secure List Accounts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-600, 3300],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "nibo-oceandive",
+          "name": "Nibo-OceanDive"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://api.nibo.com.br/empresas/v1/accounts/{{ $json.account_id }}/views/statement",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "genericCredentialType", 
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "startDate",
+              "value": "={{ $json.start_date }}"
+            },
+            {
+              "name": "endDate", 
+              "value": "={{ $json.end_date }}"
+            },
+            {
+              "name": "$orderby",
+              "value": "transactionDate"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "secure_get_statement",
+      "name": "Secure Get Statement",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-600, 3400],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "nibo-oceandive",
+          "name": "Nibo-OceanDive"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// SECURE ACCOUNT SELECTOR\nconsole.log('=== SECURE ACCOUNT SELECTOR ===');\n\nconst userInput = $json.userInput;\nlet selectedAccountId = null;\nlet accountName = null;\n\n// Contas reais da resposta anterior\nconst availableAccounts = [\n  { id: 'f1760167-02c5-45a8-a750-96ff384330d4', name: '1.2.1.Bradesco - C/C', number: 1 },\n  { id: 'd4d1965c-a41f-46d7-a0e5-8c36e8ea5b7a', name: 'Bradesco POUPANÇA', number: 2 },\n  { id: '51621850-3210-45b6-b077-6d9ddc3f5573', name: '1.3.2.Bradesco Aplicação Automática', number: 3 },\n  { id: '7cfa8c2c-72c7-485d-82e2-ae3b3f50a758', name: '1.1.1.Fundo de Caixa', number: 4 }\n];\n\n// Extrair número da conta\nconst accountMatch = userInput.match(/\\\\d+/);\nif (accountMatch) {\n  const accountNumber = parseInt(accountMatch[0]);\n  const selectedAccount = availableAccounts.find(acc => acc.number === accountNumber);\n  \n  if (selectedAccount) {\n    selectedAccountId = selectedAccount.id;\n    accountName = selectedAccount.name;\n  }\n}\n\nreturn [{\n  success: selectedAccountId ? true : false,\n  component: 'secure_final',\n  operation: 'select_account',\n  account_id: selectedAccountId,\n  account_name: accountName,\n  message: selectedAccountId \n    ? `🔒 SECURE: Conta selecionada ${accountName}`\n    : '❌ Selecione uma conta válida (1-4)',\n  security_mode: 'CREDENTIAL_BASED',\n  timestamp: new Date().toISOString()\n}];"
+      },
+      "id": "secure_account_selector",
+      "name": "Secure Account Selector",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-600, 3500]
+    },
+    {
+      "parameters": {
+        "jsCode": "// SECURE PROCESS ACCOUNTS\nconsole.log('=== SECURE PROCESS ACCOUNTS ===');\nconsole.log('API Response:', JSON.stringify($json));\n\nlet accounts = [];\nlet message = '';\n\ntry {\n  if ($json.items && Array.isArray($json.items)) {\n    // Filtrar contas bancárias\n    const bankAccounts = $json.items.filter(account => \n      account.type === 'BankAccount' && \n      !account.isArchived &&\n      account.isReconcilable\n    );\n    \n    accounts = bankAccounts.map((account, index) => ({\n      number: index + 1,\n      id: account.id,\n      name: account.name,\n      openBalance: account.openBalance || 0,\n      bankNumber: account.bankNumber || 'N/A'\n    }));\n    \n    message = `🔒 SECURE SUCCESS! ${accounts.length} contas via credencial N8N:\\\\n\\\\n` +\n              accounts.map(acc => \n                `${acc.number}. ${acc.name} (R$ ${acc.openBalance.toFixed(2)})`\n              ).join('\\\\n') +\n              '\\\\n\\\\n🔐 Token obtido de forma segura via credencial configurada!';\n  } else {\n    message = '❌ SECURE ERROR: Formato inesperado da API';\n  }\n} catch (error) {\n  message = `❌ SECURE ERROR: ${error.message}`;\n}\n\nreturn [{\n  success: accounts.length > 0,\n  component: 'secure_final',\n  operation: 'list_accounts',\n  accounts: accounts,\n  totalAccounts: accounts.length,\n  message: message,\n  security_mode: 'CREDENTIAL_BASED',\n  timestamp: new Date().toISOString()\n}];"
+      },
+      "id": "secure_process_accounts",
+      "name": "Secure Process Accounts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-400, 3300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// SECURE PROCESS STATEMENT\nconsole.log('=== SECURE PROCESS STATEMENT ===');\nconsole.log('API Response:', JSON.stringify($json));\n\nlet transactions = [];\nlet message = '';\n\ntry {\n  if ($json.items && Array.isArray($json.items)) {\n    transactions = $json.items.map(entry => ({\n      id: entry.id,\n      date: entry.transactionDate.slice(0, 10),\n      description: entry.description,\n      value: parseFloat(entry.value || 0)\n    }));\n    \n    const totalCredits = transactions.filter(t => t.value > 0).reduce((sum, t) => sum + t.value, 0);\n    const totalDebits = transactions.filter(t => t.value < 0).reduce((sum, t) => sum + Math.abs(t.value), 0);\n    \n    message = `🔒 SECURE SUCCESS! ${transactions.length} lançamentos:\\\\n` +\n              `💰 Créditos: R$ ${totalCredits.toFixed(2)}\\\\n` +\n              `💸 Débitos: R$ ${totalDebits.toFixed(2)}\\\\n\\\\n` +\n              `🔐 Dados obtidos via credencial segura N8N!`;\n  } else {\n    message = '❌ SECURE: Sem lançamentos no período';\n  }\n} catch (error) {\n  message = `❌ SECURE ERROR: ${error.message}`;\n}\n\nreturn [{\n  success: transactions.length > 0,\n  component: 'secure_final',\n  operation: 'get_statement',\n  transactions: transactions,\n  message: message,\n  security_mode: 'CREDENTIAL_BASED',\n  timestamp: new Date().toISOString()\n}];"
+      },
+      "id": "secure_process_statement",
+      "name": "Secure Process Statement",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-400, 3400]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "secure_merge",
+      "name": "Secure Merge",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [-200, 3400]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "secure_respond",
+      "name": "Secure Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [0, 3400]
+    }
+  ],
+  "connections": {
+    "Webhook Secure Final": {
+      "main": [[{
+        "node": "Secure Router",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Secure Router": {
+      "main": [[{
+        "node": "Secure Switch",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Secure Switch": {
+      "main": [
+        [{
+          "node": "Secure List Accounts",
+          "type": "main",
+          "index": 0
+        }],
+        [{
+          "node": "Secure Get Statement",
+          "type": "main",
+          "index": 0
+        }],
+        [{
+          "node": "Secure Account Selector",
+          "type": "main",
+          "index": 0
+        }]
+      ]
+    },
+    "Secure List Accounts": {
+      "main": [[{
+        "node": "Secure Process Accounts",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Secure Get Statement": {
+      "main": [[{
+        "node": "Secure Process Statement",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Secure Account Selector": {
+      "main": [[{
+        "node": "Secure Merge",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Secure Process Accounts": {
+      "main": [[{
+        "node": "Secure Merge",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Secure Process Statement": {
+      "main": [[{
+        "node": "Secure Merge",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Secure Merge": {
+      "main": [[{
+        "node": "Secure Respond",
+        "type": "main",
+        "index": 0
+      }]]
+    }
+  }
+}

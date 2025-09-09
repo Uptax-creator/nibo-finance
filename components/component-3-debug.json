@@ -1,0 +1,56 @@
+{
+  "name": "Component 3 - Debug",
+  "description": "Versão para debug com logs detalhados",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "debug/nibo",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook_debug",
+      "name": "Webhook Debug",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-600, 800],
+      "webhookId": "debug-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// COMPONENT 3 DEBUG - TESTAR CREDENCIAIS\nconsole.log('=== NIBO DEBUG START ===');\nconsole.log('Input:', JSON.stringify($json));\n\n// Testar acesso a credenciais\ntry {\n  console.log('Testing credential access...');\n  \n  // Método 1: Tentar Nibo-OceanDive\n  let cred1 = null;\n  try {\n    cred1 = $credentials('Nibo-OceanDive');\n    console.log('Nibo-OceanDive found:', cred1 ? 'YES' : 'NO');\n  } catch (e) {\n    console.log('Nibo-OceanDive error:', e.message);\n  }\n  \n  const response = {\n    success: true,\n    component: 'debug',\n    timestamp: new Date().toISOString(),\n    input_received: $json,\n    credential_test: cred1 ? 'FOUND' : 'NOT_FOUND',\n    message: '🔍 DEBUG: Workflow funcionando!'\n  };\n  \n  console.log('Debug response:', JSON.stringify(response));\n  return [response];\n  \n} catch (error) {\n  console.error('FATAL ERROR:', error);\n  return [{\n    success: false,\n    error: error.message,\n    message: `❌ ERRO: ${error.message}`\n  }];\n}"
+      },
+      "id": "debug_processor",
+      "name": "Debug Processor",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-400, 800]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "respond_debug",
+      "name": "Respond Debug",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [-200, 800]
+    }
+  ],
+  "connections": {
+    "Webhook Debug": {
+      "main": [[{
+        "node": "Debug Processor",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Debug Processor": {
+      "main": [[{
+        "node": "Respond Debug",
+        "type": "main",
+        "index": 0
+      }]]
+    }
+  }
+}

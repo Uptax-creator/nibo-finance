@@ -1,0 +1,2817 @@
+{
+  "accountInfo": {
+    "bank": "Banco Bradesco S.A.",
+    "accountNumber": "0032610-0",
+    "initialBalance": 657714.68,
+    "finalBalance": 177689.47,
+    "period": "Junho 2020"
+  },
+  "transactions": [
+    {
+      "data": "01/06/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA FERMAQ 679",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 195.0,
+      "saldo": 657519.68,
+      "valido": true
+    },
+    {
+      "data": "01/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "9603245",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 646586.09,
+      "valido": false
+    },
+    {
+      "data": "01/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "2084564",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 646596.01,
+      "valido": false
+    },
+    {
+      "data": "01/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "2051444",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 646600.97,
+      "valido": false
+    },
+    {
+      "data": "01/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ PLANETA COMERCIO E INDUSTRIA L.",
+      "dcto": "6537133",
+      "creditAmount": 0.0,
+      "debitAmount": 34.58,
+      "saldo": 646605.93,
+      "valido": false
+    },
+    {
+      "data": "01/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ EDILENE OLIVEIRA SILVA SAN",
+      "dcto": "149537",
+      "creditAmount": 0.0,
+      "debitAmount": 200.0,
+      "saldo": 646640.51,
+      "valido": false
+    },
+    {
+      "data": "01/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ PAULO RICARDO FERREIRA DE",
+      "dcto": "45187",
+      "creditAmount": 0.0,
+      "debitAmount": 500.0,
+      "saldo": 646840.51,
+      "valido": false
+    },
+    {
+      "data": "01/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Cleidimar Jos da Si",
+      "dcto": "9603245",
+      "creditAmount": 0.0,
+      "debitAmount": 200.0,
+      "saldo": 647340.51,
+      "valido": false
+    },
+    {
+      "data": "01/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Shark Dive Atividade",
+      "dcto": "9566210",
+      "creditAmount": 0.0,
+      "debitAmount": 4000.0,
+      "saldo": 647540.51,
+      "valido": false
+    },
+    {
+      "data": "01/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. SONIA MARIA GOMES DO",
+      "dcto": "9152140",
+      "creditAmount": 0.0,
+      "debitAmount": 1550.0,
+      "saldo": 651540.51,
+      "valido": false
+    },
+    {
+      "data": "01/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "9566210",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 646591.05,
+      "valido": false
+    },
+    {
+      "data": "01/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Raphael da Silva Rio",
+      "dcto": "2051444",
+      "creditAmount": 0.0,
+      "debitAmount": 500.0,
+      "saldo": 653590.51,
+      "valido": false
+    },
+    {
+      "data": "01/06/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA IPTU 686",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 298.02,
+      "saldo": 654090.51,
+      "valido": false
+    },
+    {
+      "data": "01/06/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA CASA PLANETA 685",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 373.33,
+      "saldo": 654388.53,
+      "valido": false
+    },
+    {
+      "data": "01/06/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA VERISURE 684",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 207.0,
+      "saldo": 654761.86,
+      "valido": false
+    },
+    {
+      "data": "01/06/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA CASA MORAES 683",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 214.0,
+      "saldo": 654968.86,
+      "valido": false
+    },
+    {
+      "data": "01/06/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA BRANCO MOTORES 682",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 1027.17,
+      "saldo": 655182.86,
+      "valido": false
+    },
+    {
+      "data": "01/06/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA FRONTEC 681",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 1183.0,
+      "saldo": 656210.03,
+      "valido": false
+    },
+    {
+      "data": "01/06/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA FRANCO E FILHOS 680",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 126.65,
+      "saldo": 657393.03,
+      "valido": false
+    },
+    {
+      "data": "01/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Yuri Carvalho Dias",
+      "dcto": "2084564",
+      "creditAmount": 0.0,
+      "debitAmount": 500.0,
+      "saldo": 653090.51,
+      "valido": false
+    },
+    {
+      "data": "02/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "4220878",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 693251.23,
+      "valido": false
+    },
+    {
+      "data": "02/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "3999889",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 693256.19,
+      "valido": false
+    },
+    {
+      "data": "02/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "3462254",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 693261.15,
+      "valido": false
+    },
+    {
+      "data": "02/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "2933314",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 693266.11,
+      "valido": false
+    },
+    {
+      "data": "02/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ RESTAURANTE TEMPERO CIA SA",
+      "dcto": "2001559",
+      "creditAmount": 0.0,
+      "debitAmount": 352.2,
+      "saldo": 693271.07,
+      "valido": false
+    },
+    {
+      "data": "02/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ AUGUSTINE UFOAMA KAWOH",
+      "dcto": "45555",
+      "creditAmount": 0.0,
+      "debitAmount": 63.62,
+      "saldo": 693623.27,
+      "valido": false
+    },
+    {
+      "data": "02/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Fernando Beline",
+      "dcto": "2933314",
+      "creditAmount": 0.0,
+      "debitAmount": 1500.0,
+      "saldo": 695954.89,
+      "valido": false
+    },
+    {
+      "data": "02/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Sergio Marcos dos Sa",
+      "dcto": "3999889",
+      "creditAmount": 0.0,
+      "debitAmount": 1400.0,
+      "saldo": 694046.89,
+      "valido": false
+    },
+    {
+      "data": "02/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Rolyjones ind e com",
+      "dcto": "3462254",
+      "creditAmount": 0.0,
+      "debitAmount": 508.0,
+      "saldo": 695446.89,
+      "valido": false
+    },
+    {
+      "data": "02/06/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA VEDASAN 688",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 796.0,
+      "saldo": 697454.89,
+      "valido": false
+    },
+    {
+      "data": "02/06/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA CONTABILIDADE 687",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 726.0,
+      "saldo": 698250.89,
+      "valido": false
+    },
+    {
+      "data": "02/06/2020",
+      "lancamento": "TED-TRANSF ELET DISPON REMET.OPEN SEAS DIVE SERVI",
+      "dcto": "4314380",
+      "creditAmount": 52390.8,
+      "debitAmount": 0.0,
+      "saldo": 698976.89,
+      "valido": false
+    },
+    {
+      "data": "02/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Cleyton Fernandes do",
+      "dcto": "4220878",
+      "creditAmount": 0.0,
+      "debitAmount": 360.0,
+      "saldo": 693686.89,
+      "valido": false
+    },
+    {
+      "data": "04/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ AARON CURCIO COSME",
+      "dcto": "2029792",
+      "creditAmount": 0.0,
+      "debitAmount": 166.9,
+      "saldo": 93677.86,
+      "valido": false
+    },
+    {
+      "data": "04/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "8387386",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 93667.94,
+      "valido": false
+    },
+    {
+      "data": "04/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "8382364",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 93672.9,
+      "valido": false
+    },
+    {
+      "data": "04/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ PAULO RICARDO FERREIRA DE",
+      "dcto": "45492",
+      "creditAmount": 0.0,
+      "debitAmount": 2000.0,
+      "saldo": 93844.76,
+      "valido": false
+    },
+    {
+      "data": "04/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Yuri Carvalho Dias",
+      "dcto": "8382364",
+      "creditAmount": 0.0,
+      "debitAmount": 2000.0,
+      "saldo": 97844.76,
+      "valido": false
+    },
+    {
+      "data": "04/06/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA CASA SIMOES 689",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 406.47,
+      "saldo": 99844.76,
+      "valido": false
+    },
+    {
+      "data": "04/06/2020",
+      "lancamento": "APLICACOES EM PAPEIS",
+      "dcto": "8590906",
+      "creditAmount": 0.0,
+      "debitAmount": 593000.0,
+      "saldo": 100251.23,
+      "valido": false
+    },
+    {
+      "data": "04/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Raphael da Silva Rio",
+      "dcto": "8387386",
+      "creditAmount": 0.0,
+      "debitAmount": 2000.0,
+      "saldo": 95844.76,
+      "valido": false
+    },
+    {
+      "data": "05/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ JORGE CHAGAS DA SILVA NETO",
+      "dcto": "7740651",
+      "creditAmount": 0.0,
+      "debitAmount": 1835.68,
+      "saldo": 68544.83,
+      "valido": false
+    },
+    {
+      "data": "05/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "2602701",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 66743.15,
+      "valido": false
+    },
+    {
+      "data": "05/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "1550230",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 66748.11,
+      "valido": false
+    },
+    {
+      "data": "05/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "1460300",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 66753.07,
+      "valido": false
+    },
+    {
+      "data": "05/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "1450324",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 66758.03,
+      "valido": false
+    },
+    {
+      "data": "05/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "1385189",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 66762.99,
+      "valido": false
+    },
+    {
+      "data": "05/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "1279593",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 66767.95,
+      "valido": false
+    },
+    {
+      "data": "05/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "1271984",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 66772.91,
+      "valido": false
+    },
+    {
+      "data": "05/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "1147544",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 66777.87,
+      "valido": false
+    },
+    {
+      "data": "05/06/2020",
+      "lancamento": "TRANSF CC PARA CP PJ SANDRA DE SOUZA MORAIS DA SILVA",
+      "dcto": "518107",
+      "creditAmount": 0.0,
+      "debitAmount": 1762.0,
+      "saldo": 66782.83,
+      "valido": false
+    },
+    {
+      "data": "05/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ AARON CURCIO COSME",
+      "dcto": "2029010",
+      "creditAmount": 0.0,
+      "debitAmount": 3000.0,
+      "saldo": 70380.51,
+      "valido": false
+    },
+    {
+      "data": "05/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ AGUIMAR SATIRO PAIXAO",
+      "dcto": "2001926",
+      "creditAmount": 0.0,
+      "debitAmount": 310.0,
+      "saldo": 73380.51,
+      "valido": false
+    },
+    {
+      "data": "05/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ EDILENE OLIVEIRA SILVA SAN",
+      "dcto": "149183",
+      "creditAmount": 0.0,
+      "debitAmount": 2212.54,
+      "saldo": 73690.51,
+      "valido": false
+    },
+    {
+      "data": "05/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ AUGUSTINE UFOAMA KAWOH",
+      "dcto": "45512",
+      "creditAmount": 0.0,
+      "debitAmount": 67.27,
+      "saldo": 75903.05,
+      "valido": false
+    },
+    {
+      "data": "05/06/2020",
+      "lancamento": "PAGTO ELETRONICO TRIBUTO INTERNET --FGTS/GRF S/TOMADOR",
+      "dcto": "5669360",
+      "creditAmount": 0.0,
+      "debitAmount": 354.01,
+      "saldo": 75970.32,
+      "valido": false
+    },
+    {
+      "data": "05/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Pedro Luiz da Silva",
+      "dcto": "2602701",
+      "creditAmount": 0.0,
+      "debitAmount": 600.0,
+      "saldo": 76324.33,
+      "valido": false
+    },
+    {
+      "data": "05/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. MACLEY ZANELATO ELPI",
+      "dcto": "1550230",
+      "creditAmount": 0.0,
+      "debitAmount": 2000.0,
+      "saldo": 76924.33,
+      "valido": false
+    },
+    {
+      "data": "05/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. GIL DE FREITAS BRANC",
+      "dcto": "1460300",
+      "creditAmount": 0.0,
+      "debitAmount": 3658.61,
+      "saldo": 78924.33,
+      "valido": false
+    },
+    {
+      "data": "05/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Cleidimar Jos da Si",
+      "dcto": "1450324",
+      "creditAmount": 0.0,
+      "debitAmount": 3000.0,
+      "saldo": 82582.94,
+      "valido": false
+    },
+    {
+      "data": "05/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Catia Candido Azeved",
+      "dcto": "1385189",
+      "creditAmount": 0.0,
+      "debitAmount": 3000.0,
+      "saldo": 85582.94,
+      "valido": false
+    },
+    {
+      "data": "05/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. JOHNNY DOS SANTOS",
+      "dcto": "1279593",
+      "creditAmount": 0.0,
+      "debitAmount": 2500.0,
+      "saldo": 88582.94,
+      "valido": false
+    },
+    {
+      "data": "05/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Bruna Menezes Mattos",
+      "dcto": "1271984",
+      "creditAmount": 0.0,
+      "debitAmount": 2420.0,
+      "saldo": 91082.94,
+      "valido": false
+    },
+    {
+      "data": "05/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Silvia Guiomar Hanit",
+      "dcto": "1147544",
+      "creditAmount": 0.0,
+      "debitAmount": 165.0,
+      "saldo": 93502.94,
+      "valido": false
+    },
+    {
+      "data": "08/06/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA GUARUTINTAS 698",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 757.7,
+      "saldo": 127247.36,
+      "valido": false
+    },
+    {
+      "data": "08/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ EDILENE OLIVEIRA SILVA SAN",
+      "dcto": "149729",
+      "creditAmount": 0.0,
+      "debitAmount": 660.0,
+      "saldo": 122587.36,
+      "valido": false
+    },
+    {
+      "data": "08/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ RICARDO AUGUSTO SANTOS DOS SANTO",
+      "dcto": "206929",
+      "creditAmount": 0.0,
+      "debitAmount": 150.0,
+      "saldo": 122437.36,
+      "valido": true
+    },
+    {
+      "data": "08/06/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA FERMAQ 697",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 210.8,
+      "saldo": 128005.06,
+      "valido": false
+    },
+    {
+      "data": "08/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "5540475",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 121576.17,
+      "valido": false
+    },
+    {
+      "data": "08/06/2020",
+      "lancamento": "CONTA DE TELEFONE INTERNET --NET SERVICOS",
+      "dcto": "5965716",
+      "creditAmount": 0.0,
+      "debitAmount": 223.29,
+      "saldo": 121352.88,
+      "valido": true
+    },
+    {
+      "data": "08/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ PANIFICADORA IPORANGA LTDA",
+      "dcto": "6247402",
+      "creditAmount": 0.0,
+      "debitAmount": 856.23,
+      "saldo": 121581.13,
+      "valido": false
+    },
+    {
+      "data": "08/06/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA COELHO COMERCIO 696",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 418.66,
+      "saldo": 128215.86,
+      "valido": false
+    },
+    {
+      "data": "08/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Shark Dive Atividade",
+      "dcto": "5540475",
+      "creditAmount": 0.0,
+      "debitAmount": 4000.0,
+      "saldo": 123247.36,
+      "valido": false
+    },
+    {
+      "data": "08/06/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA POLO VEDACOES 694",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 123.0,
+      "saldo": 131192.05,
+      "valido": false
+    },
+    {
+      "data": "08/06/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA AQUATICA 693",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 358.68,
+      "saldo": 131315.05,
+      "valido": false
+    },
+    {
+      "data": "08/06/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA CRJ 695",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 2557.53,
+      "saldo": 128634.52,
+      "valido": false
+    },
+    {
+      "data": "08/06/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA SEASUB 692",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 153.34,
+      "saldo": 131673.73,
+      "valido": false
+    },
+    {
+      "data": "08/06/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA POSTO TRAVESSIA 691",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 570.24,
+      "saldo": 131827.07,
+      "valido": false
+    },
+    {
+      "data": "08/06/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA FRETE FULL TECH 690",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 158.94,
+      "saldo": 132397.31,
+      "valido": false
+    },
+    {
+      "data": "08/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ ARC CORRETORA DE CAMBIO ASS GOUV",
+      "dcto": "3111084",
+      "creditAmount": 36402.22,
+      "debitAmount": 0.0,
+      "saldo": 132556.25,
+      "valido": false
+    },
+    {
+      "data": "08/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ ARC CORRETORA DE CAMBIO ASS GOUV",
+      "dcto": "3111004",
+      "creditAmount": 29410.88,
+      "debitAmount": 0.0,
+      "saldo": 96154.03,
+      "valido": false
+    },
+    {
+      "data": "09/06/2020",
+      "lancamento": "LIBERACAO FINANCIAMENTO",
+      "dcto": "5179484",
+      "creditAmount": 155000.0,
+      "debitAmount": 0.0,
+      "saldo": 276352.88,
+      "valido": false
+    },
+    {
+      "data": "09/06/2020",
+      "lancamento": "RECIBO DE RETIRADA DEP.CONTA",
+      "dcto": "1020137",
+      "creditAmount": 0.0,
+      "debitAmount": 155000.0,
+      "saldo": 121352.88,
+      "valido": true
+    },
+    {
+      "data": "09/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ AARON CURCIO COSME",
+      "dcto": "2029991",
+      "creditAmount": 0.0,
+      "debitAmount": 2500.0,
+      "saldo": 118852.88,
+      "valido": true
+    },
+    {
+      "data": "10/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "9625415",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 149923.22,
+      "valido": false
+    },
+    {
+      "data": "10/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ AR COURIER EXPRESS SERV DE",
+      "dcto": "2001985",
+      "creditAmount": 0.0,
+      "debitAmount": 10.0,
+      "saldo": 149933.14,
+      "valido": false
+    },
+    {
+      "data": "10/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ CARROCERIAS REAL LTDA",
+      "dcto": "272074",
+      "creditAmount": 0.0,
+      "debitAmount": 5000.0,
+      "saldo": 149943.14,
+      "valido": false
+    },
+    {
+      "data": "10/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "1643883",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 149928.18,
+      "valido": false
+    },
+    {
+      "data": "10/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Silvia Guiomar Hanit",
+      "dcto": "9625415",
+      "creditAmount": 0.0,
+      "debitAmount": 250.0,
+      "saldo": 155402.88,
+      "valido": false
+    },
+    {
+      "data": "10/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Diego Rocha da Silva",
+      "dcto": "1643883",
+      "creditAmount": 0.0,
+      "debitAmount": 1200.0,
+      "saldo": 155652.88,
+      "valido": false
+    },
+    {
+      "data": "10/06/2020",
+      "lancamento": "TED-TRANSF ELET DISPON REMET.ENGETI CONS ENGENHAR",
+      "dcto": "1053219",
+      "creditAmount": 38000.0,
+      "debitAmount": 0.0,
+      "saldo": 156852.88,
+      "valido": false
+    },
+    {
+      "data": "10/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ RICARDO AUGUSTO SANTOS DOS SANTO",
+      "dcto": "206371",
+      "creditAmount": 0.0,
+      "debitAmount": 459.74,
+      "saldo": 154943.14,
+      "valido": false
+    },
+    {
+      "data": "12/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ AARON CURCIO COSME",
+      "dcto": "2029287",
+      "creditAmount": 0.0,
+      "debitAmount": 396.6,
+      "saldo": 124629.95,
+      "valido": false
+    },
+    {
+      "data": "12/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "4724588",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 122420.43,
+      "valido": false
+    },
+    {
+      "data": "12/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ M A DA CRUZ TAVARES ME",
+      "dcto": "2237191",
+      "creditAmount": 0.0,
+      "debitAmount": 150.0,
+      "saldo": 122479.95,
+      "valido": false
+    },
+    {
+      "data": "12/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "2935743",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 122474.99,
+      "valido": true
+    },
+    {
+      "data": "12/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "3442543",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 122470.03,
+      "valido": true
+    },
+    {
+      "data": "12/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "3534158",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 122465.07,
+      "valido": true
+    },
+    {
+      "data": "12/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "3592094",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 122460.11,
+      "valido": true
+    },
+    {
+      "data": "12/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "3602423",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 122450.19,
+      "valido": false
+    },
+    {
+      "data": "12/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "3608086",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 122445.23,
+      "valido": true
+    },
+    {
+      "data": "12/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "3614808",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 122440.27,
+      "valido": true
+    },
+    {
+      "data": "12/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "3619752",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 122435.31,
+      "valido": true
+    },
+    {
+      "data": "12/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "3644284",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 122430.35,
+      "valido": true
+    },
+    {
+      "data": "12/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "4648028",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 122425.39,
+      "valido": true
+    },
+    {
+      "data": "12/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ NELSON ROGERIO PEREIRA LIM",
+      "dcto": "2001599",
+      "creditAmount": 0.0,
+      "debitAmount": 500.0,
+      "saldo": 125026.55,
+      "valido": false
+    },
+    {
+      "data": "12/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "3597315",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 122455.15,
+      "valido": false
+    },
+    {
+      "data": "12/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ MARCOS ROBSON BRITO DE SOU",
+      "dcto": "2001442",
+      "creditAmount": 0.0,
+      "debitAmount": 1525.0,
+      "saldo": 125526.55,
+      "valido": false
+    },
+    {
+      "data": "12/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ GIOLIANNO DOS PRAZERES A. C. E.",
+      "dcto": "2066968",
+      "creditAmount": 0.0,
+      "debitAmount": 2000.0,
+      "saldo": 122629.95,
+      "valido": false
+    },
+    {
+      "data": "12/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ PAULO RICARDO FERREIRA DE",
+      "dcto": "45968",
+      "creditAmount": 0.0,
+      "debitAmount": 500.0,
+      "saldo": 128561.55,
+      "valido": false
+    },
+    {
+      "data": "12/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ RICARDO AUGUSTO SANTOS DOS SANTO",
+      "dcto": "206929",
+      "creditAmount": 0.0,
+      "debitAmount": 1510.0,
+      "saldo": 127051.55,
+      "valido": true
+    },
+    {
+      "data": "12/06/2020",
+      "lancamento": "TARIFA RECIBO RETIRADA RETIRADA COM RECIBO AVULSO",
+      "dcto": "90620",
+      "creditAmount": 0.0,
+      "debitAmount": 4.55,
+      "saldo": 149918.67,
+      "valido": false
+    },
+    {
+      "data": "12/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Catia Candido Azeved",
+      "dcto": "2935743",
+      "creditAmount": 0.0,
+      "debitAmount": 300.0,
+      "saldo": 149618.67,
+      "valido": true
+    },
+    {
+      "data": "12/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Pedro Luiz da Silva",
+      "dcto": "3442543",
+      "creditAmount": 0.0,
+      "debitAmount": 1350.0,
+      "saldo": 148268.67,
+      "valido": true
+    },
+    {
+      "data": "12/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. AMANDA CAROLINA DOS",
+      "dcto": "3592094",
+      "creditAmount": 0.0,
+      "debitAmount": 1000.0,
+      "saldo": 139765.0,
+      "valido": false
+    },
+    {
+      "data": "12/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Raphael da Silva Rio",
+      "dcto": "3597315",
+      "creditAmount": 0.0,
+      "debitAmount": 1000.0,
+      "saldo": 138765.0,
+      "valido": true
+    },
+    {
+      "data": "12/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Daniel Lopes",
+      "dcto": "3602423",
+      "creditAmount": 0.0,
+      "debitAmount": 1000.0,
+      "saldo": 137765.0,
+      "valido": true
+    },
+    {
+      "data": "12/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Johnny dos Santos So",
+      "dcto": "3534158",
+      "creditAmount": 0.0,
+      "debitAmount": 7503.67,
+      "saldo": 140765.0,
+      "valido": false
+    },
+    {
+      "data": "12/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Eduardo da Silva Pin",
+      "dcto": "3614808",
+      "creditAmount": 0.0,
+      "debitAmount": 500.0,
+      "saldo": 136765.0,
+      "valido": false
+    },
+    {
+      "data": "12/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Rafael Disaro",
+      "dcto": "3619752",
+      "creditAmount": 0.0,
+      "debitAmount": 500.0,
+      "saldo": 136265.0,
+      "valido": true
+    },
+    {
+      "data": "12/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Catia Candido Azeved",
+      "dcto": "3644284",
+      "creditAmount": 0.0,
+      "debitAmount": 150.0,
+      "saldo": 136115.0,
+      "valido": true
+    },
+    {
+      "data": "12/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. WRA Mergulho Profiss",
+      "dcto": "4648028",
+      "creditAmount": 0.0,
+      "debitAmount": 6500.0,
+      "saldo": 129615.0,
+      "valido": true
+    },
+    {
+      "data": "12/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. AMANDA CAROLINA DOS",
+      "dcto": "4724588",
+      "creditAmount": 0.0,
+      "debitAmount": 272.65,
+      "saldo": 129342.35,
+      "valido": true
+    },
+    {
+      "data": "12/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ AUGUSTINE UFOAMA KAWOH",
+      "dcto": "45382",
+      "creditAmount": 0.0,
+      "debitAmount": 250.0,
+      "saldo": 129092.35,
+      "valido": true
+    },
+    {
+      "data": "12/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Yuri Carvalho Dias",
+      "dcto": "3608086",
+      "creditAmount": 0.0,
+      "debitAmount": 500.0,
+      "saldo": 137265.0,
+      "valido": false
+    },
+    {
+      "data": "12/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ AUGUSTINE UFOAMA KAWOH",
+      "dcto": "45775",
+      "creditAmount": 0.0,
+      "debitAmount": 30.8,
+      "saldo": 129061.55,
+      "valido": false
+    },
+    {
+      "data": "15/06/2020",
+      "lancamento": "PAGTO ELETRONICO TRIBUTO INTERNET --SIMPLES NACIONAL",
+      "dcto": "5649140",
+      "creditAmount": 0.0,
+      "debitAmount": 57.25,
+      "saldo": 190759.54,
+      "valido": false
+    },
+    {
+      "data": "15/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ AUGUSTINE UFOAMA KAWOH",
+      "dcto": "45443",
+      "creditAmount": 0.0,
+      "debitAmount": 68.2,
+      "saldo": 190691.34,
+      "valido": true
+    },
+    {
+      "data": "15/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ RESTAURANTE TEMPERO CIA SA",
+      "dcto": "2001531",
+      "creditAmount": 0.0,
+      "debitAmount": 397.1,
+      "saldo": 190294.24,
+      "valido": true
+    },
+    {
+      "data": "15/06/2020",
+      "lancamento": "CONTA DE LUZ INTERNET --CPFL - PIRATININGA",
+      "dcto": "5038202",
+      "creditAmount": 0.0,
+      "debitAmount": 231.38,
+      "saldo": 189657.9,
+      "valido": false
+    },
+    {
+      "data": "15/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "6960294",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 189889.28,
+      "valido": false
+    },
+    {
+      "data": "15/06/2020",
+      "lancamento": "CONTA DE AGUA E ESGOTO INTERNET --SABESP/SP",
+      "dcto": "5983506",
+      "creditAmount": 0.0,
+      "debitAmount": 116.75,
+      "saldo": 189541.15,
+      "valido": false
+    },
+    {
+      "data": "15/06/2020",
+      "lancamento": "PAGTO ELETRONICO TRIBUTO INTERNET --SIMPLES NACIONAL",
+      "dcto": "5641464",
+      "creditAmount": 0.0,
+      "debitAmount": 2124.72,
+      "saldo": 190816.79,
+      "valido": false
+    },
+    {
+      "data": "15/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ JORGE CHAGAS DA SILVA NETO",
+      "dcto": "7740296",
+      "creditAmount": 0.0,
+      "debitAmount": 400.0,
+      "saldo": 189894.24,
+      "valido": false
+    },
+    {
+      "data": "15/06/2020",
+      "lancamento": "PAGTO ELETRONICO TRIBUTO INTERNET --DARF",
+      "dcto": "5309360",
+      "creditAmount": 0.0,
+      "debitAmount": 241.37,
+      "saldo": 192941.51,
+      "valido": false
+    },
+    {
+      "data": "15/06/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA CASA DO PARAFUSO 702",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 191.5,
+      "saldo": 198439.21,
+      "valido": false
+    },
+    {
+      "data": "15/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Shark Dive Atividade",
+      "dcto": "6960294",
+      "creditAmount": 0.0,
+      "debitAmount": 4000.0,
+      "saldo": 193779.84,
+      "valido": false
+    },
+    {
+      "data": "15/06/2020",
+      "lancamento": "TARIFA BANCARIA Max Empresarial 1",
+      "dcto": "10620",
+      "creditAmount": 0.0,
+      "debitAmount": 86.7,
+      "saldo": 197779.84,
+      "valido": false
+    },
+    {
+      "data": "15/06/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA FERMAQ 704",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 154.0,
+      "saldo": 197866.54,
+      "valido": false
+    },
+    {
+      "data": "15/06/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA COELHO COMERCIO 703",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 418.67,
+      "saldo": 198020.54,
+      "valido": false
+    },
+    {
+      "data": "15/06/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA ALFREDO 701",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 319.0,
+      "saldo": 198630.71,
+      "valido": false
+    },
+    {
+      "data": "15/06/2020",
+      "lancamento": "GOUV PAGTO ELETRON COBRANCA CASA DO PARAFUSO 700",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 189.64,
+      "saldo": 198949.71,
+      "valido": false
+    },
+    {
+      "data": "15/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ ARC CORRETORA DE CAMBIO ASS",
+      "dcto": "3111029",
+      "creditAmount": 76462.36,
+      "debitAmount": 0.0,
+      "saldo": 199139.35,
+      "valido": false
+    },
+    {
+      "data": "15/06/2020",
+      "lancamento": "TED-TRANSF ELET DISPON REMET.CATIA CARRAPETA",
+      "dcto": "7413048",
+      "creditAmount": 256.56,
+      "debitAmount": 0.0,
+      "saldo": 122676.99,
+      "valido": false
+    },
+    {
+      "data": "15/06/2020",
+      "lancamento": "PAGTO ELETRONICO TRIBUTO INTERNET --INSS/GPS",
+      "dcto": "5199360",
+      "creditAmount": 0.0,
+      "debitAmount": 596.96,
+      "saldo": 193182.88,
+      "valido": false
+    },
+    {
+      "data": "16/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Raphael da Silva Rio",
+      "dcto": "9875665",
+      "creditAmount": 0.0,
+      "debitAmount": 250.0,
+      "saldo": 189291.15,
+      "valido": false
+    },
+    {
+      "data": "16/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Raphael da Silva Rio",
+      "dcto": "9877765",
+      "creditAmount": 0.0,
+      "debitAmount": 250.0,
+      "saldo": 189041.15,
+      "valido": true
+    },
+    {
+      "data": "16/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ AGUIMAR SATIRO PAIXAO",
+      "dcto": "2001798",
+      "creditAmount": 0.0,
+      "debitAmount": 500.0,
+      "saldo": 188541.15,
+      "valido": true
+    },
+    {
+      "data": "16/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "9875665",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 188536.19,
+      "valido": true
+    },
+    {
+      "data": "16/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "9877765",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 188531.23,
+      "valido": true
+    },
+    {
+      "data": "17/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "2489547",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 186186.27,
+      "valido": false
+    },
+    {
+      "data": "17/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ M A DA CRUZ TAVARES ME",
+      "dcto": "2237456",
+      "creditAmount": 0.0,
+      "debitAmount": 150.0,
+      "saldo": 186191.23,
+      "valido": false
+    },
+    {
+      "data": "17/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "2737173",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 186181.31,
+      "valido": false
+    },
+    {
+      "data": "17/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Sergio Marcos dos Sa",
+      "dcto": "2489547",
+      "creditAmount": 0.0,
+      "debitAmount": 2000.0,
+      "saldo": 186531.23,
+      "valido": false
+    },
+    {
+      "data": "17/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Silvia Guiomar Hanit",
+      "dcto": "2737173",
+      "creditAmount": 0.0,
+      "debitAmount": 190.0,
+      "saldo": 186341.23,
+      "valido": true
+    },
+    {
+      "data": "18/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Flavio Gomes Silva",
+      "dcto": "3981751",
+      "creditAmount": 0.0,
+      "debitAmount": 200.0,
+      "saldo": 185981.31,
+      "valido": false
+    },
+    {
+      "data": "18/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Gisele Ferreira",
+      "dcto": "4358261",
+      "creditAmount": 0.0,
+      "debitAmount": 60.0,
+      "saldo": 185921.31,
+      "valido": true
+    },
+    {
+      "data": "18/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ CARROCERIAS REAL LTDA",
+      "dcto": "272671",
+      "creditAmount": 0.0,
+      "debitAmount": 5000.0,
+      "saldo": 180921.31,
+      "valido": true
+    },
+    {
+      "data": "18/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "3981751",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 180916.35,
+      "valido": true
+    },
+    {
+      "data": "18/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "4358261",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 180911.39,
+      "valido": true
+    },
+    {
+      "data": "19/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "6514216",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 176984.94,
+      "valido": false
+    },
+    {
+      "data": "19/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "6482373",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 176989.9,
+      "valido": false
+    },
+    {
+      "data": "19/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "5933941",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 176994.86,
+      "valido": false
+    },
+    {
+      "data": "19/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ M A DA CRUZ TAVARES ME",
+      "dcto": "2237414",
+      "creditAmount": 0.0,
+      "debitAmount": 387.0,
+      "saldo": 176999.82,
+      "valido": false
+    },
+    {
+      "data": "19/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ EDILENE OLIVEIRA SILVA SAN",
+      "dcto": "149739",
+      "creditAmount": 0.0,
+      "debitAmount": 2200.0,
+      "saldo": 177386.82,
+      "valido": false
+    },
+    {
+      "data": "19/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Johnny dos Santos So",
+      "dcto": "6482373",
+      "creditAmount": 0.0,
+      "debitAmount": 11884.06,
+      "saldo": 194586.82,
+      "valido": false
+    },
+    {
+      "data": "19/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Pedro Luiz da Silva",
+      "dcto": "5933941",
+      "creditAmount": 0.0,
+      "debitAmount": 600.0,
+      "saldo": 206470.88,
+      "valido": false
+    },
+    {
+      "data": "19/06/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA SEGMED 705",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 442.43,
+      "saldo": 207070.88,
+      "valido": false
+    },
+    {
+      "data": "19/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ ARC CORRETORA DE CAMBIO ASS GOUV",
+      "dcto": "3111720",
+      "creditAmount": 26601.92,
+      "debitAmount": 0.0,
+      "saldo": 207513.31,
+      "valido": false
+    },
+    {
+      "data": "19/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Iron Marine Reparos",
+      "dcto": "6514216",
+      "creditAmount": 0.0,
+      "debitAmount": 15000.0,
+      "saldo": 179586.82,
+      "valido": false
+    },
+    {
+      "data": "22/06/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA POLO VEDACOES 714",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 143.0,
+      "saldo": 172514.19,
+      "valido": false
+    },
+    {
+      "data": "22/06/2020",
+      "lancamento": "TRANSF CC PARA CP PJ SANDRA DE SOUZA MORAIS DA SILVA",
+      "dcto": "518362",
+      "creditAmount": 0.0,
+      "debitAmount": 330.0,
+      "saldo": 165063.98,
+      "valido": false
+    },
+    {
+      "data": "22/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ M A DA CRUZ TAVARES ME",
+      "dcto": "2237228",
+      "creditAmount": 0.0,
+      "debitAmount": 150.0,
+      "saldo": 165393.98,
+      "valido": false
+    },
+    {
+      "data": "22/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ NELSON ROGERIO PEREIRA LIM",
+      "dcto": "2001351",
+      "creditAmount": 0.0,
+      "debitAmount": 1360.0,
+      "saldo": 165543.98,
+      "valido": false
+    },
+    {
+      "data": "22/06/2020",
+      "lancamento": "GASTOS CARTAO DE CREDITO",
+      "dcto": "3990174",
+      "creditAmount": 0.0,
+      "debitAmount": 4415.72,
+      "saldo": 166903.98,
+      "valido": false
+    },
+    {
+      "data": "22/06/2020",
+      "lancamento": "GASTOS CARTAO DE CREDITO",
+      "dcto": "3990174",
+      "creditAmount": 0.0,
+      "debitAmount": 413.5,
+      "saldo": 171319.7,
+      "valido": false
+    },
+    {
+      "data": "22/06/2020",
+      "lancamento": "GASTOS CARTAO DE CREDITO",
+      "dcto": "3990174",
+      "creditAmount": 0.0,
+      "debitAmount": 362.32,
+      "saldo": 171733.2,
+      "valido": false
+    },
+    {
+      "data": "22/06/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA COELHO COMERCIO 715",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 418.67,
+      "saldo": 172095.52,
+      "valido": false
+    },
+    {
+      "data": "22/06/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA TAXA PREFEITURA 713",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 83.08,
+      "saldo": 172657.19,
+      "valido": false
+    },
+    {
+      "data": "22/06/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA POTENCYA 710",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 426.75,
+      "saldo": 174540.52,
+      "valido": false
+    },
+    {
+      "data": "22/06/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA CRJ 711",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 786.25,
+      "saldo": 173754.27,
+      "valido": true
+    },
+    {
+      "data": "22/06/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA FRANCO E FILHOS 709",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 701.78,
+      "saldo": 174967.27,
+      "valido": false
+    },
+    {
+      "data": "22/06/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA CASA MORAES 708",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 26.7,
+      "saldo": 175669.05,
+      "valido": false
+    },
+    {
+      "data": "22/06/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA CASA SIMOES 707",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 454.36,
+      "saldo": 175695.75,
+      "valido": false
+    },
+    {
+      "data": "22/06/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA PLANO DE SAUDE JORGE + VALE BRUN 706",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 748.0,
+      "saldo": 176150.11,
+      "valido": false
+    },
+    {
+      "data": "22/06/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA BRADESCO AUTO/RE CIA DE SEGUROS 699",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 1086.83,
+      "saldo": 176898.11,
+      "valido": false
+    },
+    {
+      "data": "22/06/2020",
+      "lancamento": "TED-TRANSF ELET DISPON REMET.FKA SOLUCOES EM VEND",
+      "dcto": "8906321",
+      "creditAmount": 1000.0,
+      "debitAmount": 0.0,
+      "saldo": 177984.94,
+      "valido": false
+    },
+    {
+      "data": "22/06/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA POLO VEDACOES 712",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 1014.0,
+      "saldo": 172740.27,
+      "valido": false
+    },
+    {
+      "data": "23/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "1973007",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 198438.01,
+      "valido": false
+    },
+    {
+      "data": "23/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "1540890",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 198442.97,
+      "valido": false
+    },
+    {
+      "data": "23/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Hba sistemas Hidraul",
+      "dcto": "1540890",
+      "creditAmount": 0.0,
+      "debitAmount": 2345.0,
+      "saldo": 198553.93,
+      "valido": false
+    },
+    {
+      "data": "23/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ ARC CORRETORA DE CAMBIO ASS GOUV",
+      "dcto": "3111322",
+      "creditAmount": 35834.95,
+      "debitAmount": 0.0,
+      "saldo": 200898.93,
+      "valido": false
+    },
+    {
+      "data": "23/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. AMANDA CAROLINA DOS",
+      "dcto": "1973007",
+      "creditAmount": 0.0,
+      "debitAmount": 106.0,
+      "saldo": 198447.93,
+      "valido": false
+    },
+    {
+      "data": "24/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "2475178",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 168542.05,
+      "valido": false
+    },
+    {
+      "data": "24/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "3351183",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 168517.25,
+      "valido": false
+    },
+    {
+      "data": "24/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "2949579",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 168522.21,
+      "valido": false
+    },
+    {
+      "data": "24/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "2774718",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 168527.17,
+      "valido": false
+    },
+    {
+      "data": "24/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "2769111",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 168532.13,
+      "valido": false
+    },
+    {
+      "data": "24/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "2487780",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 168537.09,
+      "valido": false
+    },
+    {
+      "data": "24/06/2020",
+      "lancamento": "TRANSF CC PARA CP PJ LUIZ GUSTAVO SANTANA",
+      "dcto": "2001541",
+      "creditAmount": 0.0,
+      "debitAmount": 2513.0,
+      "saldo": 168547.01,
+      "valido": false
+    },
+    {
+      "data": "24/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Plinio Fernando da S",
+      "dcto": "3351183",
+      "creditAmount": 0.0,
+      "debitAmount": 5000.0,
+      "saldo": 175310.01,
+      "valido": false
+    },
+    {
+      "data": "24/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ RICARDO AUGUSTO SANTOS DOS SANTO",
+      "dcto": "206561",
+      "creditAmount": 0.0,
+      "debitAmount": 250.0,
+      "saldo": 175060.01,
+      "valido": true
+    },
+    {
+      "data": "24/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Cedro Rosa Comercio",
+      "dcto": "2949579",
+      "creditAmount": 0.0,
+      "debitAmount": 678.0,
+      "saldo": 180310.01,
+      "valido": false
+    },
+    {
+      "data": "24/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Gisele Ferreira",
+      "dcto": "2774718",
+      "creditAmount": 0.0,
+      "debitAmount": 60.0,
+      "saldo": 180988.01,
+      "valido": false
+    },
+    {
+      "data": "24/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Argos Professional D",
+      "dcto": "2769111",
+      "creditAmount": 0.0,
+      "debitAmount": 15307.5,
+      "saldo": 181048.01,
+      "valido": false
+    },
+    {
+      "data": "24/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Angelo Marcio Fernan",
+      "dcto": "2487780",
+      "creditAmount": 0.0,
+      "debitAmount": 1650.0,
+      "saldo": 196355.51,
+      "valido": false
+    },
+    {
+      "data": "24/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Carlos Ferreira dos",
+      "dcto": "2475178",
+      "creditAmount": 0.0,
+      "debitAmount": 432.5,
+      "saldo": 198005.51,
+      "valido": false
+    },
+    {
+      "data": "24/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ JORGE CHAGAS DA SILVA NETO",
+      "dcto": "7740603",
+      "creditAmount": 0.0,
+      "debitAmount": 4000.0,
+      "saldo": 171060.01,
+      "valido": false
+    },
+    {
+      "data": "25/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "4150583",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 176323.51,
+      "valido": false
+    },
+    {
+      "data": "25/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "3685923",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 176328.47,
+      "valido": false
+    },
+    {
+      "data": "25/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ RUBENS RIBEIRO TERENZI",
+      "dcto": "2029380",
+      "creditAmount": 0.0,
+      "debitAmount": 509.4,
+      "saldo": 176333.43,
+      "valido": false
+    },
+    {
+      "data": "25/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ AARON CURCIO COSME",
+      "dcto": "2029212",
+      "creditAmount": 0.0,
+      "debitAmount": 700.0,
+      "saldo": 176842.83,
+      "valido": false
+    },
+    {
+      "data": "25/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Silvia Guiomar Hanit",
+      "dcto": "4150583",
+      "creditAmount": 0.0,
+      "debitAmount": 190.0,
+      "saldo": 177542.83,
+      "valido": false
+    },
+    {
+      "data": "25/06/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA MARINE 719",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 536.84,
+      "saldo": 177973.25,
+      "valido": false
+    },
+    {
+      "data": "25/06/2020",
+      "lancamento": "TARIFA REGISTRO COBRANCA QUANDO DO REGISTRO 00000001",
+      "dcto": "9032610",
+      "creditAmount": 0.0,
+      "debitAmount": 7.16,
+      "saldo": 178510.09,
+      "valido": false
+    },
+    {
+      "data": "25/06/2020",
+      "lancamento": "TED-TRANSF ELET DISPON REMET.PNG PORT SERVICOS PO",
+      "dcto": "3885841",
+      "creditAmount": 10000.0,
+      "debitAmount": 0.0,
+      "saldo": 178517.25,
+      "valido": false
+    },
+    {
+      "data": "25/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. AMANDA CAROLINA DOS",
+      "dcto": "3685923",
+      "creditAmount": 0.0,
+      "debitAmount": 240.42,
+      "saldo": 177732.83,
+      "valido": false
+    },
+    {
+      "data": "26/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "5990690",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 193342.4,
+      "valido": false
+    },
+    {
+      "data": "26/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "5966800",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 193347.36,
+      "valido": false
+    },
+    {
+      "data": "26/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "5963313",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 193352.32,
+      "valido": false
+    },
+    {
+      "data": "26/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "5750359",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 193357.28,
+      "valido": false
+    },
+    {
+      "data": "26/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ JOSENILDO MONTEIRO FERRAZ",
+      "dcto": "6298288",
+      "creditAmount": 0.0,
+      "debitAmount": 4500.0,
+      "saldo": 193362.24,
+      "valido": false
+    },
+    {
+      "data": "26/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ AUGUSTINE UFOAMA KAWOH",
+      "dcto": "45736",
+      "creditAmount": 0.0,
+      "debitAmount": 1000.0,
+      "saldo": 197862.24,
+      "valido": false
+    },
+    {
+      "data": "26/06/2020",
+      "lancamento": "TRANSF/DEP IDENT DP6 NET RODONAVES TRANSP E ENCOMENDAS LT",
+      "dcto": "7012029",
+      "creditAmount": 0.0,
+      "debitAmount": 117.15,
+      "saldo": 198862.24,
+      "valido": false
+    },
+    {
+      "data": "26/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Rafael Disaro",
+      "dcto": "5966800",
+      "creditAmount": 0.0,
+      "debitAmount": 2000.0,
+      "saldo": 199729.39,
+      "valido": false
+    },
+    {
+      "data": "26/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. AMANDA CAROLINA DOS",
+      "dcto": "5963313",
+      "creditAmount": 0.0,
+      "debitAmount": 2019.94,
+      "saldo": 201729.39,
+      "valido": false
+    },
+    {
+      "data": "26/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Jefferson Miguel Lim",
+      "dcto": "5750359",
+      "creditAmount": 0.0,
+      "debitAmount": 200.0,
+      "saldo": 203749.33,
+      "valido": false
+    },
+    {
+      "data": "26/06/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA MARINHA 720",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 500.0,
+      "saldo": 203949.33,
+      "valido": false
+    },
+    {
+      "data": "26/06/2020",
+      "lancamento": "RECEBIMENTO FORNECEDOR LACHMANN AGENCIA MARITIMA LTDA",
+      "dcto": "59153",
+      "creditAmount": 14383.77,
+      "debitAmount": 0.0,
+      "saldo": 204449.33,
+      "valido": false
+    },
+    {
+      "data": "26/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ ARC CORRETORA DE CAMBIO ASS GOUV",
+      "dcto": "3111910",
+      "creditAmount": 13742.05,
+      "debitAmount": 0.0,
+      "saldo": 190065.56,
+      "valido": false
+    },
+    {
+      "data": "26/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Pedro Luiz da Silva",
+      "dcto": "5990690",
+      "creditAmount": 0.0,
+      "debitAmount": 750.0,
+      "saldo": 198979.39,
+      "valido": false
+    },
+    {
+      "data": "30/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ AARON CURCIO COSME",
+      "dcto": "2029100",
+      "creditAmount": 0.0,
+      "debitAmount": 10000.0,
+      "saldo": 148423.18,
+      "valido": false
+    },
+    {
+      "data": "30/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ RICARDO VASQUES NETO",
+      "dcto": "3728972",
+      "creditAmount": 0.0,
+      "debitAmount": 1550.0,
+      "saldo": 146873.18,
+      "valido": true
+    },
+    {
+      "data": "30/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "2488499",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 146868.22,
+      "valido": true
+    },
+    {
+      "data": "30/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "2515109",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 146863.26,
+      "valido": true
+    },
+    {
+      "data": "30/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "2621690",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 146858.3,
+      "valido": true
+    },
+    {
+      "data": "30/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "3000565",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 146853.34,
+      "valido": true
+    },
+    {
+      "data": "30/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "9971680",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 146838.46,
+      "valido": false
+    },
+    {
+      "data": "30/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "9105569",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 146843.42,
+      "valido": false
+    },
+    {
+      "data": "30/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "9971682",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 146833.5,
+      "valido": false
+    },
+    {
+      "data": "30/06/2020",
+      "lancamento": "CONTA DE TELEFONE INTERNET --TELEFONICA BRASIL S/",
+      "dcto": "5967419",
+      "creditAmount": 0.0,
+      "debitAmount": 224.29,
+      "saldo": 146609.21,
+      "valido": true
+    },
+    {
+      "data": "30/06/2020",
+      "lancamento": "",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 1000590.98,
+      "saldo": 146609.21,
+      "valido": false
+    },
+    {
+      "data": "30/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ MARCOS ROBSON BRITO DE SOU",
+      "dcto": "2001718",
+      "creditAmount": 0.0,
+      "debitAmount": 2089.13,
+      "saldo": 158423.18,
+      "valido": false
+    },
+    {
+      "data": "30/06/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "3119663",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 146848.38,
+      "valido": false
+    },
+    {
+      "data": "30/06/2020",
+      "lancamento": "TRANSF CC PARA CC PJ AGUIMAR SATIRO PAIXAO",
+      "dcto": "2001074",
+      "creditAmount": 0.0,
+      "debitAmount": 3500.0,
+      "saldo": 160512.31,
+      "valido": false
+    },
+    {
+      "data": "30/06/2020",
+      "lancamento": "DESPESAS DE PROTESTO",
+      "dcto": "9032610",
+      "creditAmount": 0.0,
+      "debitAmount": 4.89,
+      "saldo": 193337.51,
+      "valido": false
+    },
+    {
+      "data": "30/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Johnny dos Santos So",
+      "dcto": "9971682",
+      "creditAmount": 0.0,
+      "debitAmount": 5507.39,
+      "saldo": 164080.67,
+      "valido": false
+    },
+    {
+      "data": "30/06/2020",
+      "lancamento": "CARTAO VISA ELECTRON PRAIA G C DE R C",
+      "dcto": "251714",
+      "creditAmount": 0.0,
+      "debitAmount": 68.36,
+      "saldo": 164012.31,
+      "valido": true
+    },
+    {
+      "data": "30/06/2020",
+      "lancamento": "TARIFA AUTORIZ COBRANCA TARIFA EXTRATO PROTESTO 00000001",
+      "dcto": "9032610",
+      "creditAmount": 0.0,
+      "debitAmount": 4.85,
+      "saldo": 193332.66,
+      "valido": false
+    },
+    {
+      "data": "30/06/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA GUARUINTAS 721",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 167.5,
+      "saldo": 193165.16,
+      "valido": true
+    },
+    {
+      "data": "30/06/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA FRONTEC 723",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 1183.0,
+      "saldo": 191883.06,
+      "valido": false
+    },
+    {
+      "data": "30/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Diego Mejias de Cast",
+      "dcto": "2488499",
+      "creditAmount": 0.0,
+      "debitAmount": 350.0,
+      "saldo": 191533.06,
+      "valido": true
+    },
+    {
+      "data": "30/06/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA HIDRAPORT 722",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 99.1,
+      "saldo": 193066.06,
+      "valido": false
+    },
+    {
+      "data": "30/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Argos Professional D",
+      "dcto": "2621690",
+      "creditAmount": 0.0,
+      "debitAmount": 15300.0,
+      "saldo": 174683.06,
+      "valido": false
+    },
+    {
+      "data": "30/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Antonio dos Santos",
+      "dcto": "3000565",
+      "creditAmount": 0.0,
+      "debitAmount": 3500.0,
+      "saldo": 171183.06,
+      "valido": true
+    },
+    {
+      "data": "30/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Celsom dos Passos",
+      "dcto": "3119663",
+      "creditAmount": 0.0,
+      "debitAmount": 600.0,
+      "saldo": 170583.06,
+      "valido": true
+    },
+    {
+      "data": "30/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Yuri Carvalho Dias",
+      "dcto": "9105569",
+      "creditAmount": 0.0,
+      "debitAmount": 500.0,
+      "saldo": 170083.06,
+      "valido": true
+    },
+    {
+      "data": "30/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Rafael Coutinho Ribe",
+      "dcto": "9971680",
+      "creditAmount": 0.0,
+      "debitAmount": 495.0,
+      "saldo": 169588.06,
+      "valido": true
+    },
+    {
+      "data": "30/06/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. SONIA MARIA GOMES DO",
+      "dcto": "2515109",
+      "creditAmount": 0.0,
+      "debitAmount": 1550.0,
+      "saldo": 189983.06,
+      "valido": false
+    },
+    {
+      "data": "13/07/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Julio Cesar Campos G",
+      "dcto": "1416668",
+      "creditAmount": 0.0,
+      "debitAmount": 550.0,
+      "saldo": 192592.92,
+      "valido": false
+    },
+    {
+      "data": "13/07/2020",
+      "lancamento": "TRANSF CC PARA CC PJ GIOLIANNO DOS PRAZERES A. C. E.",
+      "dcto": "2066730",
+      "creditAmount": 0.0,
+      "debitAmount": 2000.0,
+      "saldo": 200742.92,
+      "valido": false
+    },
+    {
+      "data": "13/07/2020",
+      "lancamento": "TRANSF CC PARA CC PJ JOSENILDO MONTEIRO FERRAZ",
+      "dcto": "6298951",
+      "creditAmount": 0.0,
+      "debitAmount": 4500.0,
+      "saldo": 196242.92,
+      "valido": true
+    },
+    {
+      "data": "13/07/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. AMANDA CAROLINA DOS",
+      "dcto": "1387426",
+      "creditAmount": 0.0,
+      "debitAmount": 1550.0,
+      "saldo": 194692.92,
+      "valido": true
+    },
+    {
+      "data": "13/07/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Rafael Disaro",
+      "dcto": "1399142",
+      "creditAmount": 0.0,
+      "debitAmount": 1550.0,
+      "saldo": 193142.92,
+      "valido": true
+    },
+    {
+      "data": "13/07/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. Jefferson Miguel Lim",
+      "dcto": "9163667",
+      "creditAmount": 0.0,
+      "debitAmount": 200.0,
+      "saldo": 192392.92,
+      "valido": false
+    },
+    {
+      "data": "13/07/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "9914181",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 190868.12,
+      "valido": false
+    },
+    {
+      "data": "13/07/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "1387426",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 190887.96,
+      "valido": false
+    },
+    {
+      "data": "13/07/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "1399142",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 190883.0,
+      "valido": true
+    },
+    {
+      "data": "13/07/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "1416668",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 190878.04,
+      "valido": true
+    },
+    {
+      "data": "13/07/2020",
+      "lancamento": "DOC/TED INTERNET TED INTERNET",
+      "dcto": "9163667",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 190873.08,
+      "valido": true
+    },
+    {
+      "data": "13/07/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA ALPHA CONEXOES 754",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 126.0,
+      "saldo": 203242.92,
+      "valido": false
+    },
+    {
+      "data": "13/07/2020",
+      "lancamento": "CONTA DE AGUA E ESGOTO INTERNET --SABESP/SP",
+      "dcto": "5983506",
+      "creditAmount": 0.0,
+      "debitAmount": 116.75,
+      "saldo": 190751.37,
+      "valido": false
+    },
+    {
+      "data": "13/07/2020",
+      "lancamento": "TED DIF.TITUL.CC H.BANK DEST. MACLEY ZANELATO ELPI",
+      "dcto": "9914181",
+      "creditAmount": 0.0,
+      "debitAmount": 1500.0,
+      "saldo": 190892.92,
+      "valido": false
+    },
+    {
+      "data": "13/07/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA FERMAQ 753",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 369.3,
+      "saldo": 203368.92,
+      "valido": false
+    },
+    {
+      "data": "13/07/2020",
+      "lancamento": "TRANSF CC PARA CC PJ AUGUSTINE UFOAMA KAWOH",
+      "dcto": "45567",
+      "creditAmount": 0.0,
+      "debitAmount": 500.0,
+      "saldo": 202742.92,
+      "valido": false
+    },
+    {
+      "data": "13/07/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA POLO VEDACOES 751",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 356.7,
+      "saldo": 206398.32,
+      "valido": false
+    },
+    {
+      "data": "13/07/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA BRANCO MOTORES 752",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 2660.1,
+      "saldo": 203738.22,
+      "valido": true
+    },
+    {
+      "data": "13/07/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA CILINDRO 737",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 120.0,
+      "saldo": 212954.72,
+      "valido": false
+    },
+    {
+      "data": "13/07/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA POLO VEDACOES 738",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 657.0,
+      "saldo": 212297.72,
+      "valido": true
+    },
+    {
+      "data": "13/07/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA CASA SIMOES 739",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 454.36,
+      "saldo": 211843.36,
+      "valido": true
+    },
+    {
+      "data": "13/07/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA AQUATICA 741",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 1103.8,
+      "saldo": 210712.86,
+      "valido": false
+    },
+    {
+      "data": "13/07/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA GUARUINTAS 742",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 296.4,
+      "saldo": 210416.46,
+      "valido": true
+    },
+    {
+      "data": "13/07/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA ALFREDO PECAS 743",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 232.0,
+      "saldo": 210184.46,
+      "valido": true
+    },
+    {
+      "data": "13/07/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA CASA MORAES 740",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 26.7,
+      "saldo": 211816.66,
+      "valido": false
+    },
+    {
+      "data": "13/07/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA ALPHA 745",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 126.9,
+      "saldo": 209688.56,
+      "valido": false
+    },
+    {
+      "data": "13/07/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA POTENCYA 746",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 119.88,
+      "saldo": 209568.68,
+      "valido": true
+    },
+    {
+      "data": "13/07/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA POTENCYA 747",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 265.96,
+      "saldo": 209302.72,
+      "valido": true
+    },
+    {
+      "data": "13/07/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA COELHO COMERCIO 748",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 294.5,
+      "saldo": 209008.22,
+      "valido": true
+    },
+    {
+      "data": "13/07/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA INTERNACIONAL CABOS 749",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 836.2,
+      "saldo": 208172.02,
+      "valido": true
+    },
+    {
+      "data": "13/07/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA CRJ 750",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 1417.0,
+      "saldo": 206755.02,
+      "valido": true
+    },
+    {
+      "data": "13/07/2020",
+      "lancamento": "PAGTO ELETRON COBRANCA POLO VEDACOES 744",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 369.0,
+      "saldo": 209815.46,
+      "valido": false
+    },
+    {
+      "data": "14/07/2020",
+      "lancamento": "TARIFA DOC/TED TED INTERNET",
+      "dcto": "2427066",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 180199.39,
+      "valido": false
+    },
+    {
+      "data": "14/07/2020",
+      "lancamento": "TED-TRANSF ELET DISPON DEST.Julio C. C. Galano",
+      "dcto": "2882744",
+      "creditAmount": 0.0,
+      "debitAmount": 500.0,
+      "saldo": 177694.43,
+      "valido": false
+    },
+    {
+      "data": "14/07/2020",
+      "lancamento": "TARIFA DOC/TED TED INTERNET",
+      "dcto": "2874792",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 178194.43,
+      "valido": false
+    },
+    {
+      "data": "14/07/2020",
+      "lancamento": "TED-TRANSF ELET DISPON DEST.Sidney Campos Silva",
+      "dcto": "2874792",
+      "creditAmount": 0.0,
+      "debitAmount": 500.0,
+      "saldo": 178199.39,
+      "valido": false
+    },
+    {
+      "data": "14/07/2020",
+      "lancamento": "TRANSF.AUTORIZ.ENTRE C/C JEFFERSON ALVES DE AGUIAR",
+      "dcto": "280525",
+      "creditAmount": 0.0,
+      "debitAmount": 500.0,
+      "saldo": 178699.39,
+      "valido": false
+    },
+    {
+      "data": "14/07/2020",
+      "lancamento": "TRANSF.AUTORIZ.ENTRE C/C DENNIS GUSTAVO LOPES MATIAS",
+      "dcto": "2200798",
+      "creditAmount": 0.0,
+      "debitAmount": 500.0,
+      "saldo": 179199.39,
+      "valido": false
+    },
+    {
+      "data": "14/07/2020",
+      "lancamento": "TRANSF.AUTORIZ.ENTRE C/C RICARDO VASQUES NETO",
+      "dcto": "3728137",
+      "creditAmount": 0.0,
+      "debitAmount": 500.0,
+      "saldo": 179699.39,
+      "valido": false
+    },
+    {
+      "data": "14/07/2020",
+      "lancamento": "TED-TRANSF ELET DISPON DEST.Daniel Lopes",
+      "dcto": "2427066",
+      "creditAmount": 0.0,
+      "debitAmount": 500.0,
+      "saldo": 180204.35,
+      "valido": false
+    },
+    {
+      "data": "14/07/2020",
+      "lancamento": "TED-TRANSF ELET DISPON DEST.Shark Dive A. S. tic",
+      "dcto": "2374373",
+      "creditAmount": 0.0,
+      "debitAmount": 4000.0,
+      "saldo": 182224.19,
+      "valido": false
+    },
+    {
+      "data": "14/07/2020",
+      "lancamento": "TED-TRANSF ELET DISPON DEST.Eduardo da S. Pinto",
+      "dcto": "2414292",
+      "creditAmount": 0.0,
+      "debitAmount": 500.0,
+      "saldo": 180709.31,
+      "valido": false
+    },
+    {
+      "data": "14/07/2020",
+      "lancamento": "TARIFA DOC/TED TED INTERNET",
+      "dcto": "2405686",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 181209.31,
+      "valido": false
+    },
+    {
+      "data": "14/07/2020",
+      "lancamento": "TED-TRANSF ELET DISPON DEST.Yuri Carvalho Dias",
+      "dcto": "2405686",
+      "creditAmount": 0.0,
+      "debitAmount": 500.0,
+      "saldo": 181214.27,
+      "valido": false
+    },
+    {
+      "data": "14/07/2020",
+      "lancamento": "TARIFA DOC/TED TED INTERNET",
+      "dcto": "2394130",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 181714.27,
+      "valido": false
+    },
+    {
+      "data": "14/07/2020",
+      "lancamento": "TED-TRANSF ELET DISPON DEST.Raphael da S. Rios",
+      "dcto": "2394130",
+      "creditAmount": 0.0,
+      "debitAmount": 500.0,
+      "saldo": 181719.23,
+      "valido": false
+    },
+    {
+      "data": "14/07/2020",
+      "lancamento": "TARIFA DOC/TED TED INTERNET",
+      "dcto": "2374373",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 182219.23,
+      "valido": false
+    },
+    {
+      "data": "14/07/2020",
+      "lancamento": "TRANSF.AUTORIZ.ENTRE C/C PANIFICADORA IPORANGA LTDA",
+      "dcto": "6247811",
+      "creditAmount": 0.0,
+      "debitAmount": 4527.18,
+      "saldo": 186224.19,
+      "valido": false
+    },
+    {
+      "data": "14/07/2020",
+      "lancamento": "TARIFA DOC/TED TED INTERNET",
+      "dcto": "2882744",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 177689.47,
+      "valido": false
+    },
+    {
+      "data": "14/07/2020",
+      "lancamento": "TARIFA DOC/TED TED INTERNET",
+      "dcto": "2414292",
+      "creditAmount": 0.0,
+      "debitAmount": 4.96,
+      "saldo": 180704.35,
+      "valido": false
+    },
+    {
+      "data": "14/07/2020",
+      "lancamento": "",
+      "dcto": "",
+      "creditAmount": 0.0,
+      "debitAmount": 35385.25,
+      "saldo": 177689.47,
+      "valido": false
+    }
+  ],
+  "validation": {
+    "total_transactions": 310,
+    "valid_transactions": 66,
+    "invalid_transactions": 244,
+    "balance_accuracy": 0.2129032258064516,
+    "total_credits": 489485.51,
+    "total_debits": 2071952.46,
+    "date_corrections": 0,
+    "avg_balance_error": 12673.77412903226
+  },
+  "quality_metrics": {
+    "extraction_success": true,
+    "balance_accuracy": 0.2129032258064516,
+    "total_transactions": 310,
+    "data_integrity_score": 0.2129032258064516
+  }
+}

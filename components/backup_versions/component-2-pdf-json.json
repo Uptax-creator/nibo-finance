@@ -1,0 +1,56 @@
+{
+  "name": "Component 2 - PDF to JSON",
+  "description": "Teste isolado de conversão PDF para JSON",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "test/pdf",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook_test_pdf",
+      "name": "Webhook Test PDF",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-1000, 1000],
+      "webhookId": "test-pdf-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// TESTE COMPONENTE 2: PDF TO JSON\nconsole.log('=== PDF TO JSON TEST ===');\nconsole.log('Input:', JSON.stringify($json));\n\n// Simular dados de extrato bancário\nconst mockPdfData = {\n  banco: 'Bradesco',\n  agencia: '3456',\n  conta: '12345-6',\n  periodo: {\n    inicio: '2020-01-01',\n    fim: '2020-01-31'\n  },\n  saldo_anterior: 10000.00,\n  movimentacoes: [\n    {\n      data: '2020-01-03',\n      descricao: 'TED RECEBIDA - CLIENTE ABC',\n      valor: 5000.00,\n      tipo: 'C',\n      saldo: 15000.00\n    },\n    {\n      data: '2020-01-05',\n      descricao: 'PAGTO FORNECEDOR XYZ',\n      valor: -1500.00,\n      tipo: 'D',\n      saldo: 13500.00\n    },\n    {\n      data: '2020-01-10',\n      descricao: 'TARIFA BANCARIA',\n      valor: -45.00,\n      tipo: 'D',\n      saldo: 13455.00\n    },\n    {\n      data: '2020-01-15',\n      descricao: 'PIX RECEBIDO',\n      valor: 750.00,\n      tipo: 'C',\n      saldo: 14205.00\n    },\n    {\n      data: '2020-01-20',\n      descricao: 'BOLETO PAGO',\n      valor: -2300.00,\n      tipo: 'D',\n      saldo: 11905.00\n    }\n  ],\n  saldo_final: 11905.00,\n  total_creditos: 5750.00,\n  total_debitos: -3845.00,\n  quantidade_transacoes: 5\n};\n\nconst response = {\n  success: true,\n  component: 'pdf_to_json',\n  timestamp: new Date().toISOString(),\n  message: 'PDF processado com sucesso (simulacao)',\n  data: mockPdfData,\n  statistics: {\n    total_transactions: mockPdfData.quantidade_transacoes,\n    total_credits: mockPdfData.total_creditos,\n    total_debits: mockPdfData.total_debitos,\n    balance_change: mockPdfData.saldo_final - mockPdfData.saldo_anterior\n  },\n  next_steps: [\n    'Salvar JSON no banco de dados',\n    'Buscar dados correspondentes no Nibo',\n    'Executar conciliacao'\n  ]\n};\n\nconsole.log('PDF Response:', response);\n\nreturn [response];"
+      },
+      "id": "code_pdf_test",
+      "name": "PDF to JSON Component",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-800, 1000]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "respond_pdf_test",
+      "name": "Respond PDF Test",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [-600, 1000]
+    }
+  ],
+  "connections": {
+    "Webhook Test PDF": {
+      "main": [[{
+        "node": "PDF to JSON Component",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "PDF to JSON Component": {
+      "main": [[{
+        "node": "Respond PDF Test",
+        "type": "main",
+        "index": 0
+      }]]
+    }
+  }
+}

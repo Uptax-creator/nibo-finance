@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Importar Component 2 - Gemini Final</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            max-width: 800px; 
+            margin: 20px auto; 
+            padding: 20px;
+        }
+        .container {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            position: relative;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 8px 15px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .copy-btn:hover { background: #0056b3; }
+        pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 400px;
+            overflow-y: auto;
+            font-size: 12px;
+        }
+        .instructions {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .step { margin: 10px 0; }
+        .highlight { color: #d32f2f; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>🏗️ Component 2 - Gemini PDF Analyzer Final</h1>
+    
+    <div class="instructions">
+        <h2>📋 Como Importar no N8N:</h2>
+        <div class="step">1. Acesse: <a href="http://localhost:5678" target="_blank">N8N Local (localhost:5678)</a></div>
+        <div class="step">2. Clique em <span class="highlight">"+ New Workflow"</span></div>
+        <div class="step">3. No menu superior: <span class="highlight">Settings → Import from Clipboard</span></div>
+        <div class="step">4. Clique no botão "Copy JSON" abaixo</div>
+        <div class="step">5. Cole no N8N e clique <span class="highlight">"Import"</span></div>
+        <div class="step">6. <span class="highlight">Ativar o workflow</span> (toggle superior direito)</div>
+    </div>
+
+    <div class="container">
+        <button class="copy-btn" onclick="copyJSON()">📋 Copy JSON</button>
+        <h3>Component 2 - Gemini Final JSON:</h3>
+        <pre id="json-content">{
+  "name": "Component 2 - Gemini PDF Analyzer Final",
+  "nodes": [
+    {
+      "id": "webhook_entry",
+      "name": "Webhook PDF Entry",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-1000, 300],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "component2/pdf-gemini-final",
+        "responseMode": "responseNode",
+        "options": {
+          "binaryData": true
+        }
+      }
+    },
+    {
+      "id": "input_validation",
+      "name": "Input Validation",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-800, 300],
+      "parameters": {
+        "jsCode": "console.log('=== COMPONENT 2 GEMINI FINAL START ===');\\nconst input = $json;\\nconst debugMode = input.debug || false;\\n\\nif (debugMode) {\\n  return [{\\n    success: true,\\n    mode: 'DEBUG',\\n    message: 'Component 2 Gemini Final funcionando!',\\n    component: 'component2_gemini_final',\\n    webhook_url: '/component2/pdf-gemini-final',\\n    examples: {\\n      debug: { debug: true },\\n      mock_test: { month: 'Janeiro', year: '2021' }\\n    },\\n    timestamp: new Date().toISOString()\\n  }];\\n}\\n\\nconst hasPdf = $binary && $binary.file;\\nconst month = input.month || '';\\nconst year = input.year || '';\\n\\nif (!hasPdf && (!month || !year)) {\\n  return [{\\n    success: false,\\n    error: 'Validation Error',\\n    message: 'Envie PDF ou forneça month+year',\\n    examples: {\\n      pdf_upload: 'Upload PDF como binary data',\\n      mock_test: { month: 'Janeiro', year: '2021' }\\n    },\\n    timestamp: new Date().toISOString()\\n  }];\\n}\\n\\nreturn [{\\n  accountId: input.accountId || 'default',\\n  month: month,\\n  year: year,\\n  hasPdf: hasPdf,\\n  operation: hasPdf ? 'pdf_analysis' : 'mock_data',\\n  timestamp: new Date().toISOString()\\n}];"
+      }
+    },
+    {
+      "id": "check_operation",
+      "name": "Check Operation",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [-600, 300],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "={{ $json.operation }}",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "has_pdf",
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "pdf_analysis",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "pdf_to_base64",
+      "name": "PDF to Base64",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-400, 200],
+      "parameters": {
+        "jsCode": "if (!$binary || !$binary.file) {\\n  return [{ error: 'No PDF file found' }];\\n}\\n\\nconst pdfBuffer = $binary.file.data;\\nconst pdfBase64 = pdfBuffer.toString('base64');\\n\\nconst geminiPayload = {\\n  contents: [{\\n    parts: [\\n      { text: 'Analise este extrato bancário PDF e extraia todas as transações em formato JSON válido com: bank, account, period {start, end}, transactions [{date, description, amount, type, balance}], summary {openingBalance, closingBalance, totalCredits, totalDebits, transactionCount}. Use YYYY-MM-DD para datas, valores negativos para débitos. Retorne APENAS o JSON.' },\\n      {\\n        inline_data: {\\n          mime_type: 'application/pdf',\\n          data: pdfBase64\\n        }\\n      }\\n    ]\\n  }],\\n  generationConfig: {\\n    temperature: 0.1,\\n    maxOutputTokens: 8192,\\n    response_mime_type: 'application/json'\\n  }\\n};\\n\\nreturn [{\\n  ...($json || {}),\\n  geminiPayload: geminiPayload,\\n  pdfSize: pdfBuffer.length\\n}];"
+      },
+      "continueOnFail": true
+    },
+    {
+      "id": "call_gemini",
+      "name": "Call Gemini API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [-300, 200],
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-pro:generateContent",
+        "sendQuery": true,
+        "queryParametersUi": {
+          "parameter": [
+            {
+              "name": "key",
+              "value": "={{ $env.GOOGLE_API_KEY }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.geminiPayload) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "id": "mock_data",
+      "name": "Generate Mock Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-400, 400],
+      "parameters": {
+        "jsCode": "const month = $json.month || 'Janeiro';\\nconst year = $json.year || '2021';\\n\\nconst mockData = {\\n  bank: 'BANCO BRADESCO S.A.',\\n  account: '12345-6',\\n  period: { start: `${year}-01-01`, end: `${year}-01-31` },\\n  transactions: [\\n    { date: `${year}-01-03`, description: 'TED RECEBIDA CLIENTE ABC', amount: 5000.00, type: 'credit', balance: 15000.00 },\\n    { date: `${year}-01-05`, description: 'PAGTO FORNECEDOR XYZ', amount: -1500.00, type: 'debit', balance: 13500.00 },\\n    { date: `${year}-01-10`, description: 'TARIFA BANCARIA', amount: -45.00, type: 'debit', balance: 13455.00 },\\n    { date: `${year}-01-15`, description: 'PIX RECEBIDO VENDAS', amount: 2750.00, type: 'credit', balance: 16205.00 },\\n    { date: `${year}-01-20`, description: 'PAGAMENTO BOLETO', amount: -890.00, type: 'debit', balance: 15315.00 },\\n    { date: `${year}-01-25`, description: 'DEPOSITO DINHEIRO', amount: 1200.00, type: 'credit', balance: 16515.00 },\\n    { date: `${year}-01-30`, description: 'TARIFA MENSAL', amount: -120.00, type: 'debit', balance: 16395.00 }\\n  ],\\n  summary: {\\n    openingBalance: 10000.00,\\n    closingBalance: 16395.00,\\n    totalCredits: 8950.00,\\n    totalDebits: 2555.00,\\n    transactionCount: 7\\n  }\\n};\\n\\nreturn [{\\n  source: 'mock',\\n  accountId: $json.accountId,\\n  extractedData: mockData\\n}];"
+      }
+    },
+    {
+      "id": "process_response",
+      "name": "Process Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-150, 300],
+      "parameters": {
+        "jsCode": "console.log('=== PROCESSING RESPONSE ===');\\n\\nlet extractedData = null;\\nlet source = 'unknown';\\n\\nif ($json.source === 'mock') {\\n  extractedData = $json.extractedData;\\n  source = 'mock_data';\\n} else if ($json.statusCode === 200 && $json.body) {\\n  try {\\n    const response = $json.body;\\n    if (response.candidates && response.candidates[0] && response.candidates[0].content) {\\n      const content = response.candidates[0].content.parts[0].text;\\n      extractedData = JSON.parse(content);\\n      source = 'gemini_api';\\n    } else {\\n      throw new Error('Invalid API response structure');\\n    }\\n  } catch (error) {\\n    return [{\\n      success: false,\\n      error: 'Parse Error',\\n      message: 'Erro ao processar resposta: ' + error.message,\\n      rawResponse: $json.body,\\n      timestamp: new Date().toISOString()\\n    }];\\n  }\\n} else {\\n  return [{\\n    success: false,\\n    error: 'API Error',\\n    message: 'Erro na API Gemini: ' + ($json.statusCode || 'Unknown'),\\n    response: $json,\\n    timestamp: new Date().toISOString()\\n  }];\\n}\\n\\nif (!extractedData || !extractedData.transactions) {\\n  return [{\\n    success: false,\\n    error: 'Invalid Data',\\n    message: 'Dados extraídos inválidos',\\n    extractedData: extractedData,\\n    timestamp: new Date().toISOString()\\n  }];\\n}\\n\\nconst transactions = extractedData.transactions;\\nconst credits = transactions.filter(t => t.amount > 0).length;\\nconst debits = transactions.filter(t => t.amount < 0).length;\\n\\nreturn [{\\n  success: true,\\n  component: 'component2_gemini_final',\\n  source: source,\\n  message: `✅ Análise concluída! ${transactions.length} transações processadas.`,\\n  bankData: {\\n    bank: extractedData.bank,\\n    account: extractedData.account,\\n    period: extractedData.period\\n  },\\n  transactions: transactions,\\n  summary: {\\n    ...extractedData.summary,\\n    creditCount: credits,\\n    debitCount: debits\\n  },\\n  processing: {\\n    method: source,\\n    timestamp: new Date().toISOString()\\n  }\\n}];"
+      }
+    },
+    {
+      "id": "response",
+      "name": "Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [0, 300],
+      "parameters": {
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook PDF Entry": {
+      "main": [[
+        {
+          "node": "Input Validation",
+          "type": "main",
+          "index": 0
+        }
+      ]]
+    },
+    "Input Validation": {
+      "main": [[
+        {
+          "node": "Check Operation",
+          "type": "main",
+          "index": 0
+        }
+      ]]
+    },
+    "Check Operation": {
+      "main": [
+        [
+          {
+            "node": "PDF to Base64",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Generate Mock Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PDF to Base64": {
+      "main": [[
+        {
+          "node": "Call Gemini API",
+          "type": "main",
+          "index": 0
+        }
+      ]]
+    },
+    "Call Gemini API": {
+      "main": [[
+        {
+          "node": "Process Response",
+          "type": "main",
+          "index": 0
+        }
+      ]]
+    },
+    "Generate Mock Data": {
+      "main": [[
+        {
+          "node": "Process Response",
+          "type": "main",
+          "index": 0
+        }
+      ]]
+    },
+    "Process Response": {
+      "main": [[
+        {
+          "node": "Response",
+          "type": "main",
+          "index": 0
+        }
+      ]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null
+}</pre>
+    </div>
+
+    <div class="instructions">
+        <h2>🧪 Após Importação - Testes:</h2>
+        <div class="step">✅ <strong>Debug Mode:</strong> POST /component2/pdf-gemini-final com {"debug": true}</div>
+        <div class="step">✅ <strong>Mock Test:</strong> POST /component2/pdf-gemini-final com {"month": "Janeiro", "year": "2021"}</div>
+        <div class="step">✅ <strong>PDF Upload:</strong> Envie PDF como binary data</div>
+        <div class="step">⚠️ <strong>Gemini API:</strong> Configure variável de ambiente GOOGLE_API_KEY</div>
+    </div>
+
+    <script>
+        function copyJSON() {
+            const jsonContent = document.getElementById('json-content').textContent;
+            navigator.clipboard.writeText(jsonContent).then(function() {
+                const btn = document.querySelector('.copy-btn');
+                btn.textContent = '✅ Copiado!';
+                btn.style.background = '#28a745';
+                setTimeout(() => {
+                    btn.textContent = '📋 Copy JSON';
+                    btn.style.background = '#007bff';
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>

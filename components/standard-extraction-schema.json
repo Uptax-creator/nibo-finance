@@ -1,0 +1,190 @@
+{
+  "version": "3.0",
+  "description": "Esquema padrão para extração de dados de extratos bancários brasileiros",
+  "baseadoEm": "Colunas reais dos extratos: Data | Lançamento | Dcto. | Crédito | Débito | Saldo",
+  
+  "schema": {
+    "bank": {
+      "type": "string",
+      "description": "Nome completo do banco",
+      "exemplo": "BANCO BRADESCO S.A.",
+      "obrigatorio": true
+    },
+    "account": {
+      "type": "string", 
+      "description": "Número da conta com dígito",
+      "formato": "XXXXX-X",
+      "exemplo": "32610-0",
+      "obrigatorio": true
+    },
+    "agency": {
+      "type": "string",
+      "description": "Número da agência",
+      "exemplo": "2029",
+      "obrigatorio": true
+    },
+    "company": {
+      "type": "string",
+      "description": "Nome da empresa titular da conta",
+      "exemplo": "OCEAN DIVE ENGENHARIA SUBAQUATICA LTDA",
+      "obrigatorio": true
+    },
+    "period": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "type": "string",
+          "format": "YYYY-MM-DD",
+          "description": "Data início do período"
+        },
+        "end": {
+          "type": "string", 
+          "format": "YYYY-MM-DD",
+          "description": "Data fim do período"
+        }
+      },
+      "obrigatorio": true
+    },
+    "transactions": {
+      "type": "array",
+      "description": "Lista de todas as transações",
+      "items": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "YYYY-MM-DD",
+            "description": "Data da transação (coluna Data)",
+            "regra": "Se linha não tem data, repetir data anterior",
+            "obrigatorio": true
+          },
+          "description": {
+            "type": "string",
+            "description": "Descrição completa da operação (coluna Lançamento)",
+            "exemplo": "TED-TRANSF ELET DISPON REMET.ENGETI CONS ENGENHAR",
+            "obrigatorio": true
+          },
+          "document": {
+            "type": "string|null",
+            "description": "Número do documento (coluna Dcto.)",
+            "exemplo": "8640178",
+            "regra": "null se não houver documento"
+          },
+          "creditAmount": {
+            "type": "number|null",
+            "description": "Valor do crédito (coluna Crédito)",
+            "exemplo": 9500.00,
+            "regra": "null se for débito, valor positivo se for crédito"
+          },
+          "debitAmount": {
+            "type": "number|null", 
+            "description": "Valor do débito (coluna Débito)",
+            "exemplo": 124.96,
+            "regra": "null se for crédito, valor positivo se for débito"
+          },
+          "balance": {
+            "type": "number",
+            "description": "Saldo após a transação (coluna Saldo)",
+            "exemplo": 387065.88,
+            "obrigatorio": true
+          },
+          "type": {
+            "type": "string",
+            "enum": ["credit", "debit"],
+            "description": "Tipo da transação baseado nas colunas Crédito/Débito",
+            "regra": "credit se creditAmount preenchido, debit se debitAmount preenchido"
+          },
+          "amount": {
+            "type": "number",
+            "description": "Valor da transação com sinal (+ crédito, - débito)",
+            "exemplo": 9500.00,
+            "regra": "creditAmount ou -debitAmount"
+          },
+          "category": {
+            "type": "string",
+            "description": "Categoria da transação baseada na descrição",
+            "opcoes": ["TED", "PIX", "TARIFA", "DEPOSITO", "PAGAMENTO", "TRANSFERENCIA", "CARTAO", "OUTROS"]
+          }
+        },
+        "required": ["date", "description", "balance", "type", "amount"]
+      }
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "openingBalance": {
+          "type": "number",
+          "description": "Saldo inicial do período"
+        },
+        "closingBalance": {
+          "type": "number", 
+          "description": "Saldo final do período"
+        },
+        "totalCredits": {
+          "type": "number",
+          "description": "Soma de todos os valores de crédito"
+        },
+        "totalDebits": {
+          "type": "number",
+          "description": "Soma de todos os valores de débito"
+        },
+        "transactionCount": {
+          "type": "number",
+          "description": "Total de transações"
+        },
+        "creditCount": {
+          "type": "number",
+          "description": "Quantidade de créditos"
+        },
+        "debitCount": {
+          "type": "number",
+          "description": "Quantidade de débitos"
+        }
+      }
+    }
+  },
+  
+  "exemploCompleto": {
+    "bank": "BANCO BRADESCO S.A.",
+    "account": "32610-0", 
+    "agency": "2029",
+    "company": "OCEAN DIVE ENGENHARIA SUBAQUATICA LTDA",
+    "period": {
+      "start": "2020-01-01",
+      "end": "2020-01-31"
+    },
+    "transactions": [
+      {
+        "date": "2020-01-02",
+        "description": "TED-TRANSF ELET DISPON REMET.ENGETI CONS ENGENHAR",
+        "document": "8640178",
+        "creditAmount": 9500.00,
+        "debitAmount": null,
+        "balance": 387065.88,
+        "type": "credit",
+        "amount": 9500.00,
+        "category": "TED"
+      },
+      {
+        "date": "2020-01-02",
+        "description": "PAGTO ELETRON COBRANCA MULTA S10 ENGETI", 
+        "document": "528",
+        "creditAmount": null,
+        "debitAmount": 124.96,
+        "balance": 499938.38,
+        "type": "debit", 
+        "amount": -124.96,
+        "category": "PAGAMENTO"
+      }
+    ],
+    "summary": {
+      "openingBalance": 377565.88,
+      "closingBalance": 494328.46,
+      "totalCredits": 122497.46,
+      "totalDebits": 5734.88,
+      "transactionCount": 10,
+      "creditCount": 3,
+      "debitCount": 7
+    }
+  }
+}

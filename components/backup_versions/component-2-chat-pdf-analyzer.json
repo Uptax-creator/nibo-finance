@@ -1,0 +1,272 @@
+{
+  "name": "Component 2 - Chat PDF Analyzer with Upload",
+  "description": "Componente híbrido com Chat Trigger para upload de PDF e análise via Gemini",
+  "nodes": [
+    {
+      "id": "chat_trigger",
+      "name": "Chat PDF Upload",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1,
+      "position": [-1000, 300],
+      "parameters": {
+        "options": {
+          "loadPreviousSession": false
+        }
+      }
+    },
+    {
+      "id": "webhook_trigger",
+      "name": "Webhook PDF Entry",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-1000, 500],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "component2/chat-pdf-analyzer",
+        "responseMode": "responseNode",
+        "options": {
+          "binaryData": true
+        }
+      }
+    },
+    {
+      "id": "input_router",
+      "name": "Input Router",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-800, 400],
+      "parameters": {
+        "jsCode": "// Router para determinar fonte de entrada (Chat ou Webhook)\nconsole.log('=== COMPONENT 2 CHAT PDF ANALYZER ===');\n\nconst input = $json;\nconst chatMessage = input.chatInput || input.message || '';\nconst debugMode = input.debug || false;\n\n// Verificar se é entrada do Chat\nconst isChatInput = chatMessage.length > 0;\nconst hasPdfBinary = $binary && $binary.file;\n\n// Modo debug\nif (debugMode) {\n  return [{\n    success: true,\n    mode: 'DEBUG',\n    message: 'Component 2 Chat PDF Analyzer funcionando!',\n    component: 'component2_chat_pdf',\n    version: '1.0.0',\n    capabilities: {\n      chat_interface: true,\n      webhook_api: true,\n      pdf_upload: true,\n      gemini_analysis: true,\n      mock_data: true\n    },\n    endpoints: {\n      webhook: '/component2/chat-pdf-analyzer',\n      chat: 'Interface de chat disponível'\n    },\n    examples: {\n      debug: { debug: true },\n      chat: 'Digite \"analisar\" no chat e envie um PDF',\n      webhook: { month: 'Janeiro', year: '2021' }\n    },\n    timestamp: new Date().toISOString()\n  }];\n}\n\n// Processar entrada do Chat\nif (isChatInput) {\n  const lowerMessage = chatMessage.toLowerCase();\n  \n  if (lowerMessage.includes('help') || lowerMessage.includes('ajuda')) {\n    return [{\n      source: 'chat',\n      operation: 'help',\n      response: '📄 **Como usar:**\\n\\n1. Envie um PDF do extrato bancário\\n2. Digite \"analisar\" ou \"extrair\"\\n3. Aguarde a análise\\n\\nOu digite \"mock\" para dados de teste.'\n    }];\n  }\n  \n  if (lowerMessage.includes('mock') || lowerMessage.includes('teste')) {\n    return [{\n      source: 'chat',\n      operation: 'mock_data',\n      month: 'Janeiro',\n      year: '2021',\n      accountId: 'chat-test'\n    }];\n  }\n  \n  if (hasPdfBinary) {\n    return [{\n      source: 'chat',\n      operation: 'analyze_pdf',\n      message: chatMessage,\n      accountId: 'chat-upload',\n      hasPdfBinary: true\n    }];\n  }\n  \n  return [{\n    source: 'chat',\n    operation: 'chat_response',\n    response: '👋 Olá! Envie um PDF do extrato bancário para análise.\\n\\nComandos disponíveis:\\n• \"help\" - Ajuda\\n• \"mock\" - Dados de teste\\n• Envie PDF + \"analisar\"'\n  }];\n}\n\n// Processar entrada do Webhook\nconst month = input.month || '';\nconst year = input.year || '';\nconst accountId = input.accountId || 'webhook-user';\n\nif (hasPdfBinary) {\n  return [{\n    source: 'webhook',\n    operation: 'analyze_pdf',\n    accountId: accountId,\n    hasPdfBinary: true\n  }];\n}\n\nif (month && year) {\n  return [{\n    source: 'webhook',\n    operation: 'mock_data',\n    month: month,\n    year: year,\n    accountId: accountId\n  }];\n}\n\n// Entrada inválida\nreturn [{\n  success: false,\n  error: 'Invalid Input',\n  message: 'Forneça PDF, chat message, ou month+year para dados mock',\n  source: 'unknown',\n  timestamp: new Date().toISOString()\n}];"
+      }
+    },
+    {
+      "id": "operation_switch",
+      "name": "Operation Switch",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [-600, 400],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "={{ $json.operation }}",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "analyze_pdf",
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "analyze_pdf",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "mock_data", 
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "mock_data",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "gemini_pdf_analyzer",
+      "name": "Gemini PDF Analyzer",
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [-400, 200],
+      "parameters": {
+        "resource": "document",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.0-flash-exp",
+          "mode": "list"
+        },
+        "prompt": "Analise este extrato bancário PDF e extraia TODAS as transações bancárias.\\n\\nRetorne um JSON válido com esta estrutura EXATA:\\n\\n{\\n  \"bank\": \"nome do banco\",\\n  \"account\": \"número da conta\", \\n  \"period\": {\\n    \"start\": \"YYYY-MM-DD\",\\n    \"end\": \"YYYY-MM-DD\"\\n  },\\n  \"transactions\": [\\n    {\\n      \"date\": \"YYYY-MM-DD\",\\n      \"description\": \"descrição completa\",\\n      \"amount\": número (negativo para débitos),\\n      \"type\": \"credit\" | \"debit\",\\n      \"balance\": número | null\\n    }\\n  ],\\n  \"summary\": {\\n    \"openingBalance\": número,\\n    \"closingBalance\": número,\\n    \"totalCredits\": número,\\n    \"totalDebits\": número,\\n    \"transactionCount\": número\\n  }\\n}\\n\\nREGRAS:\\n1. Extraia TODAS as transações visíveis\\n2. Use valores NEGATIVOS para débitos\\n3. Use valores POSITIVOS para créditos\\n4. Data formato: YYYY-MM-DD\\n5. Retorne APENAS o JSON, sem texto adicional",
+        "options": {
+          "temperature": 0.1,
+          "maxTokens": 8192
+        }
+      },
+      "credentials": {
+        "googlePalmApi": {
+          "id": "fo1wxthXWXgY03J3",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "id": "mock_data_generator",
+      "name": "Mock Data Generator", 
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-400, 400],
+      "parameters": {
+        "jsCode": "// Gerar dados mock realísticos\nconst month = $json.month || 'Janeiro';\nconst year = $json.year || '2025';\nconst source = $json.source || 'webhook';\n\nconst mockData = {\n  bank: 'BANCO BRADESCO S.A.',\n  account: '12345-6',\n  period: { \n    start: `${year}-01-01`, \n    end: `${year}-01-31` \n  },\n  transactions: [\n    {\n      date: `${year}-01-03`,\n      description: 'TED RECEBIDA - EMPRESA ABC LTDA',\n      amount: 8500.00,\n      type: 'credit',\n      balance: 18500.00\n    },\n    {\n      date: `${year}-01-05`, \n      description: 'PAGTO FORNECEDOR XYZ SERVICOS',\n      amount: -2200.00,\n      type: 'debit', \n      balance: 16300.00\n    },\n    {\n      date: `${year}-01-08`,\n      description: 'PIX RECEBIDO - CLIENTE PREMIUM',\n      amount: 1850.00,\n      type: 'credit',\n      balance: 18150.00\n    },\n    {\n      date: `${year}-01-10`,\n      description: 'TARIFA BANCARIA MANUTENCAO',\n      amount: -67.50,\n      type: 'debit',\n      balance: 18082.50\n    },\n    {\n      date: `${year}-01-15`,\n      description: 'DEPOSITO DINHEIRO AGENCIA 1234',\n      amount: 3200.00,\n      type: 'credit',\n      balance: 21282.50\n    },\n    {\n      date: `${year}-01-18`,\n      description: 'PAGAMENTO BOLETO ENERGIA',\n      amount: -450.75,\n      type: 'debit',\n      balance: 20831.75\n    },\n    {\n      date: `${year}-01-22`,\n      description: 'TRANSFERENCIA RECEBIDA SOCIO',\n      amount: 5000.00,\n      type: 'credit',\n      balance: 25831.75\n    },\n    {\n      date: `${year}-01-25`,\n      description: 'PAGTO SALARIOS FUNCIONARIOS',\n      amount: -8500.00,\n      type: 'debit',\n      balance: 17331.75\n    },\n    {\n      date: `${year}-01-30`,\n      description: 'TARIFA MENSAL CONTA CORRENTE',\n      amount: -89.90,\n      type: 'debit',\n      balance: 17241.85\n    }\n  ],\n  summary: {\n    openingBalance: 10000.00,\n    closingBalance: 17241.85,\n    totalCredits: 18550.00,\n    totalDebits: 11308.15,\n    transactionCount: 9\n  }\n};\n\nreturn [{\n  source: source,\n  operation: 'mock_complete',\n  accountId: $json.accountId,\n  month: month,\n  year: year,\n  extractedData: mockData,\n  message: source === 'chat' ? '🧪 Dados de teste gerados!' : 'Mock data generated'\n}];"
+      }
+    },
+    {
+      "id": "chat_responder",
+      "name": "Chat Responder",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-400, 600],
+      "parameters": {
+        "jsCode": "// Responder apenas para chat sem processamento\nconst operation = $json.operation;\nconst response = $json.response;\n\nif (operation === 'help' || operation === 'chat_response') {\n  return [{\n    source: 'chat',\n    operation: 'simple_response',\n    chatResponse: response,\n    timestamp: new Date().toISOString()\n  }];\n}\n\n// Se não é resposta simples, passa adiante\nreturn [$json];"
+      }
+    },
+    {
+      "id": "result_processor",
+      "name": "Result Processor",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-200, 400],
+      "parameters": {
+        "jsCode": "// Processar resultados finais de todas as fontes\nconsole.log('=== PROCESSING FINAL RESULTS ===');\n\nconst input = $json;\nconst source = input.source || 'unknown';\n\n// Resposta simples do chat (help, etc)\nif (input.operation === 'simple_response') {\n  return [{\n    success: true,\n    source: source,\n    chatResponse: input.chatResponse,\n    type: 'chat_message'\n  }];\n}\n\n// Processar dados extraídos (Gemini ou Mock)\nlet extractedData = null;\nlet analysisSource = 'unknown';\n\nif (input.operation === 'mock_complete') {\n  extractedData = input.extractedData;\n  analysisSource = 'mock_data';\n} else if (input.response || input.content || input.text) {\n  // Resposta do Gemini\n  try {\n    const geminiContent = input.response || input.content || input.text;\n    if (typeof geminiContent === 'string') {\n      extractedData = JSON.parse(geminiContent);\n    } else {\n      extractedData = geminiContent;\n    }\n    analysisSource = 'gemini_analysis';\n  } catch (error) {\n    return [{\n      success: false,\n      source: source,\n      error: 'Parse Error',\n      message: source === 'chat' ? \n        '❌ Erro ao processar PDF. Tente novamente.' :\n        'Erro ao processar resposta do Gemini',\n      parseError: error.message,\n      timestamp: new Date().toISOString()\n    }];\n  }\n} else {\n  return [{\n    success: false,\n    source: source,\n    error: 'No Data',\n    message: source === 'chat' ? \n      '⚠️ Nenhum dado foi processado. Envie um PDF válido.' :\n      'Nenhum dado válido foi processado',\n    timestamp: new Date().toISOString()\n  }];\n}\n\n// Validar dados extraídos\nif (!extractedData || !extractedData.transactions) {\n  return [{\n    success: false,\n    source: source,\n    error: 'Invalid Data',\n    message: source === 'chat' ?\n      '❌ Dados inválidos extraídos. Verifique se o PDF é um extrato bancário.' :\n      'Dados extraídos são inválidos',\n    extractedData: extractedData,\n    timestamp: new Date().toISOString()\n  }];\n}\n\n// Calcular estatísticas adicionais\nconst transactions = extractedData.transactions;\nconst credits = transactions.filter(t => t.amount > 0);\nconst debits = transactions.filter(t => t.amount < 0);\n\n// Resposta formatada\nconst result = {\n  success: true,\n  source: source,\n  component: 'component2_chat_pdf',\n  analysisMethod: analysisSource,\n  accountId: input.accountId || 'unknown',\n  \n  // Dados bancários\n  bankData: {\n    bank: extractedData.bank || 'N/A',\n    account: extractedData.account || 'N/A',\n    period: extractedData.period\n  },\n  \n  // Transações\n  transactions: transactions,\n  \n  // Resumo financeiro\n  summary: {\n    ...extractedData.summary,\n    creditCount: credits.length,\n    debitCount: debits.length,\n    avgCreditAmount: credits.length ? parseFloat((credits.reduce((s,t) => s + t.amount, 0) / credits.length).toFixed(2)) : 0,\n    avgDebitAmount: debits.length ? parseFloat((Math.abs(debits.reduce((s,t) => s + t.amount, 0)) / debits.length).toFixed(2)) : 0\n  },\n  \n  // Metadados\n  processing: {\n    method: analysisSource,\n    timestamp: new Date().toISOString(),\n    transactionCount: transactions.length\n  },\n  \n  timestamp: new Date().toISOString()\n};\n\n// Adicionar mensagem específica para chat\nif (source === 'chat') {\n  result.chatResponse = `✅ **Análise concluída!**\\n\\n📊 **Resumo:**\\n• ${transactions.length} transações processadas\\n• ${credits.length} créditos (R$ ${extractedData.summary?.totalCredits?.toFixed(2) || '0,00'})\\n• ${debits.length} débitos (R$ ${Math.abs(extractedData.summary?.totalDebits || 0).toFixed(2)})\\n• Saldo final: R$ ${extractedData.summary?.closingBalance?.toFixed(2) || '0,00'}\\n\\n🏦 **Banco:** ${extractedData.bank}\\n📅 **Período:** ${extractedData.period?.start} a ${extractedData.period?.end}`;\n  result.message = `Análise ${analysisSource} concluída! ${transactions.length} transações processadas.`;\n} else {\n  result.message = `✅ Análise ${analysisSource} concluída! ${transactions.length} transações processadas.`;\n}\n\nreturn [result];"
+      }
+    },
+    {
+      "id": "response_handler",
+      "name": "Response Handler",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [0, 400],
+      "parameters": {
+        "jsCode": "// Gerenciar respostas para Chat e Webhook\nconst result = $json;\nconst source = result.source;\n\nif (source === 'chat') {\n  // Para chat, retornar resposta formatada\n  return [{\n    chatResponse: result.chatResponse || result.message || 'Processamento concluído',\n    data: result.success ? {\n      summary: result.summary,\n      transactionCount: result.processing?.transactionCount || 0,\n      bank: result.bankData?.bank,\n      analysisMethod: result.analysisMethod\n    } : null,\n    success: result.success\n  }];\n} else {\n  // Para webhook, retornar JSON completo\n  return [result];\n}"
+      }
+    },
+    {
+      "id": "webhook_response",
+      "name": "Webhook Response",
+      "type": "n8n-nodes-base.respondToWebhook", 
+      "typeVersion": 1.1,
+      "position": [200, 400],
+      "parameters": {
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "name": "Access-Control-Allow-Origin", 
+                "value": "*"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Chat PDF Upload": {
+      "main": [[
+        {
+          "node": "Input Router",
+          "type": "main",
+          "index": 0
+        }
+      ]]
+    },
+    "Webhook PDF Entry": {
+      "main": [[
+        {
+          "node": "Input Router", 
+          "type": "main",
+          "index": 0
+        }
+      ]]
+    },
+    "Input Router": {
+      "main": [[
+        {
+          "node": "Operation Switch",
+          "type": "main", 
+          "index": 0
+        }
+      ]]
+    },
+    "Operation Switch": {
+      "main": [
+        [
+          {
+            "node": "Gemini PDF Analyzer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mock Data Generator",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chat Responder", 
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini PDF Analyzer": {
+      "main": [[
+        {
+          "node": "Result Processor",
+          "type": "main",
+          "index": 0
+        }
+      ]]
+    },
+    "Mock Data Generator": {
+      "main": [[
+        {
+          "node": "Result Processor",
+          "type": "main", 
+          "index": 0
+        }
+      ]]
+    },
+    "Chat Responder": {
+      "main": [[
+        {
+          "node": "Result Processor",
+          "type": "main",
+          "index": 0
+        }
+      ]]
+    },
+    "Result Processor": {
+      "main": [[
+        {
+          "node": "Response Handler",
+          "type": "main",
+          "index": 0
+        }
+      ]]
+    },
+    "Response Handler": {
+      "main": [[
+        {
+          "node": "Webhook Response",
+          "type": "main", 
+          "index": 0
+        }
+      ]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null
+}

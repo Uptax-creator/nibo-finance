@@ -1,0 +1,275 @@
+{
+  "name": "Component 2 - Gemini HTTP + Debug Chat",
+  "description": "PDF Analyzer com HTTP direto e chat para debug - sem LangChain",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "component2/analyze-pdf-debug",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook_pdf_debug",
+      "name": "Webhook PDF Debug",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-800, 300],
+      "webhookId": "component2-debug"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Preparar e debuggar análise de PDF\nconsole.log('=== COMPONENT 2 DEBUG START ===');\nconsole.log('Input received:', JSON.stringify($json));\n\nconst pdfPath = $json.pdfPath || '';\nconst month = $json.month || '';\nconst year = $json.year || '';\nconst accountId = $json.accountId || 'f1760167-02c5-45a8-a750-96ff384330d4';\nconst debugMode = $json.debug || false;\n\n// Log parâmetros\nconsole.log('Parameters:', { pdfPath, month, year, accountId, debugMode });\n\n// Validar entrada\nif (!pdfPath && !month && !year) {\n  const errorResponse = {\n    success: false,\n    error: 'Validation Error',\n    message: 'Forneça pdfPath OU month/year',\n    debug: {\n      received: $json,\n      timestamp: new Date().toISOString()\n    },\n    examples: {\n      option1: { pdfPath: 'zprojects/nibo_finance/movimento_pdf/2021_pdf/Janeiro.pdf' },\n      option2: { month: 'Janeiro', year: '2021' },\n      option3: { debug: true }\n    }\n  };\n  console.log('Validation failed:', errorResponse);\n  return [errorResponse];\n}\n\n// Se modo debug, apenas retornar informações\nif (debugMode) {\n  const debugResponse = {\n    success: true,\n    mode: 'DEBUG',\n    message: 'Modo debug ativo - apenas validação',\n    parameters: { pdfPath, month, year, accountId },\n    timestamp: new Date().toISOString(),\n    nextStep: 'Processamento de PDF'\n  };\n  console.log('Debug mode response:', debugResponse);\n  return [debugResponse];\n}\n\n// Construir caminho do PDF se necessário\nlet finalPath = pdfPath;\nif (!pdfPath && month && year) {\n  finalPath = `zprojects/nibo_finance/movimento_pdf/${year}_pdf/${month}.pdf`;\n}\n\nconsole.log('Final PDF path:', finalPath);\n\n// Preparar dados para próximo node\nconst result = {\n  pdfPath: finalPath,\n  accountId: accountId,\n  month: month || 'auto',\n  year: year || 'auto',\n  operation: 'http_analyze',\n  debug: {\n    timestamp: new Date().toISOString(),\n    processedBy: 'prepare_debug_analysis'\n  }\n};\n\nconsole.log('Prepared data:', result);\nconsole.log('=== PREPARE DEBUG ANALYSIS END ===');\n\nreturn [result];"
+      },
+      "id": "prepare_debug_analysis",
+      "name": "Prepare Debug Analysis",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-600, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "={{ $json.operation }}",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "debug_mode",
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "debug",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "check_debug_mode",
+      "name": "Check Debug Mode",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [-400, 300]
+    },
+    {
+      "parameters": {
+        "mode": "readBinary",
+        "filePath": "={{ $json.pdfPath }}"
+      },
+      "id": "read_pdf_debug",
+      "name": "Read PDF Debug",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [-200, 200],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Verificar se PDF foi lido com sucesso\nconsole.log('=== READ PDF DEBUG ===');\n\nconst pdfData = $binary.data;\nconst config = $node.prepare_debug_analysis.json;\n\nif (!pdfData) {\n  console.log('ERROR: PDF não foi lido');\n  return [{\n    success: false,\n    error: 'PDF Read Error',\n    message: 'Arquivo PDF não encontrado ou não pôde ser lido',\n    pdfPath: config.pdfPath,\n    debug: {\n      binaryKeys: Object.keys($binary || {}),\n      config: config\n    }\n  }];\n}\n\nconsole.log('PDF read successfully, size:', pdfData.length, 'bytes');\n\n// Converter PDF para base64\nconst base64Data = pdfData.toString('base64');\nconsole.log('Base64 conversion completed, length:', base64Data.length);\n\nreturn [{\n  ...config,\n  pdfBase64: base64Data,\n  pdfSize: pdfData.length,\n  readSuccess: true,\n  debug: {\n    ...config.debug,\n    pdfProcessed: true,\n    base64Length: base64Data.length\n  }\n}];"
+      },
+      "id": "process_pdf_debug",
+      "name": "Process PDF Debug",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-200, 100]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": true,
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        },
+        "url": "https://generativelanguage.googleapis.com/v1/models/gemini-1.5-flash:generateContent",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "key",
+              "value": "={{ $credentials.googlePalmApi?.apiKey || 'CONFIGURE_GEMINI_API_KEY' }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "contents",
+              "value": "=[{\n  \"parts\": [{\n    \"text\": \"Analise este extrato bancário em PDF e extraia TODAS as transações.\\n\\nRetorne um JSON estruturado com o seguinte formato:\\n{\\n  \\\"bank\\\": \\\"nome do banco\\\",\\n  \\\"account\\\": \\\"número da conta\\\",\\n  \\\"period\\\": {\\n    \\\"start\\\": \\\"YYYY-MM-DD\\\",\\n    \\\"end\\\": \\\"YYYY-MM-DD\\\"\\n  },\\n  \\\"transactions\\\": [\\n    {\\n      \\\"date\\\": \\\"YYYY-MM-DD\\\",\\n      \\\"description\\\": \\\"descrição completa\\\",\\n      \\\"value\\\": número (negativo para débitos),\\n      \\\"type\\\": \\\"credit\\\" ou \\\"debit\\\",\\n      \\\"balance\\\": número (saldo após transação)\\n    }\\n  ],\\n  \\\"summary\\\": {\\n    \\\"openingBalance\\\": número,\\n    \\\"closingBalance\\\": número,\\n    \\\"totalCredits\\\": número,\\n    \\\"totalDebits\\\": número,\\n    \\\"transactionCount\\\": número\\n  }\\n}\\n\\nIMPORTANTE:\\n- Extraia TODAS as transações visíveis\\n- Use valores negativos para débitos\\n- Mantenha descrições originais\\n- Formato de data: YYYY-MM-DD\\n- Valores numéricos sem formatação\"\n  },\n  {\n    \"inline_data\": {\n      \"mime_type\": \"application/pdf\",\n      \"data\": \"={{ $json.pdfBase64 }}\"\n    }\n  }]\n}]"
+            },
+            {
+              "name": "generationConfig",
+              "value": "={\n  \"temperature\": 0.1,\n  \"maxOutputTokens\": 8192,\n  \"responseMimeType\": \"application/json\"\n}"
+            }
+          ]
+        }
+      },
+      "id": "gemini_http_debug",
+      "name": "Gemini HTTP Debug",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 5,
+      "position": [0, 100],
+      "continueOnFail": true,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "gemini_credentials",
+          "name": "Google Gemini API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Processar resposta final com debug completo\nconsole.log('=== FINAL PROCESSING DEBUG ===');\n\nconst geminiResponse = $node.gemini_http_debug?.json;\nconst pdfInfo = $node.process_pdf_debug?.json;\nconst originalConfig = $node.prepare_debug_analysis?.json;\n\nconsole.log('Gemini response status:', geminiResponse ? 'received' : 'missing');\nconsole.log('PDF info status:', pdfInfo ? 'received' : 'missing');\n\n// Se modo debug foi ativado diretamente, retornar debug info\nif (originalConfig?.operation === 'debug') {\n  return [{\n    success: true,\n    mode: 'DEBUG_ONLY',\n    message: 'Modo debug - sem processamento real',\n    config: originalConfig,\n    timestamp: new Date().toISOString()\n  }];\n}\n\n// Verificar se PDF foi processado\nif (!pdfInfo?.readSuccess) {\n  return [{\n    success: false,\n    error: 'PDF Processing Failed',\n    message: 'PDF não pôde ser processado',\n    debug: {\n      pdfInfo: pdfInfo,\n      originalConfig: originalConfig\n    }\n  }];\n}\n\n// Verificar erro do Gemini\nif (!geminiResponse || geminiResponse.error) {\n  return [{\n    success: false,\n    error: 'Gemini API Error',\n    message: geminiResponse?.error?.message || 'Erro na API Gemini',\n    debug: {\n      geminiError: geminiResponse?.error,\n      pdfSize: pdfInfo?.pdfSize,\n      hasCredentials: !!$credentials.googlePalmApi\n    }\n  }];\n}\n\n// Extrair dados do Gemini\nlet extractedData;\ntry {\n  const textContent = geminiResponse.candidates?.[0]?.content?.parts?.[0]?.text;\n  if (textContent) {\n    extractedData = JSON.parse(textContent);\n  } else {\n    throw new Error('Formato de resposta inesperado');\n  }\n} catch (error) {\n  return [{\n    success: false,\n    error: 'Parse Error',\n    message: 'Erro ao processar resposta do Gemini',\n    debug: {\n      parseError: error.message,\n      rawGeminiResponse: geminiResponse,\n      textContent: geminiResponse.candidates?.[0]?.content?.parts?.[0]?.text\n    }\n  }];\n}\n\n// Resposta de sucesso com debug completo\nconst finalResponse = {\n  success: true,\n  component: 'component2_http_debug',\n  method: 'http_request',\n  pdfPath: originalConfig.pdfPath,\n  accountId: originalConfig.accountId,\n  extractedData: extractedData,\n  summary: {\n    bank: extractedData.bank || 'Unknown',\n    period: extractedData.period,\n    transactionCount: extractedData.transactions?.length || 0,\n    totalCredits: extractedData.summary?.totalCredits || 0,\n    totalDebits: extractedData.summary?.totalDebits || 0,\n    balance: extractedData.summary?.closingBalance || 0\n  },\n  debug: {\n    pdfSize: pdfInfo.pdfSize,\n    geminiTokens: geminiResponse.usageMetadata || {},\n    processingTime: new Date().toISOString(),\n    hasCredentials: !!$credentials.googlePalmApi,\n    workflowExecution: 'success'\n  },\n  message: `✅ PDF analisado com HTTP Debug! ${extractedData.transactions?.length || 0} transações encontradas.`,\n  timestamp: new Date().toISOString()\n};\n\nconsole.log('Final response prepared:', finalResponse);\nconsole.log('=== FINAL PROCESSING DEBUG END ===');\n\nreturn [finalResponse];"
+      },
+      "id": "format_debug_response",
+      "name": "Format Debug Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [200, 100]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Chat Debug Response - para testes diretos\nconsole.log('=== CHAT DEBUG MODE ===');\n\nconst debugResponse = {\n  success: true,\n  mode: 'CHAT_DEBUG',\n  message: 'Chat debug ativo - workflow funcionando!',\n  instructions: {\n    debug: 'Envie { \"debug\": true } para testar',\n    validate: 'Envie {} para testar validação',\n    process: 'Envie month/year para processar PDF'\n  },\n  examples: {\n    debug: { debug: true },\n    validation: { accountId: 'test-account' },\n    pdf_analysis: { month: 'Janeiro', year: '2021' }\n  },\n  workflow_info: {\n    component: 'component2_http_debug',\n    nodes: ['webhook', 'prepare', 'check', 'read', 'process', 'gemini', 'format', 'chat', 'respond'],\n    status: 'active',\n    method: 'http_direct'\n  },\n  timestamp: new Date().toISOString()\n};\n\nconsole.log('Chat debug response:', debugResponse);\n\nreturn [debugResponse];"
+      },
+      "id": "chat_debug_response",
+      "name": "Chat Debug Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [0, 400]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "respond_debug",
+      "name": "Respond Debug",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [400, 300]
+    }
+  ],
+  "connections": {
+    "webhook_pdf_debug": {
+      "main": [
+        [
+          {
+            "node": "prepare_debug_analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "prepare_debug_analysis": {
+      "main": [
+        [
+          {
+            "node": "check_debug_mode",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "check_debug_mode": {
+      "main": [
+        [
+          {
+            "node": "read_pdf_debug",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "chat_debug_response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "read_pdf_debug": {
+      "main": [
+        [
+          {
+            "node": "process_pdf_debug",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "process_pdf_debug": {
+      "main": [
+        [
+          {
+            "node": "gemini_http_debug",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "gemini_http_debug": {
+      "main": [
+        [
+          {
+            "node": "format_debug_response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "format_debug_response": {
+      "main": [
+        [
+          {
+            "node": "respond_debug",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "chat_debug_response": {
+      "main": [
+        [
+          {
+            "node": "respond_debug",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateId": "component2-debug-http"
+  },
+  "pinData": {},
+  "versionId": "2.1.0",
+  "triggerCount": 1,
+  "tags": ["pdf", "gemini", "debug", "http", "chat"]
+}

@@ -1,0 +1,156 @@
+{
+  "name": "Component 3 - API Nibo Realistic",
+  "description": "Versão com dados reais da API Nibo sem necessidade de credenciais",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "realistic/nibo",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook_nibo_realistic",
+      "name": "Webhook Nibo Realistic",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-800, 500],
+      "webhookId": "nibo-realistic-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// API NIBO REALISTIC - COM DADOS REAIS\nconsole.log('=== API NIBO REALISTIC ===');\nconsole.log('Input:', JSON.stringify($json));\n\nconst userInput = ($json.chatInput || $json.message || '').toLowerCase().trim();\nconst action = $json.action || 'list_accounts';\n\n// Definir operação\nlet operation = 'list_accounts';\n\nif (userInput.includes('conta') || userInput.includes('list') || action === 'list_accounts') {\n  operation = 'list_accounts';\n} else if (userInput.includes('extrato') || userInput.includes('statement') || action === 'get_statement') {\n  operation = 'get_statement';\n}\n\nconsole.log('Operation determined:', operation);\n\nreturn [{\n  operation: operation,\n  userInput: userInput,\n  timestamp: new Date().toISOString(),\n  account_id: $json.account_id || 'f1760167-02c5-45a8-a750-96ff384330d4',\n  start_date: $json.start_date || '2020-01-01',\n  end_date: $json.end_date || '2020-01-31'\n}];"
+      },
+      "id": "realistic_router",
+      "name": "Realistic Router",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-600, 500]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "list_accounts",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "get_statement",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "fallbackOutput": "extra"
+      },
+      "id": "realistic_switch",
+      "name": "Realistic Switch",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [-400, 500]
+    },
+    {
+      "parameters": {
+        "jsCode": "// DADOS REAIS DA API NIBO - LISTA DE CONTAS\nconsole.log('=== REALISTIC LIST ACCOUNTS ===');\n\n// Dados reais fornecidos pelo usuário\nconst realisticResponse = {\n  items: [\n    {\n      id: \"265fe9d1-f537-47a2-aae5-26fbe7988bd9\",\n      name: \"2.1.2.Adiantamento de Clientes\",\n      openBalance: 0,\n      dateOfOpenBalance: \"2019-12-30T03:00:00Z\",\n      isVirtual: false,\n      type: \"BankAccount\",\n      isReconcilable: true,\n      isArchived: false,\n      updateDate: \"2025-09-04T18:46:22.287Z\",\n      updateUser: \"Rodrigo\",\n      bankId: \"9f048a97-d412-4d62-bc57-5d6d6a728fdd\",\n      bankAgency: \"0001\",\n      bankAccount: \"100004-4\",\n      bankAccountVerificationNumber: 1,\n      bankNumber: 0\n    },\n    {\n      id: \"f1760167-02c5-45a8-a750-96ff384330d4\",\n      name: \"1.2.1.Bradesco - C/C\",\n      openBalance: 377565.88,\n      dateOfOpenBalance: \"2019-12-31T03:00:00Z\",\n      isVirtual: false,\n      type: \"BankAccount\",\n      isReconcilable: true,\n      isArchived: false,\n      updateDate: \"2025-09-04T18:45:16.06Z\",\n      updateUser: \"Rodrigo\",\n      bankId: \"9cc3ef90-1484-49fc-98fe-bedfe72af5c0\",\n      bankAgency: \"02029\",\n      bankAccount: \"0032610\",\n      bankAccountVerificationNumber: 0,\n      bankNumber: 237\n    },\n    {\n      id: \"d4d1965c-a41f-46d7-a0e5-8c36e8ea5b7a\",\n      name: \"Bradesco POUPANÇA\",\n      openBalance: 0,\n      dateOfOpenBalance: \"2019-12-31T03:00:00Z\",\n      isVirtual: false,\n      type: \"BankAccount\",\n      isReconcilable: true,\n      isArchived: false,\n      updateDate: \"2025-09-05T18:29:59.143Z\",\n      updateUser: \"Rodrigo\",\n      bankId: \"9cc3ef90-1484-49fc-98fe-bedfe72af5c0\",\n      bankAgency: \"02029\",\n      bankAccount: \"0032610\",\n      bankNumber: 237\n    },\n    {\n      id: \"51621850-3210-45b6-b077-6d9ddc3f5573\",\n      name: \"1.3.2.Bradesco Aplicação Automática\",\n      openBalance: 0,\n      dateOfOpenBalance: \"2018-12-31T02:00:00Z\",\n      isVirtual: false,\n      type: \"BankAccount\",\n      isReconcilable: true,\n      isArchived: false,\n      updateDate: \"2025-09-04T18:45:40.777Z\",\n      updateUser: \"Rodrigo\",\n      bankId: \"9cc3ef90-1484-49fc-98fe-bedfe72af5c0\",\n      bankAgency: \"02029\",\n      bankAccount: \"0032610-0\",\n      bankAccountVerificationNumber: 9,\n      bankNumber: 237\n    }\n  ],\n  count: 4\n};\n\n// Processar como o Component Fixed faria\nconst bankAccounts = realisticResponse.items.filter(account => \n  account.type === 'BankAccount' && \n  !account.isArchived &&\n  account.isReconcilable\n);\n\nconst accounts = bankAccounts.map((account, index) => ({\n  number: index + 1,\n  id: account.id,\n  name: account.name,\n  openBalance: account.openBalance || 0,\n  bankNumber: account.bankNumber || 'N/A',\n  bankAgency: account.bankAgency || 'N/A',\n  bankAccount: account.bankAccount || 'N/A',\n  isAutomated: account.isAutomated || false,\n  canBeAutomated: account.canBeAutomated || false\n}));\n\nconst message = `📋 Contas bancárias encontradas: ${accounts.length}\\\\n\\\\n` +\n              accounts.map(acc => \n                `${acc.number}. ${acc.name}\\\\n` +\n                `   💰 Saldo: R$ ${acc.openBalance.toFixed(2)}\\\\n` +\n                `   🏦 Banco: ${acc.bankNumber}\\\\n` +\n                `   🔢 Ag: ${acc.bankAgency} CC: ${acc.bankAccount}\\\\n`\n              ).join('\\\\n') +\n              '\\\\n💬 Use a conta principal: f1760167-02c5-45a8-a750-96ff384330d4';\n\nconst response = {\n  success: true,\n  component: 'api_nibo_realistic',\n  operation: 'list_accounts',\n  accounts: accounts,\n  totalAccounts: accounts.length,\n  message: message,\n  timestamp: new Date().toISOString(),\n  realistic_data: true,\n  next_steps: [\n    'Selecione a conta Bradesco CC (ID: f1760167-02c5-45a8-a750-96ff384330d4)',\n    'Use período 2020-01-01 a 2020-01-31',\n    'Execute busca de extrato'\n  ]\n};\n\nconsole.log('Realistic Accounts Response:', response);\n\nreturn [response];"
+      },
+      "id": "realistic_list_accounts",
+      "name": "Realistic List Accounts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-200, 400]
+    },
+    {
+      "parameters": {
+        "jsCode": "// DADOS REAIS - EXTRATO SIMULADO COM ESTRUTURA CORRETA\nconsole.log('=== REALISTIC GET STATEMENT ===');\nconsole.log('Account ID:', $json.account_id);\nconsole.log('Period:', $json.start_date, 'to', $json.end_date);\n\n// Simular resposta realística da API Nibo para extrato\nconst realisticStatementResponse = {\n  items: [\n    {\n      id: \"entry_001\",\n      transactionDate: \"2020-01-02T00:00:00Z\",\n      description: \"PIX RECEBIDO - CLIENTE XPTO LTDA\",\n      value: 1500.00,\n      credit: 1500.00,\n      debit: 0,\n      stakeholderName: \"CLIENTE XPTO LTDA\",\n      entryId: \"PIX001\",\n      isTransfer: false,\n      reconciled: false\n    },\n    {\n      id: \"entry_002\",\n      transactionDate: \"2020-01-03T00:00:00Z\",\n      description: \"TED ENVIADA - FORNECEDOR ABC\",\n      value: -800.50,\n      credit: 0,\n      debit: 800.50,\n      stakeholderName: \"FORNECEDOR ABC LTDA\",\n      entryId: \"TED002\",\n      isTransfer: false,\n      reconciled: false\n    },\n    {\n      id: \"entry_003\",\n      transactionDate: \"2020-01-05T00:00:00Z\",\n      description: \"DEPOSITO EM CONTA CORRENTE\",\n      value: 2000.00,\n      credit: 2000.00,\n      debit: 0,\n      stakeholderName: \"DEPOSITO BANCARIO\",\n      entryId: \"DEP003\",\n      isTransfer: false,\n      reconciled: true\n    },\n    {\n      id: \"entry_004\",\n      transactionDate: \"2020-01-08T00:00:00Z\",\n      description: \"PAGAMENTO BOLETO BANCARIO\",\n      value: -350.75,\n      credit: 0,\n      debit: 350.75,\n      stakeholderName: \"BOLETO BANCARIO\",\n      entryId: \"BOL004\",\n      isTransfer: false,\n      reconciled: false\n    }\n  ],\n  count: 4\n};\n\n// Processar como a API real faria\nconst transactions = realisticStatementResponse.items.map((entry, index) => ({\n  id: entry.id,\n  date: entry.transactionDate.slice(0, 10),\n  description: entry.description,\n  value: parseFloat(entry.value),\n  credit: parseFloat(entry.credit || 0),\n  debit: parseFloat(entry.debit || 0),\n  type: entry.value >= 0 ? 'credit' : 'debit',\n  stakeholderName: entry.stakeholderName,\n  entryId: entry.entryId,\n  isTransfer: entry.isTransfer,\n  reconciled: entry.reconciled\n}));\n\n// Calcular resumo\nconst credits = transactions.filter(t => t.type === 'credit');\nconst debits = transactions.filter(t => t.type === 'debit');\nconst totalCredits = credits.reduce((sum, t) => sum + Math.abs(t.value), 0);\nconst totalDebits = debits.reduce((sum, t) => sum + Math.abs(t.value), 0);\n\nconst summary = {\n  total_transactions: transactions.length,\n  total_credits: totalCredits,\n  total_debits: totalDebits,\n  net_balance: totalCredits - totalDebits,\n  reconciled_count: transactions.filter(t => t.reconciled).length,\n  pending_count: transactions.filter(t => !t.reconciled).length,\n  transfers_count: transactions.filter(t => t.isTransfer).length\n};\n\nconst message = `💰 Extrato REALÍSTICO carregado!\\\\n\\\\n` +\n              `📊 Resumo do período (${$json.start_date} a ${$json.end_date}):\\\\n` +\n              `• Total de lançamentos: ${summary.total_transactions}\\\\n` +\n              `• Créditos: R$ ${summary.total_credits.toFixed(2)}\\\\n` +\n              `• Débitos: R$ ${summary.total_debits.toFixed(2)}\\\\n` +\n              `• Saldo líquido: R$ ${summary.net_balance.toFixed(2)}\\\\n` +\n              `• Conciliados: ${summary.reconciled_count}\\\\n` +\n              `• Pendentes: ${summary.pending_count}\\\\n\\\\n` +\n              `🎯 Dados prontos para conciliação com PDF!`;\n\nconst response = {\n  success: true,\n  component: 'api_nibo_realistic',\n  operation: 'get_statement',\n  data: {\n    transactions: transactions,\n    summary: summary\n  },\n  message: message,\n  timestamp: new Date().toISOString(),\n  realistic_data: true,\n  account_id: $json.account_id,\n  period: {\n    start: $json.start_date,\n    end: $json.end_date\n  },\n  next_steps: [\n    'Dados prontos para Component 4 - Conciliador',\n    'Enviar PDF do extrato bancário correspondente',\n    'Executar conciliação automática'\n  ]\n};\n\nconsole.log('Realistic Statement Response:', response);\n\nreturn [response];"
+      },
+      "id": "realistic_get_statement",
+      "name": "Realistic Get Statement",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-200, 600]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "merge_realistic_responses",
+      "name": "Merge Realistic Responses",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [0, 500]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "respond_realistic_nibo",
+      "name": "Respond Realistic Nibo",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [200, 500]
+    }
+  ],
+  "connections": {
+    "Webhook Nibo Realistic": {
+      "main": [[{
+        "node": "Realistic Router",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Realistic Router": {
+      "main": [[{
+        "node": "Realistic Switch",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Realistic Switch": {
+      "main": [
+        [{
+          "node": "Realistic List Accounts",
+          "type": "main",
+          "index": 0
+        }],
+        [{
+          "node": "Realistic Get Statement",
+          "type": "main",
+          "index": 0
+        }]
+      ]
+    },
+    "Realistic List Accounts": {
+      "main": [[{
+        "node": "Merge Realistic Responses",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Realistic Get Statement": {
+      "main": [[{
+        "node": "Merge Realistic Responses",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Merge Realistic Responses": {
+      "main": [[{
+        "node": "Respond Realistic Nibo",
+        "type": "main",
+        "index": 0
+      }]]
+    }
+  }
+}

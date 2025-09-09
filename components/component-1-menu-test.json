@@ -1,0 +1,56 @@
+{
+  "name": "Component 1 - Menu Test",
+  "description": "Teste isolado do componente Menu",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "test/menu",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook_test_menu",
+      "name": "Webhook Test Menu",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-1000, 800],
+      "webhookId": "test-menu-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// TESTE COMPONENTE 1: MENU\nconsole.log('=== MENU TEST ===');\nconsole.log('Input:', JSON.stringify($json));\n\nconst userInput = $json.chatInput || $json.message || 'menu';\nconsole.log('User Input:', userInput);\n\nconst menuResponse = {\n  success: true,\n  component: 'menu',\n  timestamp: new Date().toISOString(),\n  input_received: userInput,\n  menu: {\n    title: '🏦 NIBO FINANCE - Menu Principal',\n    options: [\n      '1. PDF to JSON - Converter extrato',\n      '2. API Nibo - Buscar dados',\n      '3. Conciliar - Comparar dados',\n      '4. Relatorio - Gerar dashboard',\n      '5. Teste - Verificar sistema'\n    ],\n    instructions: 'Digite o numero ou nome da opcao'\n  },\n  response_text: `🏦 NIBO FINANCE - Menu Principal\\n\\n` +\n    `1️⃣ PDF to JSON - Converter extrato\\n` +\n    `2️⃣ API Nibo - Buscar dados\\n` +\n    `3️⃣ Conciliar - Comparar dados\\n` +\n    `4️⃣ Relatorio - Gerar dashboard\\n` +\n    `5️⃣ Teste - Verificar sistema\\n\\n` +\n    `Digite o numero ou nome da opcao:`\n};\n\nconsole.log('Menu Response:', menuResponse);\n\nreturn [menuResponse];"
+      },
+      "id": "code_menu_test",
+      "name": "Menu Component",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-800, 800]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "respond_menu_test",
+      "name": "Respond Menu Test",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [-600, 800]
+    }
+  ],
+  "connections": {
+    "Webhook Test Menu": {
+      "main": [[{
+        "node": "Menu Component",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Menu Component": {
+      "main": [[{
+        "node": "Respond Menu Test",
+        "type": "main",
+        "index": 0
+      }]]
+    }
+  }
+}

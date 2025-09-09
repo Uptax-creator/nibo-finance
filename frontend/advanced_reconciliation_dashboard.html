@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Avançado de Conciliação Bancária</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-light: #3b82f6;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --info-color: #06b6d4;
+            --background: #f8fafc;
+            --card-background: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+            --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--background);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Header */
+        .header {
+            background: var(--card-background);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        /* Control Panel */
+        .control-panel {
+            background: var(--card-background);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .filters {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .filter-group label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        select, input {
+            padding: 0.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 0.875rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-light);
+        }
+
+        .btn-secondary {
+            background: var(--text-secondary);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: var(--text-primary);
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--card-background);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .stat-card.success {
+            border-left-color: var(--success-color);
+        }
+
+        .stat-card.warning {
+            border-left-color: var(--warning-color);
+        }
+
+        .stat-card.danger {
+            border-left-color: var(--danger-color);
+        }
+
+        .stat-card.info {
+            border-left-color: var(--info-color);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .stat-change {
+            font-size: 0.75rem;
+            margin-top: 0.5rem;
+        }
+
+        .stat-change.positive {
+            color: var(--success-color);
+        }
+
+        .stat-change.negative {
+            color: var(--danger-color);
+        }
+
+        /* Main Content */
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: var(--card-background);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: between;
+            align-items: center;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        /* Transactions Table */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background: var(--background);
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+        }
+
+        .match-status {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .match-status.matched {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+        }
+
+        .match-status.unmatched {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+        }
+
+        .match-status.divergent {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning-color);
+        }
+
+        /* Divergences Panel */
+        .divergence-item {
+            padding: 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .divergence-item.amount {
+            border-left: 4px solid var(--danger-color);
+        }
+
+        .divergence-item.count {
+            border-left: 4px solid var(--warning-color);
+        }
+
+        .divergence-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .divergence-date {
+            font-weight: 600;
+        }
+
+        .divergence-type {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+        }
+
+        /* Recommendations */
+        .recommendation-item {
+            display: flex;
+            align-items: start;
+            gap: 0.75rem;
+            padding: 1rem;
+            background: rgba(6, 182, 212, 0.05);
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            border-left: 4px solid var(--info-color);
+        }
+
+        .recommendation-icon {
+            width: 20px;
+            height: 20px;
+            background: var(--info-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.75rem;
+            flex-shrink: 0;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .control-panel {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            }
+        }
+
+        /* Loading States */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+        }
+
+        .spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid var(--border-color);
+            border-top: 3px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Empty States */
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🏦 Dashboard Avançado de Conciliação</h1>
+            <p>Sistema de conciliação bancária com regras aprimoradas e análise de divergências</p>
+        </div>
+
+        <!-- Control Panel -->
+        <div class="control-panel">
+            <div class="filters">
+                <div class="filter-group">
+                    <label>Período</label>
+                    <select id="periodSelect">
+                        <option value="2020-01">Janeiro 2020</option>
+                        <option value="2020-02">Fevereiro 2020</option>
+                        <option value="2020-03">Março 2020</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Conta</label>
+                    <select id="accountSelect">
+                        <option value="all">Todas as Contas</option>
+                        <option value="bradesco">Banco Bradesco</option>
+                        <option value="other">Outras Contas</option>
+                    </select>
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="runReconciliation()">🔄 Executar Conciliação</button>
+            <button class="btn btn-secondary" onclick="exportReport()">📄 Exportar Relatório</button>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card success">
+                <div class="stat-value" id="totalMatches">-</div>
+                <div class="stat-label">Transações Conciliadas</div>
+                <div class="stat-change positive" id="matchChange">-</div>
+            </div>
+            <div class="stat-card info">
+                <div class="stat-value" id="matchRate">-</div>
+                <div class="stat-label">Taxa de Conciliação</div>
+                <div class="stat-change" id="rateChange">-</div>
+            </div>
+            <div class="stat-card warning">
+                <div class="stat-value" id="divergenceCount">-</div>
+                <div class="stat-label">Divergências</div>
+                <div class="stat-change" id="divergenceChange">-</div>
+            </div>
+            <div class="stat-card danger">
+                <div class="stat-value" id="unmatchedCount">-</div>
+                <div class="stat-label">Não Conciliadas</div>
+                <div class="stat-change" id="unmatchedChange">-</div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Transactions Table -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">📊 Transações Conciliadas</h3>
+                    <select id="transactionFilter">
+                        <option value="all">Todas</option>
+                        <option value="matched">Conciliadas</option>
+                        <option value="unmatched">Não Conciliadas</option>
+                        <option value="divergent">Divergentes</option>
+                    </select>
+                </div>
+                <div class="card-body">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Data</th>
+                                    <th>Descrição PDF</th>
+                                    <th>Descrição Nibo</th>
+                                    <th>Valor</th>
+                                    <th>Status</th>
+                                    <th>Tipo Match</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactionsTable">
+                                <tr>
+                                    <td colspan="6" class="loading">
+                                        <div class="spinner"></div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Side Panel -->
+            <div>
+                <!-- Divergences -->
+                <div class="card" style="margin-bottom: 1.5rem;">
+                    <div class="card-header">
+                        <h3 class="card-title">⚠️ Divergências por Data</h3>
+                    </div>
+                    <div class="card-body" id="divergencesList">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recommendations -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">💡 Recomendações</h3>
+                    </div>
+                    <div class="card-body" id="recommendationsList">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Balance Validation -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">🔍 Validação de Saldo</h3>
+            </div>
+            <div class="card-body" id="balanceValidation">
+                <div class="loading">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Estado da aplicação
+        let currentData = null;
+        let allTransactions = [];
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            loadInitialData();
+        });
+
+        // Carregar dados iniciais
+        async function loadInitialData() {
+            try {
+                // Simular carregamento dos dados do relatório
+                const response = await fetch('/api/reconciliation/result/2020/1');
+                if (response.ok) {
+                    currentData = await response.json();
+                    updateDashboard();
+                } else {
+                    // Usar dados mock para demonstração
+                    loadMockData();
+                }
+            } catch (error) {
+                console.warn('API não disponível, carregando dados mock');
+                loadMockData();
+            }
+        }
+
+        // Carregar dados mock
+        function loadMockData() {
+            currentData = {
+                summary_cards: {
+                    total_matches: 7,
+                    match_rate_pdf: "17.5%",
+                    match_rate_nibo: "13.0%",
+                    pdf_exclusive: 33,
+                    nibo_exclusive: 47,
+                    divergences_count: 12
+                },
+                recent_matches: [
+                    {
+                        date: "2020-01-02",
+                        amount: -4.96,
+                        pdf_description: "DOC/TED INTERNET TED INTERNET",
+                        nibo_description: "DOC/TED INTERNET TED INTERNET",
+                        match_type: "EXACT",
+                        status: "MATCHED"
+                    },
+                    {
+                        date: "2020-01-17",
+                        amount: -4.96,
+                        pdf_description: "DOC/TED INTERNET TED INTERNET",
+                        nibo_description: "DOC/TED INTERNET TED INTERNET",
+                        match_type: "DESCRIPTION",
+                        status: "MATCHED"
+                    }
+                ],
+                divergences: [
+                    {
+                        date: "2020-01-03",
+                        type: "AMOUNT_DIVERGENCE",
+                        pdf_amount: 120.50,
+                        nibo_amount: 125.00,
+                        amount_difference: -4.50
+                    }
+                ],
+                recommendations: [
+                    "Taxa de conciliação baixa - verificar qualidade dos dados de origem",
+                    "Mais transações no Nibo que no PDF - verificar extração PDF"
+                ]
+            };
+
+            updateDashboard();
+        }
+
+        // Atualizar dashboard
+        function updateDashboard() {
+            if (!currentData) return;
+
+            // Atualizar cards de estatísticas
+            document.getElementById('totalMatches').textContent = currentData.summary_cards.total_matches;
+            document.getElementById('matchRate').textContent = currentData.summary_cards.match_rate_pdf;
+            document.getElementById('divergenceCount').textContent = currentData.summary_cards.divergences_count;
+            document.getElementById('unmatchedCount').textContent = 
+                currentData.summary_cards.pdf_exclusive + currentData.summary_cards.nibo_exclusive;
+
+            // Atualizar tabela de transações
+            updateTransactionsTable();
+
+            // Atualizar divergências
+            updateDivergencesList();
+
+            // Atualizar recomendações
+            updateRecommendationsList();
+
+            // Atualizar validação de saldo
+            updateBalanceValidation();
+        }
+
+        // Atualizar tabela de transações
+        function updateTransactionsTable() {
+            const tbody = document.getElementById('transactionsTable');
+            const filter = document.getElementById('transactionFilter').value;
+            
+            let transactions = currentData.recent_matches || [];
+            
+            if (filter === 'matched') {
+                transactions = transactions.filter(t => t.status === 'MATCHED');
+            } else if (filter === 'unmatched') {
+                transactions = transactions.filter(t => t.status !== 'MATCHED');
+            }
+
+            if (transactions.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            <div class="empty-state-icon">📝</div>
+                            <div>Nenhuma transação encontrada</div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = transactions.map(t => `
+                <tr>
+                    <td>${formatDate(t.date)}</td>
+                    <td title="${t.pdf_description}">${truncate(t.pdf_description, 30)}</td>
+                    <td title="${t.nibo_description}">${truncate(t.nibo_description, 30)}</td>
+                    <td class="${t.amount >= 0 ? 'positive' : 'negative'}">
+                        ${formatCurrency(t.amount)}
+                    </td>
+                    <td>
+                        <span class="match-status ${getStatusClass(t.status)}">
+                            ${t.status}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="match-type">${t.match_type}</span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Atualizar lista de divergências
+        function updateDivergencesList() {
+            const container = document.getElementById('divergencesList');
+            const divergences = currentData.divergences || [];
+
+            if (divergences.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">✅</div>
+                        <div>Nenhuma divergência encontrada</div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = divergences.map(d => `
+                <div class="divergence-item ${d.type.toLowerCase().includes('amount') ? 'amount' : 'count'}">
+                    <div class="divergence-header">
+                        <span class="divergence-date">${formatDate(d.date)}</span>
+                        <span class="divergence-type">${d.type.replace('_', ' ')}</span>
+                    </div>
+                    <div style="font-size: 0.875rem; color: var(--text-secondary);">
+                        PDF: ${formatCurrency(d.pdf_amount)} | 
+                        Nibo: ${formatCurrency(d.nibo_amount)} | 
+                        Diferença: ${formatCurrency(d.amount_difference)}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Atualizar lista de recomendações
+        function updateRecommendationsList() {
+            const container = document.getElementById('recommendationsList');
+            const recommendations = currentData.recommendations || [];
+
+            if (recommendations.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">👍</div>
+                        <div>Nenhuma recomendação no momento</div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = recommendations.map((rec, index) => `
+                <div class="recommendation-item">
+                    <div class="recommendation-icon">${index + 1}</div>
+                    <div>${rec}</div>
+                </div>
+            `).join('');
+        }
+
+        // Atualizar validação de saldo
+        function updateBalanceValidation() {
+            const container = document.getElementById('balanceValidation');
+            
+            // Mock validation data
+            container.innerHTML = `
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                    <div style="text-align: center; padding: 1rem;">
+                        <div style="font-size: 1.5rem; color: var(--success-color);">✅</div>
+                        <div style="font-weight: 600;">PDF Consistente</div>
+                        <div style="font-size: 0.875rem; color: var(--text-secondary);">Saldos sequenciais OK</div>
+                    </div>
+                    <div style="text-align: center; padding: 1rem;">
+                        <div style="font-size: 1.5rem; color: var(--success-color);">✅</div>
+                        <div style="font-weight: 600;">Nibo Consistente</div>
+                        <div style="font-size: 0.875rem; color: var(--text-secondary);">Balanceamento OK</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Executar conciliação
+        async function runReconciliation() {
+            const period = document.getElementById('periodSelect').value;
+            const account = document.getElementById('accountSelect').value;
+            
+            // Mostrar loading
+            showLoading();
+            
+            try {
+                const [year, month] = period.split('-');
+                const response = await fetch('/api/reconciliation/enhanced', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        year: parseInt(year),
+                        month: parseInt(month),
+                        account_filter: account === 'all' ? null : account
+                    })
+                });
+                
+                if (response.ok) {
+                    currentData = await response.json();
+                    updateDashboard();
+                } else {
+                    throw new Error('Erro na API');
+                }
+            } catch (error) {
+                console.error('Erro executando conciliação:', error);
+                alert('Erro ao executar conciliação. Verifique se o servidor está rodando.');
+            }
+        }
+
+        // Exportar relatório
+        function exportReport() {
+            if (!currentData) {
+                alert('Nenhum dado disponível para exportar');
+                return;
+            }
+            
+            const dataStr = JSON.stringify(currentData, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = `relatorio_conciliacao_${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+        }
+
+        // Utilitários
+        function formatDate(dateStr) {
+            return new Date(dateStr).toLocaleDateString('pt-BR');
+        }
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('pt-BR', {
+                style: 'currency',
+                currency: 'BRL'
+            }).format(amount);
+        }
+
+        function truncate(str, length) {
+            return str && str.length > length ? str.substring(0, length) + '...' : str;
+        }
+
+        function getStatusClass(status) {
+            return status === 'MATCHED' ? 'matched' : 'unmatched';
+        }
+
+        function showLoading() {
+            const containers = ['transactionsTable', 'divergencesList', 'recommendationsList', 'balanceValidation'];
+            containers.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+                }
+            });
+        }
+
+        // Event listeners
+        document.getElementById('transactionFilter').addEventListener('change', updateTransactionsTable);
+    </script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+{
+  "name": "Component 3 - Code Node HTTP",
+  "description": "Usa Code Node com fetch para fazer chamadas HTTP diretas, bypassando HTTP Request node",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "code-node-http/nibo",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook_code_http",
+      "name": "Webhook Code Node HTTP",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-800, 3000],
+      "webhookId": "code-node-http-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// CODE NODE HTTP - NIBO API com JavaScript puro\nconsole.log('=== CODE NODE HTTP TEST ===');\nconsole.log('Input:', JSON.stringify($json));\n\nconst userInput = ($json.chatInput || $json.message || '').toLowerCase().trim();\nconst action = $json.action || 'list_accounts';\nconst apitoken = $json.apitoken || '1111111111111111111111111112';\n\n// Definir operação\nlet operation = 'list_accounts';\nif (userInput.includes('conta') || userInput.includes('list') || action === 'list_accounts') {\n  operation = 'list_accounts';\n} else if (userInput.includes('extrato') || userInput.includes('statement') || action === 'get_statement') {\n  operation = 'get_statement';\n}\n\nconsole.log('Operation:', operation);\nconsole.log('API Token preview:', apitoken.substring(0, 10) + '...');\n\n// Fazer requisição HTTP usando fetch (JavaScript puro)\ntry {\n  let url = 'https://api.nibo.com.br/empresas/v1/accounts';\n  let headers = {\n    'apitoken': apitoken,\n    'accept': 'application/json',\n    'user-agent': 'N8N-CodeNode/1.0'\n  };\n  \n  // Se for get_statement, ajustar URL\n  if (operation === 'get_statement') {\n    const accountId = $json.account_id || 'f1760167-02c5-45a8-a750-96ff384330d4';\n    const startDate = $json.start_date || '2020-01-01';\n    const endDate = $json.end_date || '2020-01-31';\n    url = `https://api.nibo.com.br/empresas/v1/accounts/${accountId}/views/statement?startDate=${startDate}&endDate=${endDate}&$orderby=transactionDate`;\n  }\n  \n  console.log('Making request to:', url);\n  console.log('Headers:', JSON.stringify(headers));\n  \n  // Fazer a requisição\n  const response = await fetch(url, {\n    method: 'GET',\n    headers: headers\n  });\n  \n  console.log('Response status:', response.status);\n  console.log('Response headers:', JSON.stringify(Object.fromEntries(response.headers.entries())));\n  \n  const responseText = await response.text();\n  console.log('Response text:', responseText.substring(0, 500) + '...');\n  \n  let responseData;\n  try {\n    responseData = JSON.parse(responseText);\n  } catch (e) {\n    responseData = { raw_text: responseText };\n  }\n  \n  // Analisar resultado\n  let result = {\n    success: response.ok,\n    component: 'code_node_http',\n    operation: operation,\n    http_status: response.status,\n    timestamp: new Date().toISOString(),\n    url_used: url,\n    headers_sent: headers\n  };\n  \n  if (response.ok) {\n    // Sucesso!\n    if (operation === 'list_accounts' && responseData.items) {\n      const accounts = responseData.items.slice(0, 5).map((acc, i) => `${i+1}. ${acc.name}`);\n      result.message = `🎉 CODE NODE SUCCESS! ${responseData.items.length} contas encontradas:\\\\n${accounts.join('\\\\n')}`;\n      result.accounts = responseData.items.length;\n      result.data = responseData;\n    } else if (operation === 'get_statement' && responseData.items) {\n      result.message = `🎉 CODE NODE SUCCESS! ${responseData.items.length} lançamentos encontrados no extrato`;\n      result.transactions = responseData.items.length;\n      result.data = responseData;\n    } else {\n      result.message = '🎯 CODE NODE: Resposta recebida mas formato inesperado';\n      result.data = responseData;\n    }\n  } else {\n    // Erro HTTP\n    result.error = {\n      status: response.status,\n      statusText: response.statusText,\n      data: responseData\n    };\n    \n    if (response.status === 401) {\n      result.message = `❌ CODE NODE: Erro 401 - Token inválido ou expirado\\\\nToken usado: ${apitoken.substring(0, 10)}...`;\n    } else {\n      result.message = `❌ CODE NODE: Erro ${response.status} - ${response.statusText}`;\n    }\n  }\n  \n  console.log('Final result:', JSON.stringify(result));\n  return [result];\n  \n} catch (error) {\n  console.error('CODE NODE ERROR:', error);\n  \n  return [{\n    success: false,\n    component: 'code_node_http',\n    operation: operation,\n    error: {\n      type: 'NETWORK_ERROR',\n      message: error.message,\n      stack: error.stack\n    },\n    message: `❌ CODE NODE: Erro de rede - ${error.message}`,\n    timestamp: new Date().toISOString()\n  }];\n}"
+      },
+      "id": "code_node_http_processor",
+      "name": "Code Node HTTP Processor",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-600, 3000]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "respond_code_http",
+      "name": "Respond Code HTTP",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [-400, 3000]
+    }
+  ],
+  "connections": {
+    "Webhook Code Node HTTP": {
+      "main": [[{
+        "node": "Code Node HTTP Processor",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Code Node HTTP Processor": {
+      "main": [[{
+        "node": "Respond Code HTTP",
+        "type": "main",
+        "index": 0
+      }]]
+    }
+  }
+}

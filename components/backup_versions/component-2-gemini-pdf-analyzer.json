@@ -1,0 +1,181 @@
+{
+  "name": "Component 2 - Gemini PDF Analyzer",
+  "description": "Analisa PDFs bancários e extrai transações estruturadas",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "component2/analyze-pdf",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook_pdf_analyzer",
+      "name": "Webhook PDF Analyzer",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-800, 300],
+      "webhookId": "component2-pdf-analyzer"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Preparar análise de PDF\nconst pdfPath = $json.pdfPath || '';\nconst month = $json.month || '';\nconst year = $json.year || '';\nconst accountId = $json.accountId || 'f1760167-02c5-45a8-a750-96ff384330d4';\n\n// Validar entrada\nif (!pdfPath && !month && !year) {\n  return [{\n    error: true,\n    message: 'Forneça pdfPath OU month/year',\n    example: {\n      option1: { pdfPath: 'zprojects/nibo_finance/movimento_pdf/2020_pdf/Janeiro 2020.pdf' },\n      option2: { month: 'Janeiro', year: '2020' }\n    }\n  }];\n}\n\n// Construir caminho do PDF se necessário\nlet finalPath = pdfPath;\nif (!pdfPath && month && year) {\n  finalPath = `zprojects/nibo_finance/movimento_pdf/${year}_pdf/${month} ${year}.pdf`;\n}\n\nreturn [{\n  pdfPath: finalPath,\n  accountId: accountId,\n  month: month || 'auto',\n  year: year || 'auto',\n  operation: 'analyze_pdf'\n}];"
+      },
+      "id": "prepare_pdf_analysis",
+      "name": "Prepare PDF Analysis",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-600, 300]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": true,
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        },
+        "url": "https://generativelanguage.googleapis.com/v1/models/gemini-1.5-flash:generateContent",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "key",
+              "value": "={{ $node.prepare_pdf_analysis.json.apiKey || 'CONFIGURE_GEMINI_API_KEY' }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "contents",
+              "value": "=[{\n  \"parts\": [{\n    \"text\": \"Analise este extrato bancário em PDF e extraia TODAS as transações.\\n\\nRetorne um JSON estruturado com o seguinte formato:\\n{\\n  \\\"bank\\\": \\\"nome do banco\\\",\\n  \\\"account\\\": \\\"número da conta\\\",\\n  \\\"period\\\": {\\n    \\\"start\\\": \\\"YYYY-MM-DD\\\",\\n    \\\"end\\\": \\\"YYYY-MM-DD\\\"\\n  },\\n  \\\"transactions\\\": [\\n    {\\n      \\\"date\\\": \\\"YYYY-MM-DD\\\",\\n      \\\"description\\\": \\\"descrição completa\\\",\\n      \\\"value\\\": número (negativo para débitos),\\n      \\\"type\\\": \\\"credit\\\" ou \\\"debit\\\",\\n      \\\"balance\\\": número (saldo após transação)\\n    }\\n  ],\\n  \\\"summary\\\": {\\n    \\\"openingBalance\\\": número,\\n    \\\"closingBalance\\\": número,\\n    \\\"totalCredits\\\": número,\\n    \\\"totalDebits\\\": número,\\n    \\\"transactionCount\\\": número\\n  }\\n}\\n\\nIMPORTANTE:\\n- Extraia TODAS as transações visíveis\\n- Use valores negativos para débitos\\n- Mantenha descrições originais\\n- Formato de data: YYYY-MM-DD\\n- Valores numéricos sem formatação\"\n  },\n  {\n    \"inline_data\": {\n      \"mime_type\": \"application/pdf\",\n      \"data\": \"={{ $node.read_pdf_file.json.base64 }}\"\n    }\n  }]\n}]"
+            },
+            {
+              "name": "generationConfig",
+              "value": "={\n  \"temperature\": 0.1,\n  \"maxOutputTokens\": 8192,\n  \"responseMimeType\": \"application/json\"\n}"
+            }
+          ]
+        }
+      },
+      "id": "gemini_analyze_pdf",
+      "name": "Gemini Analyze PDF",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 5,
+      "position": [-200, 300],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "mode": "readBinary",
+        "filePath": "={{ $json.pdfPath }}"
+      },
+      "id": "read_pdf_file",
+      "name": "Read PDF File",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [-400, 300],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Processar resposta do Gemini\nconst geminiResponse = $node.gemini_analyze_pdf.json;\nconst pdfInfo = $node.prepare_pdf_analysis.json;\n\n// Verificar erro do Gemini\nif (geminiResponse.error) {\n  return [{\n    success: false,\n    error: 'Gemini API Error',\n    message: geminiResponse.error.message || 'Erro ao analisar PDF',\n    details: geminiResponse.error\n  }];\n}\n\n// Extrair dados do Gemini\nlet extractedData;\ntry {\n  // Gemini retorna em candidates[0].content.parts[0].text\n  const textContent = geminiResponse.candidates?.[0]?.content?.parts?.[0]?.text;\n  if (textContent) {\n    extractedData = JSON.parse(textContent);\n  } else {\n    throw new Error('Formato de resposta inesperado');\n  }\n} catch (error) {\n  return [{\n    success: false,\n    error: 'Parse Error',\n    message: 'Erro ao processar resposta do Gemini',\n    rawResponse: geminiResponse\n  }];\n}\n\n// Formatar resposta final\nreturn [{\n  success: true,\n  component: 'component2_pdf_analyzer',\n  pdfPath: pdfInfo.pdfPath,\n  accountId: pdfInfo.accountId,\n  extractedData: extractedData,\n  summary: {\n    bank: extractedData.bank,\n    period: extractedData.period,\n    transactionCount: extractedData.transactions?.length || 0,\n    totalCredits: extractedData.summary?.totalCredits || 0,\n    totalDebits: extractedData.summary?.totalDebits || 0\n  },\n  message: `✅ PDF analisado com sucesso! ${extractedData.transactions?.length || 0} transações encontradas.`,\n  timestamp: new Date().toISOString()\n}];"
+      },
+      "id": "format_response",
+      "name": "Format Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [0, 300]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "respond_to_webhook",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [200, 300]
+    }
+  ],
+  "connections": {
+    "webhook_pdf_analyzer": {
+      "main": [
+        [
+          {
+            "node": "prepare_pdf_analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "prepare_pdf_analysis": {
+      "main": [
+        [
+          {
+            "node": "read_pdf_file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "read_pdf_file": {
+      "main": [
+        [
+          {
+            "node": "gemini_analyze_pdf",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "gemini_analyze_pdf": {
+      "main": [
+        [
+          {
+            "node": "format_response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "format_response": {
+      "main": [
+        [
+          {
+            "node": "respond_to_webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateId": "component2-pdf-analyzer"
+  },
+  "pinData": {},
+  "versionId": "1.0.0",
+  "triggerCount": 1,
+  "tags": []
+}

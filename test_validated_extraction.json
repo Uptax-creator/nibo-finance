@@ -1,0 +1,23 @@
+{
+  "accountInfo": {
+    "bank": "Banco Bradesco S.A.",
+    "accountNumber": "0032610-0",
+    "initialBalance": 307743.54,
+    "finalBalance": 0.0,
+    "period": "Janeiro"
+  },
+  "transactions": [],
+  "validation": {
+    "total_transactions": 0,
+    "balance_errors": [],
+    "missing_dates": 0,
+    "corrected_dates": 0,
+    "balance_accuracy": 0.0
+  },
+  "quality_metrics": {
+    "extraction_rate": 0.0,
+    "balance_accuracy": 0.0,
+    "total_lines_analyzed": 633,
+    "transactions_extracted": 0
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "name": "Component 3 - API Nibo",
+  "description": "Teste isolado de busca de dados API Nibo",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "test/nibo",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook_test_nibo",
+      "name": "Webhook Test Nibo",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-1000, 1200],
+      "webhookId": "test-nibo-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// TESTE COMPONENTE 3: API NIBO\nconsole.log('=== API NIBO TEST ===');\nconsole.log('Input:', JSON.stringify($json));\n\n// Simular resposta da API Nibo\nconst mockNiboData = {\n  empresa: {\n    id: '123456',\n    nome: 'Ocean Dive LTDA',\n    cnpj: '12.345.678/0001-90'\n  },\n  conta: {\n    id: 'acc_789',\n    banco: 'Bradesco',\n    agencia: '3456',\n    numero: '12345-6',\n    tipo: 'Conta Corrente'\n  },\n  periodo: {\n    inicio: '2020-01-01',\n    fim: '2020-01-31'\n  },\n  lancamentos: [\n    {\n      id: 'nibo_001',\n      data: '2020-01-03',\n      descricao: 'Recebimento Cliente ABC - NF 1234',\n      valor: 5000.00,\n      categoria: 'Receitas Operacionais',\n      centro_custo: 'Vendas',\n      conciliado: false,\n      tipo: 'receita'\n    },\n    {\n      id: 'nibo_002',\n      data: '2020-01-05',\n      descricao: 'Pagamento Fornecedor XYZ - NF 5678',\n      valor: -1500.00,\n      categoria: 'Despesas Operacionais',\n      centro_custo: 'Compras',\n      conciliado: false,\n      tipo: 'despesa'\n    },\n    {\n      id: 'nibo_003',\n      data: '2020-01-10',\n      descricao: 'Tarifas Bancarias',\n      valor: -45.00,\n      categoria: 'Despesas Bancarias',\n      centro_custo: 'Financeiro',\n      conciliado: true,\n      tipo: 'despesa'\n    },\n    {\n      id: 'nibo_004',\n      data: '2020-01-15',\n      descricao: 'Recebimento PIX - Cliente DEF',\n      valor: 750.00,\n      categoria: 'Receitas Operacionais',\n      centro_custo: 'Vendas',\n      conciliado: false,\n      tipo: 'receita'\n    },\n    {\n      id: 'nibo_005',\n      data: '2020-01-20',\n      descricao: 'Pagamento Boleto - Aluguel',\n      valor: -2300.00,\n      categoria: 'Despesas Fixas',\n      centro_custo: 'Administrativo',\n      conciliado: false,\n      tipo: 'despesa'\n    }\n  ],\n  resumo: {\n    saldo_inicial: 10000.00,\n    total_receitas: 5750.00,\n    total_despesas: -3845.00,\n    saldo_final: 11905.00,\n    lancamentos_conciliados: 1,\n    lancamentos_pendentes: 4\n  }\n};\n\nconst response = {\n  success: true,\n  component: 'api_nibo',\n  timestamp: new Date().toISOString(),\n  message: 'Dados Nibo recuperados com sucesso (simulacao)',\n  data: mockNiboData,\n  metadata: {\n    api_version: 'v1',\n    response_time_ms: 150,\n    records_count: mockNiboData.lancamentos.length\n  },\n  next_steps: [\n    'Comparar com extrato bancario',\n    'Executar reconciliacao automatica',\n    'Gerar relatorio de divergencias'\n  ]\n};\n\nconsole.log('Nibo API Response:', response);\n\nreturn [response];"
+      },
+      "id": "code_nibo_test",
+      "name": "API Nibo Component",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-800, 1200]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "respond_nibo_test",
+      "name": "Respond Nibo Test",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [-600, 1200]
+    }
+  ],
+  "connections": {
+    "Webhook Test Nibo": {
+      "main": [[{
+        "node": "API Nibo Component",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "API Nibo Component": {
+      "main": [[{
+        "node": "Respond Nibo Test",
+        "type": "main",
+        "index": 0
+      }]]
+    }
+  }
+}

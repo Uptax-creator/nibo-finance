@@ -1,0 +1,131 @@
+{
+  "titulo": "GUIA DE NOMENCLATURA PADRONIZADA - N8N NODES",
+  "objetivo": "Padronizar nomes dos nodes para facilitar manutenção e debugging",
+  
+  "nomenclatura_atual_vs_nova": {
+    "Chat PDF Upload": {
+      "atual": "Chat PDF Upload",
+      "novo": "📱 PDF Upload (Chat)",
+      "status": "✅ OK - apenas adicionar emoji"
+    },
+    "Webhook PDF Entry3": {
+      "atual": "Webhook PDF Entry3",
+      "novo": "🌐 PDF Upload (Webhook)",
+      "problema": "Número '3' desnecessário",
+      "status": "🔧 Renomear obrigatório"
+    },
+    "Input Router": {
+      "atual": "Input Router",
+      "novo": "🔀 Input Router & Validator",
+      "melhoria": "Indicar que também faz validação",
+      "status": "🔧 Renomear recomendado"
+    },
+    "Operation Switch": {
+      "atual": "Operation Switch",
+      "novo": "⚡ Operation Switch",
+      "status": "✅ OK - apenas adicionar emoji"
+    },
+    "Gemini PDF Analyzer": {
+      "atual": "Gemini PDF Analyzer",
+      "novo": "🤖 Gemini PDF Analyzer",
+      "status": "✅ OK - apenas adicionar emoji"
+    },
+    "Generate Mock Data1": {
+      "atual": "Generate Mock Data1",
+      "novo": "🎭 Mock Data Generator",
+      "problema": "Número '1' desnecessário",
+      "status": "🔧 Renomear obrigatório"
+    },
+    "Process Response2": {
+      "atual": "Process Response2",
+      "novo": "⚙️ Response Processor",
+      "problema": "Número '2' desnecessário",
+      "status": "🔧 Renomear obrigatório"
+    },
+    "Google Drive Storage Processor": {
+      "atual": "Google Drive Storage Processor",
+      "novo": "📁 Drive File Organizer",
+      "melhoria": "Nome mais específico da função",
+      "status": "🔧 Renomear recomendado"
+    },
+    "Response3": {
+      "atual": "Response3",
+      "novo": "📤 Webhook Response",
+      "problema": "Nome genérico + número desnecessário",
+      "status": "🔧 Renomear obrigatório"
+    },
+    "Respond to Chat": {
+      "atual": "Respond to Chat",
+      "novo": "💬 Chat Response",
+      "status": "🔧 Renomear recomendado"
+    }
+  },
+  
+  "novos_nodes_sugeridos": [
+    {
+      "nome": "✅ Data Validator & Quality Check",
+      "funcao": "Validação robusta dos dados extraídos",
+      "posicao": "Após Response Processor",
+      "prioridade": "CRÍTICO"
+    },
+    {
+      "nome": "🚨 Error Handler & Retry Logic",
+      "funcao": "Tratamento de erros e tentativas automáticas",
+      "posicao": "Após cada node crítico",
+      "prioridade": "CRÍTICO"
+    },
+    {
+      "nome": "📊 Performance Monitor",
+      "funcao": "Monitoramento de métricas e performance",
+      "posicao": "Final do fluxo",
+      "prioridade": "ALTO"
+    },
+    {
+      "nome": "☁️ Google Drive Upload",
+      "funcao": "Upload nativo para Google Drive",
+      "posicao": "Após Drive File Organizer",
+      "prioridade": "ALTO"
+    }
+  ],
+  
+  "padroes_de_nomenclatura": {
+    "emojis": {
+      "triggers": "📱 🌐 ⏰",
+      "processamento": "⚙️ 🔀 ⚡",
+      "validacao": "✅ 🔍 📋",
+      "integracao": "🤖 📁 ☁️",
+      "resposta": "📤 💬 📨",
+      "monitoramento": "📊 🚨 🔔"
+    },
+    "estrutura": "EMOJI + Função Principal + (Especificação)",
+    "exemplos": [
+      "📱 PDF Upload (Chat)",
+      "🤖 Gemini PDF Analyzer",
+      "✅ Data Validator & Quality Check",
+      "🚨 Error Handler & Retry Logic"
+    ]
+  },
+  
+  "beneficios_da_padronizacao": [
+    "Identificação visual rápida da função",
+    "Facilita debugging e manutenção",
+    "Melhora documentação automática",
+    "Reduz tempo de onboarding de novos desenvolvedores",
+    "Padronização com melhores práticas da comunidade"
+  ],
+  
+  "instrucoes_de_renomeacao": {
+    "n8n_web": [
+      "1. Clique duplo no node",
+      "2. Campo 'Node Name' - inserir novo nome",
+      "3. Salvar (Ctrl+S)"
+    ],
+    "ordem_recomendada": [
+      "1. Renomear nodes obrigatórios primeiro",
+      "2. Adicionar novos nodes críticos",
+      "3. Renomear nodes recomendados",
+      "4. Testar workflow completo",
+      "5. Documentar mudanças"
+    ]
+  }
+}

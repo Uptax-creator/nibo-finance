@@ -1,0 +1,196 @@
+{
+  "name": "Component 2 - Standard Nodes Only",
+  "description": "Component usando apenas nodes padrão do N8N",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "component2/analyze-pdf-standard",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook_standard",
+      "name": "Webhook PDF Standard",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-1000, 300],
+      "webhookId": "component2-standard"
+    },
+    {
+      "parameters": {
+        "jsCode": "// DEBUG: Validar entrada e preparar dados\nconsole.log('=== COMPONENT 2 STANDARD START ===');\nconsole.log('Input:', JSON.stringify($json));\n\nconst pdfPath = $json.pdfPath || '';\nconst month = $json.month || '';\nconst year = $json.year || '';\nconst accountId = $json.accountId || 'f1760167-02c5-45a8-a750-96ff384330d4';\nconst debugMode = $json.debug || false;\n\n// Validação\nif (!pdfPath && !month && !year && !debugMode) {\n  return [{\n    success: false,\n    error: 'Validation Error',\n    message: 'Forneça: pdfPath OU month/year OU debug=true',\n    examples: {\n      debug: { debug: true },\n      path: { pdfPath: 'zprojects/nibo_finance/movimento_pdf/2021_pdf/Janeiro.pdf' },\n      monthYear: { month: 'Janeiro', year: '2021' }\n    }\n  }];\n}\n\n// Modo debug - apenas teste\nif (debugMode) {\n  return [{\n    success: true,\n    mode: 'DEBUG',\n    message: 'Component funcionando! Nodes conectados.',\n    workflow_status: 'active',\n    next_steps: ['Configurar PDF path', 'Configurar credencial Gemini'],\n    operation: 'debug'\n  }];\n}\n\n// Construir path do PDF\nlet finalPath = pdfPath;\nif (!pdfPath && month && year) {\n  finalPath = `zprojects/nibo_finance/movimento_pdf/${year}_pdf/${month}.pdf`;\n}\n\nreturn [{\n  pdfPath: finalPath,\n  accountId: accountId,\n  operation: 'process_pdf'\n}];"
+      },
+      "id": "validate_input",
+      "name": "Validate Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-800, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "={{ $json.operation }}",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "is_debug",
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "debug",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "check_mode",
+      "name": "Check Mode",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [-600, 300]
+    },
+    {
+      "parameters": {
+        "mode": "readBinary",
+        "filePath": "={{ $json.pdfPath }}",
+        "options": {}
+      },
+      "id": "read_pdf",
+      "name": "Read PDF",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [-400, 200],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Processar PDF e preparar para Gemini\nconsole.log('=== PDF PROCESSING ===');\n\nconst pdfBinary = $binary.data;\nif (!pdfBinary) {\n  return [{\n    success: false,\n    error: 'PDF Read Error',\n    message: 'PDF não encontrado ou não pôde ser lido',\n    pdfPath: $json.pdfPath,\n    debug: 'Verifique se o arquivo existe'\n  }];\n}\n\n// Converter para base64\nconst base64Data = pdfBinary.toString('base64');\n\nreturn [{\n  pdfPath: $json.pdfPath,\n  pdfSize: pdfBinary.length,\n  pdfBase64: base64Data,\n  geminiPrompt: 'Analise este extrato bancário PDF e extraia todas as transações em formato JSON.',\n  readSuccess: true\n}];"
+      },
+      "id": "process_pdf",
+      "name": "Process PDF",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-400, 100]
+    },
+    {
+      "parameters": {
+        "jsCode": "// MOCK GEMINI RESPONSE - Para teste sem credencial\nconsole.log('=== MOCK GEMINI RESPONSE ===');\n\n// Simular resposta Gemini com dados bancários\nconst mockResponse = {\n  success: true,\n  component: 'component2_standard_mock',\n  message: '✅ PDF processado com sucesso (simulação)!',\n  pdfPath: $json.pdfPath,\n  pdfSize: $json.pdfSize,\n  method: 'mock_simulation',\n  extractedData: {\n    bank: 'Bradesco',\n    account: '12345-6',\n    period: {\n      start: '2021-01-01',\n      end: '2021-01-31'\n    },\n    transactions: [\n      {\n        date: '2021-01-03',\n        description: 'TED RECEBIDA - CLIENTE ABC',\n        value: 5000.00,\n        type: 'credit',\n        balance: 15000.00\n      },\n      {\n        date: '2021-01-05',\n        description: 'PAGTO FORNECEDOR XYZ',\n        value: -1500.00,\n        type: 'debit',\n        balance: 13500.00\n      },\n      {\n        date: '2021-01-10',\n        description: 'TARIFA BANCARIA',\n        value: -45.00,\n        type: 'debit',\n        balance: 13455.00\n      }\n    ],\n    summary: {\n      openingBalance: 10000.00,\n      closingBalance: 13455.00,\n      totalCredits: 5000.00,\n      totalDebits: 1545.00,\n      transactionCount: 3\n    }\n  },\n  summary: {\n    transactionCount: 3,\n    totalCredits: 5000.00,\n    totalDebits: 1545.00\n  },\n  debug: {\n    mode: 'mock_simulation',\n    note: 'Para usar Gemini real, configure credencial e substitua este node',\n    pdfProcessed: true\n  },\n  timestamp: new Date().toISOString()\n};\n\nreturn [mockResponse];"
+      },
+      "id": "mock_gemini",
+      "name": "Mock Gemini Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-200, 100]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Debug Response para chat\nreturn [{\n  success: true,\n  mode: 'CHAT_DEBUG',\n  message: 'Component Standard funcionando!',\n  workflow_info: {\n    component: 'component2_standard',\n    status: 'active',\n    nodes_used: ['webhook', 'validate', 'check', 'mock'],\n    all_standard: true\n  },\n  instructions: {\n    debug: 'Envie { \"debug\": true }',\n    test_pdf: 'Envie { \"month\": \"Janeiro\", \"year\": \"2021\" }',\n    real_gemini: 'Configure credencial e substitua Mock node'\n  },\n  timestamp: new Date().toISOString()\n}];"
+      },
+      "id": "debug_response",
+      "name": "Debug Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-200, 400]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "respond_final",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [0, 300]
+    }
+  ],
+  "connections": {
+    "Webhook PDF Standard": {
+      "main": [[
+        {
+          "node": "Validate Input",
+          "type": "main",
+          "index": 0
+        }
+      ]]
+    },
+    "Validate Input": {
+      "main": [[
+        {
+          "node": "Check Mode",
+          "type": "main",
+          "index": 0
+        }
+      ]]
+    },
+    "Check Mode": {
+      "main": [
+        [
+          {
+            "node": "Read PDF",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Debug Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read PDF": {
+      "main": [[
+        {
+          "node": "Process PDF",
+          "type": "main",
+          "index": 0
+        }
+      ]]
+    },
+    "Process PDF": {
+      "main": [[
+        {
+          "node": "Mock Gemini Response",
+          "type": "main",
+          "index": 0
+        }
+      ]]
+    },
+    "Mock Gemini Response": {
+      "main": [[
+        {
+          "node": "Respond",
+          "type": "main",
+          "index": 0
+        }
+      ]]
+    },
+    "Debug Response": {
+      "main": [[
+        {
+          "node": "Respond",
+          "type": "main",
+          "index": 0
+        }
+      ]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateId": "component2-standard"
+  },
+  "pinData": {},
+  "versionId": "2.3.0",
+  "triggerCount": 1,
+  "tags": ["pdf", "standard", "mock", "debug"]
+}

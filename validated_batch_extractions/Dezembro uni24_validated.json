@@ -1,0 +1,387 @@
+{
+  "accountInfo": {
+    "bank": "Banco Bradesco S.A.",
+    "accountNumber": "N/A",
+    "initialBalance": 585679.97,
+    "finalBalance": 1864173.83,
+    "period": "Dezembro uni24"
+  },
+  "transactions": [
+    {
+      "data": "31/12/2024",
+      "lancamento": "Saldo Conta Fácil (Conta Corrente) Invest Fácil Bradesco................... Total Disponível Investi",
+      "dcto": "",
+      "creditAmount": 1.0,
+      "debitAmount": 0.0,
+      "saldo": 585680.97,
+      "valido": true
+    },
+    {
+      "data": "31/12/2024",
+      "lancamento": "Renda Tributável IOF IRRF Lançamento em Conta-Corrente/CCDI (Débito/Crédito) 01",
+      "dcto": "",
+      "creditAmount": 585608.2,
+      "debitAmount": 0.0,
+      "saldo": 585680.97,
+      "valido": false
+    },
+    {
+      "data": "31/12/2024",
+      "lancamento": "",
+      "dcto": "",
+      "creditAmount": 10493050.26,
+      "debitAmount": 0.0,
+      "saldo": 13389552.19,
+      "valido": false
+    },
+    {
+      "data": "31/12/2024",
+      "lancamento": "",
+      "dcto": "",
+      "creditAmount": 13264915.36,
+      "debitAmount": 0.0,
+      "saldo": 10493050.26,
+      "valido": false
+    },
+    {
+      "data": "31/12/2024",
+      "lancamento": "IOF IRRF Lançamento em Conta-Corrente (Débito/Crédito) 01 05",
+      "dcto": "",
+      "creditAmount": 10493050.26,
+      "debitAmount": 0.0,
+      "saldo": 13264915.36,
+      "valido": false
+    },
+    {
+      "data": "31/12/2024",
+      "lancamento": "Total Geral",
+      "dcto": "",
+      "creditAmount": 24270939.02,
+      "debitAmount": 0.0,
+      "saldo": 25747867.63,
+      "valido": false
+    },
+    {
+      "data": "31/12/2024",
+      "lancamento": "Total Investimentos",
+      "dcto": "",
+      "creditAmount": 23685257.05,
+      "debitAmount": 0.0,
+      "saldo": 23883692.8,
+      "valido": false
+    },
+    {
+      "data": "31/12/2024",
+      "lancamento": "Total",
+      "dcto": "",
+      "creditAmount": 2712351.44,
+      "debitAmount": 0.0,
+      "saldo": 2712351.44,
+      "valido": false
+    },
+    {
+      "data": "31/12/2024",
+      "lancamento": "",
+      "dcto": "",
+      "creditAmount": 1864174.83,
+      "debitAmount": 0.0,
+      "saldo": 10494140.61,
+      "valido": false
+    },
+    {
+      "data": "31/12/2024",
+      "lancamento": "",
+      "dcto": "",
+      "creditAmount": 1864173.83,
+      "debitAmount": 0.0,
+      "saldo": 1864174.83,
+      "valido": false
+    },
+    {
+      "data": "31/12/2024",
+      "lancamento": "",
+      "dcto": "",
+      "creditAmount": 1.0,
+      "debitAmount": 0.0,
+      "saldo": 1864173.83,
+      "valido": false
+    },
+    {
+      "data": "31/12/2024",
+      "lancamento": "",
+      "dcto": "",
+      "creditAmount": 10420341.69,
+      "debitAmount": 0.0,
+      "saldo": 13264915.36,
+      "valido": false
+    },
+    {
+      "data": "31/12/2024",
+      "lancamento": "",
+      "dcto": "",
+      "creditAmount": 585681.97,
+      "debitAmount": 0.0,
+      "saldo": 10420341.69,
+      "valido": false
+    },
+    {
+      "data": "31/12/2024",
+      "lancamento": "",
+      "dcto": "",
+      "creditAmount": 585680.97,
+      "debitAmount": 0.0,
+      "saldo": 585681.97,
+      "valido": false
+    },
+    {
+      "data": "31/12/2024",
+      "lancamento": "",
+      "dcto": "",
+      "creditAmount": 10494140.61,
+      "debitAmount": 0.0,
+      "saldo": 13389552.19,
+      "valido": false
+    },
+    {
+      "data": "03/11/2026",
+      "lancamento": "",
+      "dcto": "",
+      "creditAmount": 14872.32,
+      "debitAmount": 0.0,
+      "saldo": 14875.75,
+      "valido": false
+    },
+    {
+      "data": "03/11/2026",
+      "lancamento": "",
+      "dcto": "",
+      "creditAmount": 0.49,
+      "debitAmount": 0.0,
+      "saldo": 14874.03,
+      "valido": false
+    },
+    {
+      "data": "04/11/2026",
+      "lancamento": "",
+      "dcto": "",
+      "creditAmount": 2.63,
+      "debitAmount": 0.0,
+      "saldo": 61375.01,
+      "valido": false
+    },
+    {
+      "data": "04/11/2026",
+      "lancamento": "",
+      "dcto": "",
+      "creditAmount": 0.55,
+      "debitAmount": 0.0,
+      "saldo": 9265.98,
+      "valido": false
+    },
+    {
+      "data": "04/11/2026",
+      "lancamento": "",
+      "dcto": "",
+      "creditAmount": 9264.08,
+      "debitAmount": 0.0,
+      "saldo": 9266.99,
+      "valido": false
+    },
+    {
+      "data": "04/11/2026",
+      "lancamento": "",
+      "dcto": "",
+      "creditAmount": 61365.92,
+      "debitAmount": 0.0,
+      "saldo": 61382.65,
+      "valido": false
+    },
+    {
+      "data": "04/11/2026",
+      "lancamento": "",
+      "dcto": "",
+      "creditAmount": 4562.12,
+      "debitAmount": 0.0,
+      "saldo": 4563.26,
+      "valido": false
+    },
+    {
+      "data": "04/11/2026",
+      "lancamento": "",
+      "dcto": "",
+      "creditAmount": 2.78,
+      "debitAmount": 0.0,
+      "saldo": 97833.24,
+      "valido": false
+    },
+    {
+      "data": "04/11/2026",
+      "lancamento": "",
+      "dcto": "",
+      "creditAmount": 97823.7,
+      "debitAmount": 0.0,
+      "saldo": 97844.22,
+      "valido": false
+    },
+    {
+      "data": "04/11/2026",
+      "lancamento": "",
+      "dcto": "",
+      "creditAmount": 0.17,
+      "debitAmount": 0.0,
+      "saldo": 4562.72,
+      "valido": false
+    },
+    {
+      "data": "11/11/2026",
+      "lancamento": "",
+      "dcto": "",
+      "creditAmount": 0.02,
+      "debitAmount": 0.0,
+      "saldo": 560.0,
+      "valido": false
+    },
+    {
+      "data": "11/11/2026",
+      "lancamento": "",
+      "dcto": "",
+      "creditAmount": 14109.15,
+      "debitAmount": 0.0,
+      "saldo": 14112.7,
+      "valido": false
+    },
+    {
+      "data": "11/11/2026",
+      "lancamento": "",
+      "dcto": "",
+      "creditAmount": 0.48,
+      "debitAmount": 0.0,
+      "saldo": 14110.8,
+      "valido": false
+    },
+    {
+      "data": "11/11/2026",
+      "lancamento": "",
+      "dcto": "",
+      "creditAmount": 41185.41,
+      "debitAmount": 0.0,
+      "saldo": 41197.5,
+      "valido": false
+    },
+    {
+      "data": "11/11/2026",
+      "lancamento": "",
+      "dcto": "",
+      "creditAmount": 1.83,
+      "debitAmount": 0.0,
+      "saldo": 41191.69,
+      "valido": false
+    },
+    {
+      "data": "11/11/2026",
+      "lancamento": "",
+      "dcto": "",
+      "creditAmount": 559.9,
+      "debitAmount": 0.0,
+      "saldo": 560.07,
+      "valido": false
+    },
+    {
+      "data": "11/11/2026",
+      "lancamento": "",
+      "dcto": "",
+      "creditAmount": 73824.27,
+      "debitAmount": 0.0,
+      "saldo": 73850.86,
+      "valido": false
+    },
+    {
+      "data": "11/11/2026",
+      "lancamento": "",
+      "dcto": "",
+      "creditAmount": 5.02,
+      "debitAmount": 0.0,
+      "saldo": 73841.59,
+      "valido": false
+    },
+    {
+      "data": "11/11/2026",
+      "lancamento": "",
+      "dcto": "",
+      "creditAmount": 1.35,
+      "debitAmount": 0.0,
+      "saldo": 14965.09,
+      "valido": false
+    },
+    {
+      "data": "11/11/2026",
+      "lancamento": "",
+      "dcto": "",
+      "creditAmount": 14960.41,
+      "debitAmount": 0.0,
+      "saldo": 14966.82,
+      "valido": false
+    },
+    {
+      "data": "12/11/2026",
+      "lancamento": "",
+      "dcto": "",
+      "creditAmount": 1659.27,
+      "debitAmount": 0.0,
+      "saldo": 1660.21,
+      "valido": false
+    },
+    {
+      "data": "12/11/2026",
+      "lancamento": "",
+      "dcto": "",
+      "creditAmount": 0.21,
+      "debitAmount": 0.0,
+      "saldo": 1660.0,
+      "valido": false
+    },
+    {
+      "data": "12/11/2026",
+      "lancamento": "",
+      "dcto": "",
+      "creditAmount": 46464.08,
+      "debitAmount": 0.0,
+      "saldo": 46483.01,
+      "valido": false
+    },
+    {
+      "data": "12/11/2026",
+      "lancamento": "",
+      "dcto": "",
+      "creditAmount": 3.83,
+      "debitAmount": 0.0,
+      "saldo": 46477.29,
+      "valido": false
+    },
+    {
+      "data": "12/11/2026",
+      "lancamento": "05",
+      "dcto": "",
+      "creditAmount": 1863651.26,
+      "debitAmount": 0.0,
+      "saldo": 1864173.83,
+      "valido": false
+    }
+  ],
+  "validation": {
+    "total_transactions": 40,
+    "valid_transactions": 1,
+    "invalid_transactions": 39,
+    "balance_accuracy": 0.025,
+    "total_credits": 113563688.73999998,
+    "total_debits": 0.0,
+    "date_corrections": 0,
+    "avg_balance_error": 3390046.3869999996
+  },
+  "quality_metrics": {
+    "extraction_success": true,
+    "balance_accuracy": 0.025,
+    "total_transactions": 40,
+    "data_integrity_score": 0.025
+  }
+}

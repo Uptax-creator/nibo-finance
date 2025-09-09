@@ -1,0 +1,56 @@
+{
+  "name": "Component 3 - API Nibo Debug",
+  "description": "Versão simplificada para debug do Component 3",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "debug/nibo",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook_debug",
+      "name": "Webhook Debug",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-400, 200],
+      "webhookId": "nibo-debug-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// DEBUG COMPONENT 3 - LOG COMPLETO\nconsole.log('=== COMPONENT 3 DEBUG ===');\nconsole.log('Full input:', JSON.stringify($input.all()));\nconsole.log('JSON:', JSON.stringify($json));\nconsole.log('Node context:', JSON.stringify({\n  executionId: $workflow.id,\n  nodeType: $node.type,\n  timestamp: new Date().toISOString()\n}));\n\n// Testar estrutura de dados\nconst input = $json || {};\nconst chatInput = input.chatInput || input.message || '';\n\nconsole.log('Extracted chatInput:', chatInput);\n\n// Resposta de debug\nconst debugResponse = {\n  success: true,\n  component: 'api_nibo_debug',\n  debug: {\n    received_input: input,\n    chat_input: chatInput,\n    node_id: $node.id,\n    execution_id: $workflow.id,\n    timestamp: new Date().toISOString(),\n    test_message: '✅ Component 3 está executando JavaScript corretamente'\n  },\n  message: `🔍 Debug Component 3:\\n\\n` +\n           `📥 Input recebido: ${JSON.stringify(input, null, 2)}\\n` +\n           `💬 Chat input: \"${chatInput}\"\\n` +\n           `🆔 Node ID: ${$node.id}\\n` +\n           `⚡ Execution ID: ${$workflow.id}\\n` +\n           `🕐 Timestamp: ${new Date().toISOString()}\\n\\n` +\n           `✅ JavaScript está funcionando!\\n\\n` +\n           `🎯 Próximo: Testar API Nibo real`,\n  next_steps: [\n    'Verificar credenciais API Nibo no N8N',\n    'Testar endpoint /empresas/v1/accounts',\n    'Implementar tratamento de erros'\n  ]\n};\n\nconsole.log('Debug response:', debugResponse);\n\nreturn [debugResponse];"
+      },
+      "id": "debug_processor",
+      "name": "Debug Processor", 
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-200, 200]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "respond_debug",
+      "name": "Respond Debug",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [0, 200]
+    }
+  ],
+  "connections": {
+    "Webhook Debug": {
+      "main": [[{
+        "node": "Debug Processor",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Debug Processor": {
+      "main": [[{
+        "node": "Respond Debug",
+        "type": "main",
+        "index": 0
+      }]]
+    }
+  }
+}

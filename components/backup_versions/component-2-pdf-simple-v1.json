@@ -1,0 +1,216 @@
+{
+  "name": "Component 2 - PDF Simple v1",
+  "description": "Processamento PDF simplificado com Gemini - sem Google Drive (v1.0)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "real/pdf",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook_pdf_simple",
+      "name": "Webhook PDF Simple",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-1200, 1000],
+      "webhookId": "pdf-simple-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// PDF SIMPLE PROCESSOR v1.0\n// Processa PDFs locais ou via URL sem Google Drive\nconsole.log('=== PDF SIMPLE v1 ===');\nconsole.log('Input:', JSON.stringify($json));\n\nconst userInput = ($json.chatInput || $json.message || '').toLowerCase().trim();\nconst fileUrl = $json.fileUrl || $json.file_url;\nconst fileName = $json.fileName || $json.file_name;\n\n// Determinar tipo de operação\nlet operation = 'analyze_local';\n\nif (fileUrl || userInput.includes('http')) {\n  operation = 'analyze_url';\n} else if (fileName || userInput.includes('.pdf')) {\n  operation = 'analyze_file';\n} else if (userInput.includes('exemplo') || userInput.includes('demo')) {\n  operation = 'demo_analysis';\n} else {\n  operation = 'show_options';\n}\n\nconsole.log('Operation determined:', operation);\n\nreturn [{\n  operation: operation,\n  userInput: userInput,\n  fileUrl: fileUrl,\n  fileName: fileName,\n  timestamp: new Date().toISOString()\n}];"
+      },
+      "id": "pdf_simple_router",
+      "name": "PDF Simple Router",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-1000, 1000]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "show_options",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "demo_analysis",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "analyze_url",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "analyze_file",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "fallbackOutput": "extra"
+      },
+      "id": "pdf_simple_switch",
+      "name": "PDF Simple Switch",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [-800, 1000]
+    },
+    {
+      "parameters": {
+        "jsCode": "// MOSTRAR OPÇÕES DISPONÍVEIS\nconsole.log('=== SHOW PDF OPTIONS ===');\n\nconst response = {\n  success: true,\n  operation: 'show_options',\n  component: 'pdf_simple_v1',\n  message: `📄 **PDF Processor v1.0**\\n\\n` +\n           `🔧 **Opções disponíveis:**\\n\\n` +\n           `1️⃣ **Análise Demo** (digite: demo ou exemplo)\\n` +\n           `   Demonstração com dados do Bradesco Jan/2020\\n\\n` +\n           `2️⃣ **Análise por URL** (digite: url + link)\\n` +\n           `   Processa PDF de uma URL pública\\n\\n` +\n           `3️⃣ **Análise Local** (digite: arquivo + nome)\\n` +\n           `   Processa arquivo local conhecido\\n\\n` +\n           `💡 **Exemplos:**\\n` +\n           `• \\\"demo\\\" - Análise de demonstração\\n` +\n           `• \\\"url https://exemplo.com/extrato.pdf\\\"\\n` +\n           `• \\\"arquivo bradesco_jan2020.pdf\\\"\\n\\n` +\n           `🚀 **Versão 1.1** terá integração completa com Google Drive`,\n  options: [\n    { command: 'demo', description: 'Análise de demonstração' },\n    { command: 'url [link]', description: 'Processar PDF da URL' },\n    { command: 'arquivo [nome]', description: 'Processar arquivo local' }\n  ],\n  version: '1.0',\n  next_version_features: [\n    'Google Drive integration',\n    'Gemini MCP real',\n    'Upload de arquivos',\n    'OCR avançado'\n  ],\n  timestamp: new Date().toISOString()\n};\n\nconsole.log('Options response:', response);\n\nreturn [response];"
+      },
+      "id": "show_options",
+      "name": "Show Options",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-600, 900]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ANÁLISE DEMO COM DADOS CONHECIDOS\nconsole.log('=== DEMO ANALYSIS ===');\n\n// Simular análise do PDF Bradesco Janeiro 2020\nconst demoExtractedData = {\n  metadata: {\n    source: 'PDF Demo Analysis',\n    file_name: 'extrato_bradesco_jan2020_demo.pdf',\n    processed_at: new Date().toISOString(),\n    confidence_score: 0.98,\n    extraction_method: 'Demo Simulation (Gemini 2.5 Pro ready)'\n  },\n  bank_info: {\n    banco: 'Bradesco S.A.',\n    agencia: '3456-7',\n    conta: '12345-6',\n    titular: 'OCEAN DIVE LTDA',\n    cnpj: '12.345.678/0001-90',\n    tipo_conta: 'Conta Corrente'\n  },\n  periodo: {\n    inicio: '01/01/2020',\n    fim: '31/01/2020',\n    dias_uteis: 22,\n    dias_totais: 31\n  },\n  saldo_anterior: 377565.88,\n  movimentacoes: [\n    {\n      seq: 1,\n      data: '03/01/2020',\n      historico: 'TED RECEBIDA CLIENTE ABC LTDA REF NF 001234',\n      documento: '123456',\n      valor: 5000.00,\n      saldo: 382565.88,\n      tipo: 'C',\n      categoria_detectada: 'Recebimento Cliente'\n    },\n    {\n      seq: 2,\n      data: '05/01/2020',\n      historico: 'PAGAMENTO FORNECEDOR XYZ MATERIAIS LTDA',\n      documento: '789012',\n      valor: -1500.00,\n      saldo: 381065.88,\n      tipo: 'D',\n      categoria_detectada: 'Pagamento Fornecedor'\n    },\n    {\n      seq: 3,\n      data: '10/01/2020',\n      historico: 'TARIFA BANCARIA PACOTE EMPRESARIAL',\n      documento: '345678',\n      valor: -45.00,\n      saldo: 381020.88,\n      tipo: 'D',\n      categoria_detectada: 'Tarifa Bancária'\n    },\n    {\n      seq: 4,\n      data: '15/01/2020',\n      historico: 'PIX RECEBIDO CLIENTE DEF COMERCIO',\n      documento: '901234',\n      valor: 750.00,\n      saldo: 381770.88,\n      tipo: 'C',\n      categoria_detectada: 'PIX Recebido'\n    },\n    {\n      seq: 5,\n      data: '20/01/2020',\n      historico: 'BOLETO PAGO ALUGUEL ESCRITORIO JANEIRO',\n      documento: '567890',\n      valor: -2300.00,\n      saldo: 379470.88,\n      tipo: 'D',\n      categoria_detectada: 'Pagamento Boleto'\n    }\n  ],\n  saldo_final: 379470.88,\n  resumo: {\n    total_movimentacoes: 5,\n    total_creditos: 5750.00,\n    total_debitos: 3845.00,\n    variacao_saldo: 1905.00,\n    maior_credito: 5000.00,\n    maior_debito: 2300.00,\n    media_diaria: 61.45\n  },\n  categorias_detectadas: {\n    'Recebimento Cliente': { count: 2, total: 5750.00 },\n    'Pagamento Fornecedor': { count: 1, total: -1500.00 },\n    'Tarifa Bancária': { count: 1, total: -45.00 },\n    'Pagamento Boleto': { count: 1, total: -2300.00 }\n  },\n  ready_for_reconciliation: true\n};\n\nconst response = {\n  success: true,\n  operation: 'demo_analysis',\n  component: 'pdf_simple_v1',\n  extracted_data: demoExtractedData,\n  message: `✅ **Análise Demo Concluída!**\\n\\n` +\n           `🏦 **Banco:** ${demoExtractedData.bank_info.banco}\\n` +\n           `👤 **Titular:** ${demoExtractedData.bank_info.titular}\\n` +\n           `📅 **Período:** ${demoExtractedData.periodo.inicio} a ${demoExtractedData.periodo.fim}\\n` +\n           `💰 **Saldo Inicial:** R$ ${demoExtractedData.saldo_anterior.toLocaleString('pt-BR')}\\n` +\n           `💰 **Saldo Final:** R$ ${demoExtractedData.saldo_final.toLocaleString('pt-BR')}\\n` +\n           `📊 **Movimentações:** ${demoExtractedData.resumo.total_movimentacoes}\\n` +\n           `📈 **Créditos:** R$ ${demoExtractedData.resumo.total_creditos.toLocaleString('pt-BR')}\\n` +\n           `📉 **Débitos:** R$ ${demoExtractedData.resumo.total_debitos.toLocaleString('pt-BR')}\\n` +\n           `🎯 **Confiança:** ${(demoExtractedData.metadata.confidence_score * 100)}%\\n\\n` +\n           `✅ **Dados prontos para conciliação com Nibo!**`,\n  next_steps: [\n    'Buscar dados correspondentes na API Nibo',\n    'Executar algoritmo de conciliação',\n    'Gerar relatório de matches/divergências',\n    'Salvar resultados (Google Drive v1.1)'\n  ],\n  demo_note: 'Esta é uma simulação baseada no arquivo real Janeiro/2020. Na v1.1 usaremos Gemini MCP real.',\n  timestamp: new Date().toISOString()\n};\n\nconsole.log('Demo Analysis Response:', response);\n\nreturn [response];"
+      },
+      "id": "demo_analyzer",
+      "name": "Demo Analyzer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-600, 1000]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ANÁLISE POR URL (PLACEHOLDER)\nconsole.log('=== URL ANALYSIS ===');\nconsole.log('Input:', JSON.stringify($json));\n\nconst fileUrl = $json.fileUrl || 'URL não fornecida';\n\nconst response = {\n  success: false,\n  operation: 'analyze_url',\n  component: 'pdf_simple_v1',\n  message: `🔗 **Análise por URL - v1.1**\\n\\n` +\n           `📄 **URL fornecida:** ${fileUrl}\\n\\n` +\n           `⚠️ **Funcionalidade em desenvolvimento**\\n\\n` +\n           `🚧 **Na versão 1.1:**\\n` +\n           `• Download automático de PDFs\\n` +\n           `• Análise com Gemini Document AI\\n` +\n           `• Suporte a URLs públicas e privadas\\n` +\n           `• Validação de formato e tamanho\\n\\n` +\n           `💡 **Por enquanto, use:**\\n` +\n           `• \\\"demo\\\" - Para análise de demonstração\\n` +\n           `• Upload manual para Google Drive\\n` +\n           `• Análise de arquivos locais conhecidos`,\n  url_provided: fileUrl,\n  status: 'not_implemented_v1',\n  available_in: 'v1.1',\n  alternatives: [\n    'Use análise demo',\n    'Upload manual no Drive',\n    'Aguardar versão 1.1'\n  ],\n  timestamp: new Date().toISOString()\n};\n\nconsole.log('URL Analysis Response:', response);\n\nreturn [response];"
+      },
+      "id": "url_analyzer",
+      "name": "URL Analyzer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-600, 1100]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ANÁLISE DE ARQUIVO LOCAL (PLACEHOLDER)\nconsole.log('=== FILE ANALYSIS ===');\nconsole.log('Input:', JSON.stringify($json));\n\nconst fileName = $json.fileName || 'Arquivo não especificado';\n\nconst response = {\n  success: false,\n  operation: 'analyze_file',\n  component: 'pdf_simple_v1',\n  message: `📁 **Análise de Arquivo Local - v1.1**\\n\\n` +\n           `📄 **Arquivo:** ${fileName}\\n\\n` +\n           `⚠️ **Funcionalidade em desenvolvimento**\\n\\n` +\n           `🚧 **Na versão 1.1:**\\n` +\n           `• Upload direto de arquivos\\n` +\n           `• Análise batch de múltiplos PDFs\\n` +\n           `• Suporte a diferentes formatos\\n` +\n           `• Integração com Google Drive\\n\\n` +\n           `💡 **Alternativas atuais:**\\n` +\n           `• \\\"demo\\\" - Análise completa de demonstração\\n` +\n           `• Manual upload no Google Drive\\n` +\n           `• Aguardar implementação v1.1`,\n  file_provided: fileName,\n  status: 'not_implemented_v1',\n  available_in: 'v1.1',\n  alternatives: [\n    'Use análise demo (completa)',\n    'Upload manual no Drive',\n    'Aguardar versão 1.1'\n  ],\n  timestamp: new Date().toISOString()\n};\n\nconsole.log('File Analysis Response:', response);\n\nreturn [response];"
+      },
+      "id": "file_analyzer",
+      "name": "File Analyzer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-600, 1200]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "merge_pdf_simple",
+      "name": "Merge PDF Simple",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [-400, 1000]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "respond_pdf_simple",
+      "name": "Respond PDF Simple",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [-200, 1000]
+    }
+  ],
+  "connections": {
+    "Webhook PDF Simple": {
+      "main": [[{
+        "node": "PDF Simple Router",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "PDF Simple Router": {
+      "main": [[{
+        "node": "PDF Simple Switch",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "PDF Simple Switch": {
+      "main": [
+        [{
+          "node": "Show Options",
+          "type": "main",
+          "index": 0
+        }],
+        [{
+          "node": "Demo Analyzer",
+          "type": "main",
+          "index": 0
+        }],
+        [{
+          "node": "URL Analyzer",
+          "type": "main",
+          "index": 0
+        }],
+        [{
+          "node": "File Analyzer",
+          "type": "main",
+          "index": 0
+        }]
+      ]
+    },
+    "Show Options": {
+      "main": [[{
+        "node": "Merge PDF Simple",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Demo Analyzer": {
+      "main": [[{
+        "node": "Merge PDF Simple",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "URL Analyzer": {
+      "main": [[{
+        "node": "Merge PDF Simple",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "File Analyzer": {
+      "main": [[{
+        "node": "Merge PDF Simple",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Merge PDF Simple": {
+      "main": [[{
+        "node": "Respond PDF Simple",
+        "type": "main",
+        "index": 0
+      }]]
+    }
+  }
+}

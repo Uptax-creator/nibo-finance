@@ -1,0 +1,215 @@
+{
+  "name": "Component 3 - Raw HTTP Test",
+  "description": "Testa diferentes configurações HTTP para resolver erro 401",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "raw-http/nibo",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook_raw_http",
+      "name": "Webhook Raw HTTP",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-1400, 2800],
+      "webhookId": "raw-http-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// RAW HTTP - Preparar múltiplos testes\nconsole.log('=== RAW HTTP TEST PREPARATION ===');\nconsole.log('Input:', JSON.stringify($json));\n\nconst apitoken = $json.apitoken || '1111111111111111111111111112';\n\n// Preparar dados para múltiplos testes HTTP\nconst testCases = [\n  {\n    id: 'test1_basic',\n    description: 'Teste básico - headers mínimos',\n    headers: {\n      'apitoken': apitoken,\n      'accept': 'application/json'\n    }\n  },\n  {\n    id: 'test2_curl_like',\n    description: 'Simulando curl exato',\n    headers: {\n      'apitoken': apitoken,\n      'accept': 'application/json',\n      'user-agent': 'curl/7.68.0'\n    }\n  },\n  {\n    id: 'test3_clean',\n    description: 'Sem headers extras do N8N',\n    headers: {\n      'apitoken': apitoken,\n      'accept': 'application/json',\n      'connection': 'close'\n    }\n  }\n];\n\n// Retornar primeiro teste\nreturn [{\n  operation: 'raw_http_test',\n  timestamp: new Date().toISOString(),\n  current_test: testCases[0],\n  all_tests: testCases,\n  apitoken: apitoken\n}];"
+      },
+      "id": "prepare_raw_tests",
+      "name": "Prepare Raw Tests",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-1200, 2800]
+    },
+    {
+      "parameters": {
+        "url": "https://api.nibo.com.br/empresas/v1/accounts",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apitoken",
+              "value": "={{ $json.apitoken }}"
+            },
+            {
+              "name": "accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "raw_http_test1",
+      "name": "Raw HTTP Test 1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-1000, 2700]
+    },
+    {
+      "parameters": {
+        "url": "https://api.nibo.com.br/empresas/v1/accounts",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apitoken",
+              "value": "={{ $json.apitoken }}"
+            },
+            {
+              "name": "accept",
+              "value": "application/json"
+            },
+            {
+              "name": "user-agent",
+              "value": "curl/7.68.0"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "raw_http_test2",
+      "name": "Raw HTTP Test 2",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-1000, 2800]
+    },
+    {
+      "parameters": {
+        "url": "https://api.nibo.com.br/empresas/v1/accounts",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apitoken",
+              "value": "={{ $json.apitoken }}"
+            },
+            {
+              "name": "accept",
+              "value": "application/json"
+            },
+            {
+              "name": "connection",
+              "value": "close"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "raw_http_test3",
+      "name": "Raw HTTP Test 3",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-1000, 2900]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ANALISAR RESULTADOS DOS TESTES RAW HTTP\nconsole.log('=== RAW HTTP ANALYSIS ===');\n\nconst results = [];\nconst inputs = $input.all();\n\n// Analisar cada resultado\ninputs.forEach((input, index) => {\n  const testId = `test${index + 1}`;\n  const data = input.json;\n  \n  let result = {\n    test_id: testId,\n    test_description: `Raw HTTP Test ${index + 1}`,\n    success: false,\n    error: null,\n    accounts_found: 0,\n    response_type: 'unknown'\n  };\n  \n  if (data.error) {\n    result.error = {\n      code: data.error.httpCode || 'unknown',\n      message: data.error.message || data.error.cause?.message || 'Unknown error',\n      type: data.error.httpCode === '401' ? 'AUTHORIZATION' : 'OTHER'\n    };\n    result.response_type = 'error';\n  } else if (data.items && Array.isArray(data.items)) {\n    result.success = true;\n    result.accounts_found = data.items.length;\n    result.response_type = 'success';\n    result.first_account = data.items[0]?.name || 'N/A';\n  } else {\n    result.response_type = 'unexpected';\n    result.raw_keys = Object.keys(data);\n  }\n  \n  results.push(result);\n});\n\n// Verificar se algum teste funcionou\nconst successfulTests = results.filter(r => r.success);\nconst failedTests = results.filter(r => !r.success);\n\nlet overallMessage = '';\nif (successfulTests.length > 0) {\n  overallMessage = `🎉 SUCCESS! ${successfulTests.length}/${results.length} testes funcionaram!`;\n} else {\n  const authErrors = failedTests.filter(r => r.error?.type === 'AUTHORIZATION').length;\n  overallMessage = `❌ Todos os testes falharam. ${authErrors} com erro 401.`;\n}\n\nconst analysis = {\n  component: 'raw_http_test',\n  timestamp: new Date().toISOString(),\n  overall_success: successfulTests.length > 0,\n  tests_performed: results.length,\n  successful_tests: successfulTests.length,\n  failed_tests: failedTests.length,\n  results: results,\n  message: overallMessage,\n  recommendations: successfulTests.length > 0 \n    ? [`Use configuração do ${successfulTests[0].test_id}`, 'Aplicar ao Component 3 principal']\n    : ['Verificar token na API Nibo', 'Testar curl manualmente', 'Considerar Code Node como alternativa']\n};\n\nconsole.log('Raw HTTP Analysis:', JSON.stringify(analysis));\nreturn [analysis];"
+      },
+      "id": "analyze_raw_results",
+      "name": "Analyze Raw Results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-800, 2800]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "respond_raw_http",
+      "name": "Respond Raw HTTP",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [-600, 2800]
+    }
+  ],
+  "connections": {
+    "Webhook Raw HTTP": {
+      "main": [[{
+        "node": "Prepare Raw Tests",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Prepare Raw Tests": {
+      "main": [
+        [
+          {
+            "node": "Raw HTTP Test 1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Raw HTTP Test 2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Raw HTTP Test 3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Raw HTTP Test 1": {
+      "main": [[{
+        "node": "Analyze Raw Results",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Raw HTTP Test 2": {
+      "main": [[{
+        "node": "Analyze Raw Results",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Raw HTTP Test 3": {
+      "main": [[{
+        "node": "Analyze Raw Results",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Analyze Raw Results": {
+      "main": [[{
+        "node": "Respond Raw HTTP",
+        "type": "main",
+        "index": 0
+      }]]
+    }
+  }
+}

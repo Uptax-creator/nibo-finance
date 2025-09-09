@@ -1,0 +1,265 @@
+{
+  "name": "Component 3 - API Nibo Hardcoded",
+  "description": "API Nibo com token hardcoded para teste rápido",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "hardcoded/nibo",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook_nibo_hardcoded",
+      "name": "Webhook Nibo Hardcoded",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-1200, 2200],
+      "webhookId": "nibo-hardcoded-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// API NIBO HARDCODED - ROUTER\nconsole.log('=== API NIBO HARDCODED ===');\nconsole.log('Input:', JSON.stringify($json));\n\nconst userInput = ($json.chatInput || $json.message || '').toLowerCase().trim();\nconst action = $json.action || 'list_accounts';\n\n// Definir ação\nlet operation = 'list_accounts';\n\nif (userInput.includes('conta') || userInput.includes('list') || action === 'list_accounts') {\n  operation = 'list_accounts';\n} else if (userInput.includes('extrato') || userInput.includes('statement') || action === 'get_statement') {\n  operation = 'get_statement';\n} else if (userInput.includes('selecionar') || userInput.match(/\\\\d+/) || action === 'select_account') {\n  operation = 'select_account';\n}\n\nconsole.log('HARDCODED Operation determined:', operation);\n\nreturn [{\n  operation: operation,\n  userInput: userInput,\n  timestamp: new Date().toISOString(),\n  account_id: $json.account_id || 'f1760167-02c5-45a8-a750-96ff384330d4',\n  start_date: $json.start_date || '2020-01-01',\n  end_date: $json.end_date || '2020-01-31',\n  // Token fornecido pelo usuário\n  apitoken: $json.apitoken || '1111111111111111111111111112'\n}];"
+      },
+      "id": "nibo_router_hardcoded",
+      "name": "Nibo Router Hardcoded",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-1000, 2200]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "list_accounts",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "get_statement",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "select_account",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "fallbackOutput": "extra"
+      },
+      "id": "nibo_switch_hardcoded",
+      "name": "Nibo Switch Hardcoded",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [-800, 2200]
+    },
+    {
+      "parameters": {
+        "url": "https://api.nibo.com.br/empresas/v1/accounts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apitoken",
+              "value": "={{ $json.apitoken }}"
+            },
+            {
+              "name": "accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "nibo_list_accounts_hardcoded",
+      "name": "List Accounts Hardcoded",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-600, 2100]
+    },
+    {
+      "parameters": {
+        "url": "=https://api.nibo.com.br/empresas/v1/accounts/{{ $json.account_id }}/views/statement",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "startDate",
+              "value": "={{ $json.start_date }}"
+            },
+            {
+              "name": "endDate",
+              "value": "={{ $json.end_date }}"
+            },
+            {
+              "name": "$orderby",
+              "value": "transactionDate"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apitoken",
+              "value": "={{ $json.apitoken }}"
+            },
+            {
+              "name": "accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "nibo_get_statement_hardcoded",
+      "name": "Get Statement Hardcoded",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-600, 2200]
+    },
+    {
+      "parameters": {
+        "jsCode": "// PROCESSAR SELEÇÃO HARDCODED\nconsole.log('=== SELECT ACCOUNT HARDCODED ===');\n\nconst response = {\n  success: true,\n  component: 'api_nibo_hardcoded',\n  operation: 'select_account',\n  message: '✅ HARDCODED: Conta selecionada com token fixo',\n  timestamp: new Date().toISOString()\n};\n\nreturn [response];"
+      },
+      "id": "account_selector_hardcoded",
+      "name": "Account Selector Hardcoded",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-600, 2300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// PROCESSAR CONTAS HARDCODED\nconsole.log('=== PROCESS ACCOUNTS HARDCODED ===');\nconsole.log('API Response:', JSON.stringify($json));\n\nlet message = '';\nlet success = false;\n\nif ($json.error) {\n  message = `❌ ERRO API: ${$json.error.message || $json.error}`;\n} else if ($json.items && Array.isArray($json.items)) {\n  const accounts = $json.items.slice(0, 3).map((acc, i) => `${i+1}. ${acc.name}`);\n  message = `🎉 HARDCODED SUCCESS! ${$json.items.length} contas:\\\\n${accounts.join('\\\\n')}`;\n  success = true;\n} else {\n  message = '❌ HARDCODED: Formato inesperado';\n}\n\nreturn [{\n  success: success,\n  component: 'api_nibo_hardcoded',\n  operation: 'list_accounts',\n  message: message,\n  raw_response: $json,\n  timestamp: new Date().toISOString()\n}];"
+      },
+      "id": "process_accounts_hardcoded",
+      "name": "Process Accounts Hardcoded",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-400, 2100]
+    },
+    {
+      "parameters": {
+        "jsCode": "// PROCESSAR EXTRATO HARDCODED\nconsole.log('=== PROCESS STATEMENT HARDCODED ===');\nconsole.log('API Response:', JSON.stringify($json));\n\nlet message = '';\nlet success = false;\n\nif ($json.error) {\n  message = `❌ ERRO API: ${$json.error.message || $json.error}`;\n} else if ($json.items && Array.isArray($json.items)) {\n  message = `🎉 HARDCODED SUCCESS! ${$json.items.length} lançamentos no extrato`;\n  success = true;\n} else {\n  message = '❌ HARDCODED: Sem dados no período';\n}\n\nreturn [{\n  success: success,\n  component: 'api_nibo_hardcoded',\n  operation: 'get_statement',\n  message: message,\n  raw_response: $json,\n  timestamp: new Date().toISOString()\n}];"
+      },
+      "id": "process_statement_hardcoded",
+      "name": "Process Statement Hardcoded",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-400, 2200]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "merge_responses_hardcoded",
+      "name": "Merge Responses Hardcoded",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [-200, 2200]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "respond_hardcoded",
+      "name": "Respond Hardcoded",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [0, 2200]
+    }
+  ],
+  "connections": {
+    "Webhook Nibo Hardcoded": {
+      "main": [[{
+        "node": "Nibo Router Hardcoded",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Nibo Router Hardcoded": {
+      "main": [[{
+        "node": "Nibo Switch Hardcoded",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Nibo Switch Hardcoded": {
+      "main": [
+        [{
+          "node": "List Accounts Hardcoded",
+          "type": "main",
+          "index": 0
+        }],
+        [{
+          "node": "Get Statement Hardcoded",
+          "type": "main",
+          "index": 0
+        }],
+        [{
+          "node": "Account Selector Hardcoded",
+          "type": "main",
+          "index": 0
+        }]
+      ]
+    },
+    "List Accounts Hardcoded": {
+      "main": [[{
+        "node": "Process Accounts Hardcoded",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Get Statement Hardcoded": {
+      "main": [[{
+        "node": "Process Statement Hardcoded",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Account Selector Hardcoded": {
+      "main": [[{
+        "node": "Merge Responses Hardcoded",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Process Accounts Hardcoded": {
+      "main": [[{
+        "node": "Merge Responses Hardcoded",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Process Statement Hardcoded": {
+      "main": [[{
+        "node": "Merge Responses Hardcoded",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Merge Responses Hardcoded": {
+      "main": [[{
+        "node": "Respond Hardcoded",
+        "type": "main",
+        "index": 0
+      }]]
+    }
+  }
+}

@@ -1,0 +1,172 @@
+# 🏦 Nibo Finance - .gitignore
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environment
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+.venv/
+
+# PyCharm
+.idea/
+
+# VS Code
+.vscode/
+*.code-workspace
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# Environment Variables
+.env
+.env.local
+.env.development
+.env.test
+.env.production
+
+# Credentials & Config (SECURITY)
+config/credentials.json
+*.key
+*.pem
+*.p12
+*.pfx
+api_keys.json
+secrets.json
+
+# Logs
+*.log
+logs/
+*.log.*
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Cache
+.cache/
+*.cache
+.pytest_cache/
+
+# OS Files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Temporary Files
+*.tmp
+*.temp
+temp/
+tmp/
+*.bak
+*.swp
+*.swo
+*~
+
+# Data Files (Large/Sensitive)
+extracted_data_*/
+processed_extractions/
+uploads/*.pdf
+*.pdf
+nibo_data/*.json
+reconciliation_reports/*.json
+backup/
+
+# Node modules (if any)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Coverage reports
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+*.cover
+.hypothesis/
+
+# Flask
+instance/
+.webassets-cache
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyre type checker
+.pyre/
+
+# pytype static type analyzer
+.pytype/
+
+# Cython debug symbols
+cython_debug/
+
+# Large files
+*.zip
+*.tar.gz
+*.rar
+*.7z
+
+# Sensitive mock data (keep structure, remove real data)
+modelos/*.json
+!modelos/exemplo_*.json
+
+# Testing artifacts
+test-results/
+*.test
+*.spec
+
+# Docker
+.dockerignore
+Dockerfile.dev
+docker-compose.override.yml
+
+# Backup files from editors
+*~
+*.orig
+*.rej
+
+# Local development
+.local/
+local_*
+
+# Diagnostic outputs
+diagnostic_report.json
+temp_*.json
+
+# N8N sensitive data
+components/component-*-credentials.json
+
+# Project specific
+nibo_integration_config.json

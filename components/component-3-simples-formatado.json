@@ -1,0 +1,281 @@
+{
+  "name": "Component 3 - API Nibo Simples",
+  "description": "Component 3 simples e funcional para API Nibo - copie e cole no N8N",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "component3-simples/nibo",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook_simples",
+      "name": "Webhook Simples",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-800, 800],
+      "webhookId": "component3-simples-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Router Simples - SUBSTITUA 'TOKEN_PADRAO' pelo seu token real\nconst userInput = ($json.chatInput || $json.message || '').toLowerCase().trim();\nconst action = $json.action || 'list_accounts';\n\nlet operation = 'list_accounts';\nif (userInput.includes('extrato') || action === 'get_statement') {\n  operation = 'get_statement';\n} else if (userInput.includes('selecionar') || action === 'select_account') {\n  operation = 'select_account';\n}\n\nreturn [{\n  operation: operation,\n  userInput: userInput,\n  account_id: $json.account_id || 'f1760167-02c5-45a8-a750-96ff384330d4',\n  start_date: $json.start_date || '2020-01-01',\n  end_date: $json.end_date || '2020-01-31',\n  apitoken: $json.apitoken || 'TOKEN_PADRAO'\n}];"
+      },
+      "id": "router_simples",
+      "name": "Router Simples",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-600, 800]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "list_accounts",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "get_statement",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "select_account",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "fallbackOutput": "extra"
+      },
+      "id": "switch_simples",
+      "name": "Switch Simples",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [-400, 800]
+    },
+    {
+      "parameters": {
+        "url": "https://api.nibo.com.br/empresas/v1/accounts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apitoken",
+              "value": "={{ $json.apitoken }}"
+            },
+            {
+              "name": "accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000,
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "list_accounts_simples",
+      "name": "List Accounts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-200, 700]
+    },
+    {
+      "parameters": {
+        "url": "=https://api.nibo.com.br/empresas/v1/accounts/{{ $json.account_id }}/views/statement",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "startDate",
+              "value": "={{ $json.start_date }}"
+            },
+            {
+              "name": "endDate",
+              "value": "={{ $json.end_date }}"
+            },
+            {
+              "name": "$orderby",
+              "value": "transactionDate"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apitoken",
+              "value": "={{ $json.apitoken }}"
+            },
+            {
+              "name": "accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000,
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "get_statement_simples",
+      "name": "Get Statement",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-200, 800]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Account Selector\nconst userInput = $json.userInput;\nlet selectedAccountId = 'f1760167-02c5-45a8-a750-96ff384330d4';\nlet accountName = '1.2.1.Bradesco - C/C';\n\nconst accounts = [\n  { id: 'f1760167-02c5-45a8-a750-96ff384330d4', name: '1.2.1.Bradesco - C/C', number: 1 },\n  { id: 'd4d1965c-a41f-46d7-a0e5-8c36e8ea5b7a', name: 'Bradesco POUPANÇA', number: 2 },\n  { id: '51621850-3210-45b6-b077-6d9ddc3f5573', name: '1.3.2.Bradesco Aplicação Automática', number: 3 },\n  { id: '7cfa8c2c-72c7-485d-82e2-ae3b3f50a758', name: '1.1.1.Fundo de Caixa', number: 4 }\n];\n\nconst accountMatch = userInput.match(/\\d+/);\nif (accountMatch) {\n  const accountNumber = parseInt(accountMatch[0]);\n  const selected = accounts.find(acc => acc.number === accountNumber);\n  if (selected) {\n    selectedAccountId = selected.id;\n    accountName = selected.name;\n  }\n}\n\nreturn [{\n  success: true,\n  account_id: selectedAccountId,\n  account_name: accountName,\n  message: `Conta selecionada: ${accountName}`\n}];"
+      },
+      "id": "account_selector_simples",
+      "name": "Account Selector",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-200, 900]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Process Accounts\nlet message = '';\nlet accounts = [];\nlet success = false;\n\nif ($json.error) {\n  message = `❌ Erro: ${$json.error.message}\\nCódigo: ${$json.error.httpCode || 'N/A'}`;\n  if ($json.error.httpCode === '401') {\n    message += '\\n\\n🔧 Verifique se o token está correto no Router Simples';\n  }\n} else if ($json.items && Array.isArray($json.items)) {\n  const bankAccounts = $json.items.filter(account => \n    account.type === 'BankAccount' && \n    !account.isArchived &&\n    account.isReconcilable\n  );\n  \n  accounts = bankAccounts.map((account, index) => ({\n    number: index + 1,\n    id: account.id,\n    name: account.name,\n    openBalance: account.openBalance || 0,\n    bankNumber: account.bankNumber || 'N/A'\n  }));\n  \n  success = true;\n  message = `🎉 SUCESSO! ${accounts.length} contas encontradas:\\n\\n` +\n    accounts.map(acc => \n      `${acc.number}. 🏦 ${acc.name}\\n   💰 R$ ${acc.openBalance.toFixed(2)}`\n    ).join('\\n\\n') +\n    '\\n\\n✅ Component 3 Simples funcionando!';\n} else {\n  message = '❌ Formato inesperado da resposta da API';\n}\n\nreturn [{\n  success: success,\n  component: 'component3_simples',\n  operation: 'list_accounts',\n  accounts: accounts,\n  totalAccounts: accounts.length,\n  message: message,\n  timestamp: new Date().toISOString()\n}];"
+      },
+      "id": "process_accounts_simples",
+      "name": "Process Accounts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [0, 700]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Process Statement\nlet message = '';\nlet transactions = [];\nlet success = false;\n\nif ($json.error) {\n  message = `❌ Erro no extrato: ${$json.error.message}\\nCódigo: ${$json.error.httpCode || 'N/A'}`;\n  if ($json.error.httpCode === '401') {\n    message += '\\n\\n🔧 Verifique se o token está correto no Router Simples';\n  }\n} else if ($json.items && Array.isArray($json.items)) {\n  transactions = $json.items.map((entry, index) => ({\n    id: entry.id || `entry_${index}`,\n    date: entry.transactionDate ? entry.transactionDate.slice(0, 10) : 'N/A',\n    description: entry.description || 'Sem descrição',\n    value: parseFloat(entry.value || 0)\n  }));\n  \n  const totalCredits = transactions.filter(t => t.value > 0).reduce((sum, t) => sum + t.value, 0);\n  const totalDebits = transactions.filter(t => t.value < 0).reduce((sum, t) => sum + Math.abs(t.value), 0);\n  \n  success = true;\n  message = `🎉 EXTRATO SUCCESS! ${transactions.length} lançamentos:\\n\\n` +\n            `💰 Total Créditos: R$ ${totalCredits.toFixed(2)}\\n` +\n            `💸 Total Débitos: R$ ${totalDebits.toFixed(2)}\\n\\n` +\n            `✅ Component 3 Simples - Extrato funcionando!`;\n} else {\n  message = '❌ Sem lançamentos no período especificado';\n}\n\nreturn [{\n  success: success,\n  component: 'component3_simples',\n  operation: 'get_statement',\n  transactions: transactions,\n  totalTransactions: transactions.length,\n  message: message,\n  timestamp: new Date().toISOString()\n}];"
+      },
+      "id": "process_statement_simples",
+      "name": "Process Statement",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [0, 800]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "merge_simples",
+      "name": "Merge",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [200, 800]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "respond_simples",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [400, 800]
+    }
+  ],
+  "connections": {
+    "Webhook Simples": {
+      "main": [[{
+        "node": "Router Simples",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Router Simples": {
+      "main": [[{
+        "node": "Switch Simples",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Switch Simples": {
+      "main": [
+        [{
+          "node": "List Accounts",
+          "type": "main",
+          "index": 0
+        }],
+        [{
+          "node": "Get Statement",
+          "type": "main",
+          "index": 0
+        }],
+        [{
+          "node": "Account Selector",
+          "type": "main",
+          "index": 0
+        }]
+      ]
+    },
+    "List Accounts": {
+      "main": [[{
+        "node": "Process Accounts",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Get Statement": {
+      "main": [[{
+        "node": "Process Statement",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Account Selector": {
+      "main": [[{
+        "node": "Merge",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Process Accounts": {
+      "main": [[{
+        "node": "Merge",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Process Statement": {
+      "main": [[{
+        "node": "Merge",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Merge": {
+      "main": [[{
+        "node": "Respond",
+        "type": "main",
+        "index": 0
+      }]]
+    }
+  }
+}

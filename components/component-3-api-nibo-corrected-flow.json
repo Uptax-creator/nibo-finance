@@ -1,0 +1,169 @@
+{
+  "name": "Component 3 - API Nibo Corrected Flow",
+  "description": "Fluxo corrigido com conexões corretas do Account Selector",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "corrected/nibo",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook_nibo_corrected",
+      "name": "Webhook Nibo Corrected",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-1200, 1600],
+      "webhookId": "nibo-corrected-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// API NIBO CORRECTED - ROUTER DE OPERAÇÕES\nconsole.log('=== API NIBO CORRECTED FLOW ===');\nconsole.log('Input:', JSON.stringify($json));\n\nconst userInput = ($json.chatInput || $json.message || '').toLowerCase().trim();\nconst action = $json.action || 'list_accounts';\n\n// Definir ação baseada no input do usuário\nlet operation = 'list_accounts';\n\nif (userInput.includes('conta') || userInput.includes('list') || action === 'list_accounts') {\n  operation = 'list_accounts';\n} else if (userInput.includes('extrato') || userInput.includes('statement') || action === 'get_statement') {\n  operation = 'get_statement';\n} else if (userInput.includes('selecionar') || userInput.match(/\\\\d+/) || action === 'select_account') {\n  operation = 'select_account';\n}\n\nconsole.log('Operation determined:', operation);\nconsole.log('User input processed:', userInput);\n\nreturn [{\n  operation: operation,\n  userInput: userInput,\n  originalInput: $json,\n  timestamp: new Date().toISOString(),\n  account_id: $json.account_id || null,\n  start_date: $json.start_date || '2020-01-01',\n  end_date: $json.end_date || '2020-01-31'\n}];"
+      },
+      "id": "nibo_router_corrected",
+      "name": "Nibo Router Corrected",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-1000, 1600]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "list_accounts",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "get_statement",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "select_account",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "fallbackOutput": "extra"
+      },
+      "id": "nibo_switch_corrected",
+      "name": "Nibo Switch Corrected",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [-800, 1600]
+    },
+    {
+      "parameters": {
+        "jsCode": "// MOCK - LISTA DE CONTAS COM DADOS REAIS DA API\nconsole.log('=== LIST ACCOUNTS - REALISTIC DATA ===');\n\n// Dados reais da API Nibo fornecidos pelo usuário\nconst realisticAccounts = {\n  items: [\n    {\n      id: \"f1760167-02c5-45a8-a750-96ff384330d4\",\n      name: \"1.2.1.Bradesco - C/C\",\n      openBalance: 377565.88,\n      dateOfOpenBalance: \"2019-12-31T03:00:00Z\",\n      isVirtual: false,\n      type: \"BankAccount\",\n      isReconcilable: true,\n      isArchived: false,\n      bankNumber: 237,\n      bankAgency: \"02029\",\n      bankAccount: \"0032610\"\n    },\n    {\n      id: \"d4d1965c-a41f-46d7-a0e5-8c36e8ea5b7a\",\n      name: \"Bradesco POUPANÇA\",\n      openBalance: 0,\n      isVirtual: false,\n      type: \"BankAccount\",\n      isReconcilable: true,\n      isArchived: false,\n      bankNumber: 237,\n      bankAgency: \"02029\",\n      bankAccount: \"0032610\"\n    },\n    {\n      id: \"51621850-3210-45b6-b077-6d9ddc3f5573\",\n      name: \"1.3.2.Bradesco Aplicação Automática\",\n      openBalance: 0,\n      isVirtual: false,\n      type: \"BankAccount\",\n      isReconcilable: true,\n      isArchived: false,\n      bankNumber: 237,\n      bankAgency: \"02029\",\n      bankAccount: \"0032610-0\"\n    },\n    {\n      id: \"7cfa8c2c-72c7-485d-82e2-ae3b3f50a758\",\n      name: \"1.1.1.Fundo de Caixa\",\n      openBalance: 2000,\n      isVirtual: false,\n      type: \"BankAccount\",\n      isReconcilable: true,\n      isArchived: false,\n      bankNumber: -1\n    }\n  ],\n  count: 4\n};\n\n// Processar como a API real faria\nconst bankAccounts = realisticAccounts.items.filter(account => \n  account.type === 'BankAccount' && \n  !account.isArchived &&\n  account.isReconcilable\n);\n\nconst accounts = bankAccounts.map((account, index) => ({\n  number: index + 1,\n  id: account.id,\n  name: account.name,\n  openBalance: account.openBalance || 0,\n  bankNumber: account.bankNumber || 'N/A',\n  bankAgency: account.bankAgency || 'N/A',\n  bankAccount: account.bankAccount || 'N/A'\n}));\n\nconst message = `📋 **CONTAS NIBO DISPONÍVEIS**\\\\n\\\\n` +\n              accounts.map(acc => \n                `**${acc.number}. ${acc.name}**\\\\n` +\n                `   💰 Saldo: R$ ${acc.openBalance.toFixed(2)}\\\\n` +\n                `   🏦 Banco: ${acc.bankNumber} | Ag: ${acc.bankAgency}\\\\n` +\n                `   📱 ID: ${acc.id.slice(0,8)}...\\\\n`\n              ).join('\\\\n') +\n              '\\\\n🎯 **PRÓXIMOS PASSOS:**\\\\n' +\n              '• Para selecionar: {\"chatInput\": \"selecionar conta 1\"}\\\\n' +\n              '• Para extrato: {\"account_id\": \"f1760167...\", \"action\": \"get_statement\"}';\n\nconst response = {\n  success: true,\n  component: 'api_nibo_corrected',\n  operation: 'list_accounts',\n  accounts: accounts,\n  totalAccounts: accounts.length,\n  message: message,\n  data: {\n    accounts: accounts,\n    availableForSelection: accounts.map(acc => ({\n      number: acc.number,\n      id: acc.id,\n      name: acc.name\n    }))\n  },\n  timestamp: new Date().toISOString(),\n  next_operations: [\n    'select_account - Selecionar uma conta específica',\n    'get_statement - Buscar extrato de uma conta'\n  ]\n};\n\nconsole.log('List Accounts Response:', response);\n\nreturn [response];"
+      },
+      "id": "list_accounts_corrected",
+      "name": "List Accounts Corrected",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-600, 1500]
+    },
+    {
+      "parameters": {
+        "jsCode": "// MOCK - EXTRATO COM DADOS REAIS DA API NIBO\nconsole.log('=== GET STATEMENT - REALISTIC DATA ===');\nconsole.log('Account ID:', $json.account_id);\nconsole.log('Period:', $json.start_date, 'to', $json.end_date);\n\n// Primeiras 10 transações reais da API Nibo (Janeiro 2020)\nconst realisticStatement = {\n  items: [\n    {\n      index: 1,\n      value: 377565.88,\n      date: \"2020-01-01T00:00:00Z\",\n      currentBalance: 377565.88,\n      type: \"StartAccountBalance\",\n      isReconciliated: true\n    },\n    {\n      index: 38,\n      entryId: \"81c5450f-176a-4ff8-af06-5fd4c28797a3\",\n      stakeholderName: \"Banco Bradesco\",\n      description: \"DOC/TED INTERNET TED INTERNET\",\n      value: -4.96,\n      date: \"2020-01-02T00:00:00Z\",\n      currentBalance: 377560.92,\n      type: \"Entry\",\n      isReconciliated: false\n    },\n    {\n      index: 73,\n      entryId: \"641a0477-df31-4c1d-b16e-7928e22dbc8d\",\n      stakeholderName: \"Prefeitura de Santos\",\n      description: \"PAGTO ELETRON  COBRANCA MULTA S10 ENGETI\",\n      value: -124.96,\n      date: \"2020-01-02T00:00:00Z\",\n      currentBalance: 377431,\n      type: \"Entry\",\n      isReconciliated: false\n    },\n    {\n      index: 107,\n      entryId: \"83e54634-5830-4c0b-bc83-857ca151957f\",\n      stakeholderName: \"ALINE DOMINGUES CRAVO\",\n      description: \"TRANSF CC PARA CC PJ ALINE DOMINGUES CRAVO DE A\",\n      value: -1300,\n      date: \"2020-01-02T00:00:00Z\",\n      currentBalance: 376131,\n      type: \"Entry\",\n      isReconciliated: false\n    },\n    {\n      index: 58,\n      entryId: \"9113072f-249b-4a14-9638-e68bfe957598\",\n      stakeholderName: \"ENGETI CONS ENGENHARIA\",\n      description: \"TED-TRANSF ELET DISPON REMET.ENGETI CONS ENGENHAR\",\n      value: 9500,\n      date: \"2020-01-02T00:00:00Z\",\n      currentBalance: 381331,\n      type: \"Entry\",\n      isReconciliated: false\n    },\n    {\n      index: 49,\n      entryId: \"2177c65d-376a-48f0-af05-87596a5ede0e\",\n      stakeholderName: \"ARC CORRETORA\",\n      description: \"TRANSF CC PARA CC PJ ARC CORRETORA DE CAMBIO ASS GOUV\",\n      value: 49758.44,\n      date: \"2020-01-02T00:00:00Z\",\n      currentBalance: 431089.44,\n      type: \"Entry\",\n      isReconciliated: false\n    }\n  ],\n  count: 6\n};\n\n// Processar transações como a API real\nconst transactions = realisticStatement.items\n  .filter(item => item.type === 'Entry') // Excluir saldo inicial\n  .map((entry, index) => ({\n    id: entry.entryId || entry.index,\n    date: entry.date.slice(0, 10),\n    description: entry.description,\n    value: parseFloat(entry.value),\n    type: entry.value >= 0 ? 'credit' : 'debit',\n    stakeholderName: entry.stakeholderName,\n    currentBalance: entry.currentBalance,\n    isReconciliated: entry.isReconciliated || false\n  }));\n\n// Calcular resumo\nconst credits = transactions.filter(t => t.type === 'credit');\nconst debits = transactions.filter(t => t.type === 'debit');\nconst totalCredits = credits.reduce((sum, t) => sum + t.value, 0);\nconst totalDebits = debits.reduce((sum, t) => sum + Math.abs(t.value), 0);\n\nconst summary = {\n  initial_balance: 377565.88,\n  total_transactions: transactions.length,\n  total_credits: totalCredits,\n  total_debits: totalDebits,\n  net_movement: totalCredits - totalDebits,\n  final_balance: 431089.44, // Último currentBalance\n  reconciled_count: transactions.filter(t => t.isReconciliated).length,\n  pending_count: transactions.filter(t => !t.isReconciliated).length\n};\n\nconst message = `💰 **EXTRATO NIBO CARREGADO**\\\\n\\\\n` +\n              `📊 **Resumo ${$json.start_date} a ${$json.end_date}:**\\\\n` +\n              `• Saldo inicial: R$ ${summary.initial_balance.toFixed(2)}\\\\n` +\n              `• Total lançamentos: ${summary.total_transactions}\\\\n` +\n              `• Créditos: R$ ${summary.total_credits.toFixed(2)}\\\\n` +\n              `• Débitos: R$ ${summary.total_debits.toFixed(2)}\\\\n` +\n              `• Saldo final: R$ ${summary.final_balance.toFixed(2)}\\\\n` +\n              `• Conciliados: ${summary.reconciled_count} | Pendentes: ${summary.pending_count}\\\\n\\\\n` +\n              `🎯 **Pronto para conciliação com PDF bancário!**`;\n\nconst response = {\n  success: true,\n  component: 'api_nibo_corrected',\n  operation: 'get_statement',\n  account_id: $json.account_id || 'f1760167-02c5-45a8-a750-96ff384330d4',\n  period: {\n    start: $json.start_date,\n    end: $json.end_date\n  },\n  data: {\n    transactions: transactions,\n    summary: summary,\n    raw_statement: realisticStatement\n  },\n  message: message,\n  timestamp: new Date().toISOString(),\n  next_steps: [\n    'Processar PDF bancário no Component 2',\n    'Executar conciliação no Component 4',\n    'Gerar relatório no Component 5'\n  ]\n};\n\nconsole.log('Get Statement Response:', response);\n\nreturn [response];"
+      },
+      "id": "get_statement_corrected",
+      "name": "Get Statement Corrected",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-600, 1600]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ACCOUNT SELECTOR - CONVERSATIONAL FLOW\nconsole.log('=== ACCOUNT SELECTOR - CORRECTED FLOW ===');\nconsole.log('Input:', JSON.stringify($json));\n\nconst userInput = $json.userInput || '';\nlet selectedAccountId = null;\nlet accountName = null;\nlet accountNumber = null;\n\n// Contas disponíveis (mesmo do List Accounts)\nconst availableAccounts = [\n  { \n    number: 1, \n    id: 'f1760167-02c5-45a8-a750-96ff384330d4', \n    name: '1.2.1.Bradesco - C/C',\n    balance: 377565.88,\n    agency: '02029',\n    account: '0032610'\n  },\n  { \n    number: 2, \n    id: 'd4d1965c-a41f-46d7-a0e5-8c36e8ea5b7a', \n    name: 'Bradesco POUPANÇA',\n    balance: 0,\n    agency: '02029',\n    account: '0032610'\n  },\n  { \n    number: 3, \n    id: '51621850-3210-45b6-b077-6d9ddc3f5573', \n    name: '1.3.2.Bradesco Aplicação Automática',\n    balance: 0,\n    agency: '02029',\n    account: '0032610-0'\n  },\n  { \n    number: 4, \n    id: '7cfa8c2c-72c7-485d-82e2-ae3b3f50a758', \n    name: '1.1.1.Fundo de Caixa',\n    balance: 2000,\n    agency: 'N/A',\n    account: 'N/A'\n  }\n];\n\n// Extrair número da seleção\nconst numberMatch = userInput.match(/\\\\d+/);\nif (numberMatch) {\n  accountNumber = parseInt(numberMatch[0]);\n  const selectedAccount = availableAccounts.find(acc => acc.number === accountNumber);\n  \n  if (selectedAccount) {\n    selectedAccountId = selectedAccount.id;\n    accountName = selectedAccount.name;\n  }\n}\n\n// Criar resposta\nconst isSuccess = selectedAccountId !== null;\nconst message = isSuccess \n  ? `✅ **CONTA SELECIONADA COM SUCESSO**\\\\n\\\\n` +\n    `🏦 **${accountName}**\\\\n` +\n    `💰 Saldo: R$ ${availableAccounts.find(acc => acc.id === selectedAccountId).balance.toFixed(2)}\\\\n` +\n    `🆔 ID: ${selectedAccountId}\\\\n\\\\n` +\n    `🎯 **PRÓXIMO PASSO - BUSCAR EXTRATO:**\\\\n` +\n    `{\\\"account_id\\\": \\\"${selectedAccountId}\\\", \\\"action\\\": \\\"get_statement\\\", \\\"start_date\\\": \\\"2020-01-01\\\", \\\"end_date\\\": \\\"2020-01-31\\\"}`\n  : `❌ **SELEÇÃO INVÁLIDA**\\\\n\\\\n` +\n    `Contas disponíveis: 1, 2, 3, 4\\\\n` +\n    `Exemplo: {\\\"chatInput\\\": \\\"selecionar conta 1\\\"}`;\n\nconst response = {\n  success: isSuccess,\n  component: 'api_nibo_corrected',\n  operation: 'select_account',\n  input_received: {\n    userInput: userInput,\n    extracted_number: accountNumber\n  },\n  selected_account: isSuccess ? {\n    number: accountNumber,\n    id: selectedAccountId,\n    name: accountName,\n    full_details: availableAccounts.find(acc => acc.id === selectedAccountId)\n  } : null,\n  message: message,\n  timestamp: new Date().toISOString(),\n  next_operations: isSuccess ? [\n    'get_statement - Buscar extrato da conta selecionada',\n    'list_accounts - Ver todas as contas novamente'\n  ] : [\n    'list_accounts - Ver contas disponíveis',\n    'select_account - Tentar seleção novamente'\n  ]\n};\n\nconsole.log('Account Selector Response:', response);\n\nreturn [response];"
+      },
+      "id": "account_selector_corrected",
+      "name": "Account Selector Corrected",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-600, 1700]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "respond_nibo_corrected",
+      "name": "Respond Nibo Corrected",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [-400, 1600]
+    }
+  ],
+  "connections": {
+    "Webhook Nibo Corrected": {
+      "main": [[{
+        "node": "Nibo Router Corrected",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Nibo Router Corrected": {
+      "main": [[{
+        "node": "Nibo Switch Corrected",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Nibo Switch Corrected": {
+      "main": [
+        [{
+          "node": "List Accounts Corrected",
+          "type": "main",
+          "index": 0
+        }],
+        [{
+          "node": "Get Statement Corrected",
+          "type": "main",
+          "index": 0
+        }],
+        [{
+          "node": "Account Selector Corrected",
+          "type": "main",
+          "index": 0
+        }]
+      ]
+    },
+    "List Accounts Corrected": {
+      "main": [[{
+        "node": "Respond Nibo Corrected",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Get Statement Corrected": {
+      "main": [[{
+        "node": "Respond Nibo Corrected",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Account Selector Corrected": {
+      "main": [[{
+        "node": "Respond Nibo Corrected",
+        "type": "main",
+        "index": 0
+      }]]
+    }
+  }
+}

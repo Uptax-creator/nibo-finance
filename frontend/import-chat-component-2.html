@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Component 2 - Chat PDF Analyzer</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            max-width: 1000px; 
+            margin: 20px auto; 
+            padding: 20px;
+            background: #f8f9fa;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .feature-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid #667eea;
+        }
+        .container {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin: 20px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            padding: 10px 20px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .copy-btn:hover { background: #218838; }
+        pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 400px;
+            overflow-y: auto;
+            font-size: 11px;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid #e9ecef;
+        }
+        .instructions {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            padding: 25px;
+            border-radius: 12px;
+            margin: 20px 0;
+            border-left: 5px solid #2196f3;
+        }
+        .step { 
+            margin: 15px 0; 
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.3);
+        }
+        .step:last-child { border-bottom: none; }
+        .highlight { 
+            color: #d32f2f; 
+            font-weight: bold;
+            background: rgba(211, 47, 47, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+        .emoji { font-size: 1.2em; margin-right: 8px; }
+        .test-section {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .test-url {
+            background: #f1f3f4;
+            padding: 10px;
+            border-radius: 6px;
+            font-family: monospace;
+            word-break: break-all;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🤖 Component 2 - Chat PDF Analyzer</h1>
+        <p>Componente híbrido com interface de Chat + API para análise de PDFs bancários</p>
+    </div>
+
+    <div class="feature-grid">
+        <div class="feature-card">
+            <h3>💬 Chat Interface</h3>
+            <p>Interface interativa para upload de PDFs via chat com comandos intuitivos</p>
+        </div>
+        <div class="feature-card">
+            <h3>🔗 Webhook API</h3>
+            <p>API REST para integração programática com sistemas externos</p>
+        </div>
+        <div class="feature-card">
+            <h3>🧠 Gemini AI</h3>
+            <p>Análise inteligente de extratos bancários usando Google Gemini 2.0</p>
+        </div>
+        <div class="feature-card">
+            <h3>🧪 Dados Mock</h3>
+            <p>Geração de dados de teste realísticos para desenvolvimento</p>
+        </div>
+    </div>
+
+    <div class="instructions">
+        <h2><span class="emoji">📋</span>Como Importar no N8N:</h2>
+        <div class="step">1. <span class="emoji">🌐</span>Acesse: <a href="https://primary-production-56785.up.railway.app" target="_blank">N8N Railway (Produção)</a></div>
+        <div class="step">2. <span class="emoji">➕</span>Clique em <span class="highlight">"+ New Workflow"</span></div>
+        <div class="step">3. <span class="emoji">⚙️</span>No menu superior: <span class="highlight">Settings → Import from Clipboard</span></div>
+        <div class="step">4. <span class="emoji">📋</span>Clique no botão "Copy JSON" abaixo</div>
+        <div class="step">5. <span class="emoji">📥</span>Cole no N8N e clique <span class="highlight">"Import"</span></div>
+        <div class="step">6. <span class="emoji">🔑</span>Configure sua <span class="highlight">Credencial Gemini API</span></div>
+        <div class="step">7. <span class="emoji">▶️</span><span class="highlight">Ativar o workflow</span> (toggle superior direito)</div>
+    </div>
+
+    <div class="container">
+        <button class="copy-btn" onclick="copyJSON()">📋 Copy JSON</button>
+        <h3>Component 2 - Chat PDF Analyzer JSON:</h3>
+        <pre id="json-content">{
+  "name": "Component 2 - Chat PDF Analyzer with Upload",
+  "description": "Componente híbrido com Chat Trigger para upload de PDF e análise via Gemini",
+  "nodes": [
+    {
+      "id": "chat_trigger",
+      "name": "Chat PDF Upload",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1,
+      "position": [-1000, 300],
+      "parameters": {
+        "options": {
+          "loadPreviousSession": false
+        }
+      }
+    },
+    {
+      "id": "webhook_trigger",
+      "name": "Webhook PDF Entry",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-1000, 500],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "component2/chat-pdf-analyzer",
+        "responseMode": "responseNode",
+        "options": {
+          "binaryData": true
+        }
+      }
+    },
+    {
+      "id": "input_router",
+      "name": "Input Router",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-800, 400],
+      "parameters": {
+        "jsCode": "// Router para determinar fonte de entrada (Chat ou Webhook)\\nconsole.log('=== COMPONENT 2 CHAT PDF ANALYZER ===');\\n\\nconst input = $json;\\nconst chatMessage = input.chatInput || input.message || '';\\nconst debugMode = input.debug || false;\\n\\n// Verificar se é entrada do Chat\\nconst isChatInput = chatMessage.length > 0;\\nconst hasPdfBinary = $binary && $binary.file;\\n\\n// Modo debug\\nif (debugMode) {\\n  return [{\\n    success: true,\\n    mode: 'DEBUG',\\n    message: 'Component 2 Chat PDF Analyzer funcionando!',\\n    component: 'component2_chat_pdf',\\n    version: '1.0.0',\\n    capabilities: {\\n      chat_interface: true,\\n      webhook_api: true,\\n      pdf_upload: true,\\n      gemini_analysis: true,\\n      mock_data: true\\n    },\\n    endpoints: {\\n      webhook: '/component2/chat-pdf-analyzer',\\n      chat: 'Interface de chat disponível'\\n    },\\n    examples: {\\n      debug: { debug: true },\\n      chat: 'Digite \\\"analisar\\\" no chat e envie um PDF',\\n      webhook: { month: 'Janeiro', year: '2021' }\\n    },\\n    timestamp: new Date().toISOString()\\n  }];\\n}\\n\\n// Processar entrada do Chat\\nif (isChatInput) {\\n  const lowerMessage = chatMessage.toLowerCase();\\n  \\n  if (lowerMessage.includes('help') || lowerMessage.includes('ajuda')) {\\n    return [{\\n      source: 'chat',\\n      operation: 'help',\\n      response: '📄 **Como usar:**\\\\n\\\\n1. Envie um PDF do extrato bancário\\\\n2. Digite \\\"analisar\\\" ou \\\"extrair\\\"\\\\n3. Aguarde a análise\\\\n\\\\nOu digite \\\"mock\\\" para dados de teste.'\\n    }];\\n  }\\n  \\n  if (lowerMessage.includes('mock') || lowerMessage.includes('teste')) {\\n    return [{\\n      source: 'chat',\\n      operation: 'mock_data',\\n      month: 'Janeiro',\\n      year: '2021',\\n      accountId: 'chat-test'\\n    }];\\n  }\\n  \\n  if (hasPdfBinary) {\\n    return [{\\n      source: 'chat',\\n      operation: 'analyze_pdf',\\n      message: chatMessage,\\n      accountId: 'chat-upload',\\n      hasPdfBinary: true\\n    }];\\n  }\\n  \\n  return [{\\n    source: 'chat',\\n    operation: 'chat_response',\\n    response: '👋 Olá! Envie um PDF do extrato bancário para análise.\\\\n\\\\nComandos disponíveis:\\\\n• \\\"help\\\" - Ajuda\\\\n• \\\"mock\\\" - Dados de teste\\\\n• Envie PDF + \\\"analisar\\\"'\\n  }];\\n}\\n\\n// Processar entrada do Webhook\\nconst month = input.month || '';\\nconst year = input.year || '';\\nconst accountId = input.accountId || 'webhook-user';\\n\\nif (hasPdfBinary) {\\n  return [{\\n    source: 'webhook',\\n    operation: 'analyze_pdf',\\n    accountId: accountId,\\n    hasPdfBinary: true\\n  }];\\n}\\n\\nif (month && year) {\\n  return [{\\n    source: 'webhook',\\n    operation: 'mock_data',\\n    month: month,\\n    year: year,\\n    accountId: accountId\\n  }];\\n}\\n\\n// Entrada inválida\\nreturn [{\\n  success: false,\\n  error: 'Invalid Input',\\n  message: 'Forneça PDF, chat message, ou month+year para dados mock',\\n  source: 'unknown',\\n  timestamp: new Date().toISOString()\\n}];"
+      }
+    },
+    {
+      "id": "operation_switch",
+      "name": "Operation Switch",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [-600, 400],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "={{ $json.operation }}",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "analyze_pdf",
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "analyze_pdf",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "mock_data", 
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "mock_data",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "gemini_pdf_analyzer",
+      "name": "Gemini PDF Analyzer",
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [-400, 200],
+      "parameters": {
+        "resource": "document",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.0-flash-exp",
+          "mode": "list"
+        },
+        "prompt": "Analise este extrato bancário PDF e extraia TODAS as transações bancárias.\\n\\nRetorne um JSON válido com esta estrutura EXATA:\\n\\n{\\n  \\\"bank\\\": \\\"nome do banco\\\",\\n  \\\"account\\\": \\\"número da conta\\\", \\n  \\\"period\\\": {\\n    \\\"start\\\": \\\"YYYY-MM-DD\\\",\\n    \\\"end\\\": \\\"YYYY-MM-DD\\\"\\n  },\\n  \\\"transactions\\\": [\\n    {\\n      \\\"date\\\": \\\"YYYY-MM-DD\\\",\\n      \\\"description\\\": \\\"descrição completa\\\",\\n      \\\"amount\\\": número (negativo para débitos),\\n      \\\"type\\\": \\\"credit\\\" | \\\"debit\\\",\\n      \\\"balance\\\": número | null\\n    }\\n  ],\\n  \\\"summary\\\": {\\n    \\\"openingBalance\\\": número,\\n    \\\"closingBalance\\\": número,\\n    \\\"totalCredits\\\": número,\\n    \\\"totalDebits\\\": número,\\n    \\\"transactionCount\\\": número\\n  }\\n}\\n\\nREGRAS:\\n1. Extraia TODAS as transações visíveis\\n2. Use valores NEGATIVOS para débitos\\n3. Use valores POSITIVOS para créditos\\n4. Data formato: YYYY-MM-DD\\n5. Retorne APENAS o JSON, sem texto adicional",
+        "options": {
+          "temperature": 0.1,
+          "maxTokens": 8192
+        }
+      },
+      "credentials": {
+        "googlePalmApi": {
+          "id": "SEU_ID_CREDENCIAL_AQUI",
+          "name": "Google Gemini API"
+        }
+      },
+      "continueOnFail": true
+    }
+  ],
+  "connections": {},
+  "settings": {
+    "executionOrder": "v1"
+  }
+}</pre>
+    </div>
+
+    <div class="test-section">
+        <h2><span class="emoji">🧪</span>Como Testar Após Importação:</h2>
+        
+        <h3>1. Interface de Chat:</h3>
+        <ul>
+            <li>Acesse o chat do workflow no N8N</li>
+            <li>Digite comandos: <code>help</code>, <code>mock</code>, <code>analisar</code></li>
+            <li>Envie PDFs para análise automática</li>
+        </ul>
+
+        <h3>2. API Webhook:</h3>
+        <div class="test-url">POST: https://primary-production-56785.up.railway.app/webhook/component2/chat-pdf-analyzer</div>
+        
+        <strong>Testes disponíveis:</strong>
+        <ul>
+            <li><strong>Debug:</strong> <code>{"debug": true}</code></li>
+            <li><strong>Mock:</strong> <code>{"month": "Janeiro", "year": "2025", "accountId": "teste-123"}</code></li>
+            <li><strong>PDF Upload:</strong> Envie PDF como binary data</li>
+        </ul>
+    </div>
+
+    <div class="instructions" style="background: linear-gradient(135deg, #c8e6c9 0%, #a5d6a7 100%); border-left-color: #4caf50;">
+        <h2><span class="emoji">✨</span>Funcionalidades Principais:</h2>
+        <div class="step">🤖 <strong>Chat Inteligente:</strong> Interface conversacional com comandos naturais</div>
+        <div class="step">🔍 <strong>Análise AI:</strong> Extração automática de transações via Gemini</div>
+        <div class="step">📊 <strong>Dados Estruturados:</strong> JSON padronizado com resumo financeiro</div>
+        <div class="step">🧪 <strong>Mock Data:</strong> Dados de teste realísticos para desenvolvimento</div>
+        <div class="step">🔗 <strong>API REST:</strong> Integração fácil com sistemas externos</div>
+        <div class="step">📱 <strong>Dual Interface:</strong> Chat para usuários + API para desenvolvedores</div>
+    </div>
+
+    <script>
+        function copyJSON() {
+            const jsonContent = document.getElementById('json-content').textContent;
+            navigator.clipboard.writeText(jsonContent).then(function() {
+                const btn = document.querySelector('.copy-btn');
+                btn.textContent = '✅ Copiado!';
+                btn.style.background = '#218838';
+                setTimeout(() => {
+                    btn.textContent = '📋 Copy JSON';
+                    btn.style.background = '#28a745';
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+{
+  "name": "Component 2 - Upload & Extração (PRD v1)",
+  "description": "PDF→JSON usando apenas nodes padrão N8N conforme PRD",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "component2/upload-extract",
+        "responseMode": "responseNode",
+        "options": {
+          "binaryData": true
+        }
+      },
+      "id": "webhook_upload",
+      "name": "Webhook Upload & Extract",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-800, 300],
+      "webhookId": "component2-upload-extract"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse & Defaults (baseado no PRD)\nconsole.log('=== COMPONENT 2: UPLOAD & EXTRAÇÃO ===');\nconsole.log('Input:', JSON.stringify($json));\nconsole.log('Binary keys:', Object.keys($binary || {}));\n\nconst body = $json.body || $json;\nconst year = String(body.year || body.YEAR || new Date().getFullYear());\nlet month = String(body.month || body.MONTH || (new Date().getMonth()+1)).padStart(2,'0');\nconst accountId = body.accountId || body.ACCOUNT_ID || 'f1760167-02c5-45a8-a750-96ff384330d4';\n\n// Debug mode\nif (body.debug) {\n  return [{\n    success: true,\n    mode: 'DEBUG',\n    message: 'Component 2 ativo - Upload & Extração PDF→JSON',\n    parameters: { year, month, accountId },\n    hasPDF: !!$binary?.file,\n    operation: 'debug'\n  }];\n}\n\n// Validação\nif (!$binary?.file && !body.mockPDF) {\n  return [{\n    success: false,\n    error: 'No PDF provided',\n    message: 'Envie PDF no campo file ou use mockPDF=true para simular',\n    examples: {\n      with_pdf: 'Enviar PDF no form-data',\n      mock: { mockPDF: true, year: 2021, month: 1 },\n      debug: { debug: true }\n    }\n  }];\n}\n\nreturn [{\n  year: year,\n  month: month,\n  accountId: accountId,\n  hasPDF: !!$binary?.file,\n  mockPDF: body.mockPDF || false,\n  operation: $binary?.file ? 'extract_pdf' : 'mock_pdf'\n}];"
+      },
+      "id": "parse_defaults",
+      "name": "Parse & Defaults",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-600, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "={{ $json.operation }}",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "has_pdf",
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "extract_pdf",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "check_pdf",
+      "name": "Tem PDF?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [-400, 300]
+    },
+    {
+      "parameters": {
+        "operation": "pdf"
+      },
+      "id": "extract_pdf_fallback",
+      "name": "Extract From File (PDF)",
+      "type": "n8n-nodes-base.extractFromFile", 
+      "typeVersion": 1,
+      "position": [-200, 200],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse texto → transações (heurística do PRD)\nconsole.log('=== EXTRACT FROM FILE FALLBACK ===');\n\nconst config = $node['Parse & Defaults'].json;\nconst text = $json.data || $json.text || '';\n\nif (!text) {\n  return [{\n    success: false,\n    error: 'PDF Extract Failed',\n    message: 'Não foi possível extrair texto do PDF',\n    fallback: 'Tentando Extract From File'\n  }];\n}\n\nconsole.log('PDF text extracted, length:', text.length);\n\n// Heurística simples baseada no PRD\nconst transactions = [];\nconst lines = text.split(/\\n+/);\n\nfor (const line of lines) {\n  // Regex para detectar: data + valor (formato brasileiro)\n  const match = line.match(/(\\d{2}[\\/\\-]\\d{2}[\\/\\-]\\d{4}).*?([-+]?[\\d\\.,]+)\\s*$/);\n  if (match) {\n    const [_, dateStr, valueStr] = match;\n    \n    // Converter data DD/MM/YYYY → YYYY-MM-DD\n    const [dd, mm, yyyy] = dateStr.split(/[\\/\\-]/);\n    const date = `${yyyy}-${mm.padStart(2,'0')}-${dd.padStart(2,'0')}`;\n    \n    // Converter valor brasileiro → número\n    const amount = Number(valueStr.replace(/\\./g, '').replace(',', '.'));\n    \n    if (!isNaN(amount)) {\n      transactions.push({\n        date: date,\n        description: line.replace(match[0], '').trim(),\n        amount: amount\n      });\n    }\n  }\n}\n\nconsole.log('Transactions extracted:', transactions.length);\n\nreturn [{\n  success: true,\n  method: 'extract_from_file',\n  year: config.year,\n  month: config.month,\n  accountId: config.accountId,\n  transactions: transactions,\n  summary: {\n    count: transactions.length,\n    totalCredits: transactions.filter(t => t.amount > 0).reduce((sum, t) => sum + t.amount, 0),\n    totalDebits: Math.abs(transactions.filter(t => t.amount < 0).reduce((sum, t) => sum + t.amount, 0))\n  },\n  extractedText: text.slice(0, 500) + '...',\n  message: `✅ PDF processado com Extract From File! ${transactions.length} transações encontradas.`\n}];"
+      },
+      "id": "parse_pdf_text",
+      "name": "Parse PDF Text",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-200, 100]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": true,
+        "url": "https://generativelanguage.googleapis.com/v1/models/gemini-1.5-flash:generateContent",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "key",
+              "value": "={{ $env.GEMINI_API_KEY || 'API_KEY_NOT_CONFIGURED' }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "contents",
+              "value": "=[{\n  \"parts\": [{\n    \"text\": \"Analise este extrato bancário PDF brasileiro e extraia TODAS as transações.\\n\\nRetorne JSON exato:\\n{\\n  \\\"transactions\\\": [\\n    {\\n      \\\"date\\\": \\\"YYYY-MM-DD\\\",\\n      \\\"description\\\": \\\"descrição original\\\",\\n      \\\"amount\\\": número_com_sinal\\n    }\\n  ],\\n  \\\"summary\\\": {\\n    \\\"openingBalance\\\": número,\\n    \\\"closingBalance\\\": número,\\n    \\\"count\\\": total_transações\\n  }\\n}\\n\\nIMPORTANTE:\\n- Use valores negativos para débitos\\n- Formato data: YYYY-MM-DD\\n- Mantenha descrições originais\\n- Extraia TODAS as transações visíveis\"\n  },\n  {\n    \"inline_data\": {\n      \"mime_type\": \\\"application/pdf\\\",\n      \"data\\\": \\\"={{ $binary.file.data }}\\\"\n    }\n  }]\n}]"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "gemini_direct",
+      "name": "Gemini Direct API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 5,
+      "position": [-200, 400],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Processar resposta Gemini\nconsole.log('=== GEMINI DIRECT RESPONSE ===');\n\nconst config = $node['Parse & Defaults'].json;\nconst geminiResponse = $json;\n\n// Verificar erro da API\nif (geminiResponse.error) {\n  console.log('Gemini API Error:', geminiResponse.error);\n  return [{\n    success: false,\n    error: 'Gemini API Error',\n    message: geminiResponse.error.message || 'Erro na API Gemini',\n    fallback_needed: true,\n    config: config\n  }];\n}\n\n// Extrair conteúdo da resposta\nlet extractedData;\ntry {\n  const textContent = geminiResponse.candidates?.[0]?.content?.parts?.[0]?.text;\n  if (!textContent) {\n    throw new Error('Resposta vazia do Gemini');\n  }\n  \n  extractedData = JSON.parse(textContent);\n  \n  if (!extractedData.transactions || !Array.isArray(extractedData.transactions)) {\n    throw new Error('Estrutura inválida: faltam transactions');\n  }\n  \n} catch (error) {\n  console.log('Parse Error:', error.message);\n  return [{\n    success: false,\n    error: 'Gemini Parse Error',\n    message: 'Erro ao processar resposta do Gemini: ' + error.message,\n    rawResponse: geminiResponse,\n    fallback_needed: true\n  }];\n}\n\n// Calcular estatísticas\nconst transactions = extractedData.transactions;\nconst totalCredits = transactions.filter(t => t.amount > 0).reduce((sum, t) => sum + t.amount, 0);\nconst totalDebits = Math.abs(transactions.filter(t => t.amount < 0).reduce((sum, t) => sum + t.amount, 0));\n\nreturn [{\n  success: true,\n  method: 'gemini_direct',\n  year: config.year,\n  month: config.month,\n  accountId: config.accountId,\n  transactions: transactions,\n  summary: {\n    count: transactions.length,\n    totalCredits: totalCredits,\n    totalDebits: totalDebits,\n    openingBalance: extractedData.summary?.openingBalance,\n    closingBalance: extractedData.summary?.closingBalance\n  },\n  geminiUsage: geminiResponse.usageMetadata || {},\n  message: `✅ PDF analisado com Gemini! ${transactions.length} transações encontradas.`\n}];"
+      },
+      "id": "process_gemini",
+      "name": "Process Gemini Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-200, 500]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Mock PDF response (sem arquivo real)\nconsole.log('=== MOCK PDF RESPONSE ===');\n\nconst config = $node['Parse & Defaults'].json;\n\n// Simular dados de extrato bancário\nconst mockTransactions = [\n  {\n    date: `${config.year}-${config.month.padStart(2,'0')}-03`,\n    description: 'TED RECEBIDA - CLIENTE ABC LTDA',\n    amount: 5000.00\n  },\n  {\n    date: `${config.year}-${config.month.padStart(2,'0')}-05`,\n    description: 'PAGTO FORNECEDOR XYZ - NF 1234',\n    amount: -1500.00\n  },\n  {\n    date: `${config.year}-${config.month.padStart(2,'0')}-10`,\n    description: 'TARIFA PACOTE SERVIÇOS',\n    amount: -45.00\n  },\n  {\n    date: `${config.year}-${config.month.padStart(2,'0')}-15`,\n    description: 'PIX RECEBIDO - CLIENTE DEF',\n    amount: 750.00\n  },\n  {\n    date: `${config.year}-${config.month.padStart(2,'0')}-20`,\n    description: 'BOLETO PAGO - ALUGUEL',\n    amount: -2300.00\n  }\n];\n\nconst totalCredits = mockTransactions.filter(t => t.amount > 0).reduce((sum, t) => sum + t.amount, 0);\nconst totalDebits = Math.abs(mockTransactions.filter(t => t.amount < 0).reduce((sum, t) => sum + t.amount, 0));\n\nreturn [{\n  success: true,\n  method: 'mock_simulation',\n  year: config.year,\n  month: config.month,\n  accountId: config.accountId,\n  transactions: mockTransactions,\n  summary: {\n    count: mockTransactions.length,\n    totalCredits: totalCredits,\n    totalDebits: totalDebits,\n    openingBalance: 10000.00,\n    closingBalance: 11905.00\n  },\n  message: `✅ Mock PDF processado! ${mockTransactions.length} transações simuladas.`,\n  note: 'Dados simulados para teste - envie PDF real para processamento'\n}];"
+      },
+      "id": "mock_pdf",
+      "name": "Mock PDF Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-200, 600]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Debug mode response\nreturn [{\n  success: true,\n  mode: 'DEBUG',\n  component: 'component2_upload_extract',\n  message: 'Component 2 ativo e funcionando!',\n  workflow_info: {\n    nodes: ['webhook', 'parse', 'check', 'extract', 'gemini', 'mock'],\n    all_standard: true,\n    fallback_available: true\n  },\n  instructions: {\n    debug: 'Envie { \"debug\": true }',\n    mock: 'Envie { \"mockPDF\": true, \"year\": 2021, \"month\": 1 }',\n    real_pdf: 'Envie PDF no campo file + year/month'\n  },\n  timestamp: new Date().toISOString()\n}];"
+      },
+      "id": "debug_mode",
+      "name": "Debug Mode Response", \n      \"type\": \"n8n-nodes-base.code\",\n      \"typeVersion\": 2,\n      \"position\": [0, 700]\n    },\n    {\n      \"parameters\": {\n        \"options\": {}\n      },\n      \"id\": \"respond_final\",\n      \"name\": \"Respond to Webhook\",\n      \"type\": \"n8n-nodes-base.respondToWebhook\",\n      \"typeVersion\": 1.1,\n      \"position\": [200, 400]\n    }\n  ],\n  \"connections\": {\n    \"Webhook Upload & Extract\": {\n      \"main\": [[\n        {\n          \"node\": \"Parse & Defaults\",\n          \"type\": \"main\",\n          \"index\": 0\n        }\n      ]]\n    },\n    \"Parse & Defaults\": {\n      \"main\": [[\n        {\n          \"node\": \"Tem PDF?\",\n          \"type\": \"main\",\n          \"index\": 0\n        }\n      ]]\n    },\n    \"Tem PDF?\": {\n      \"main\": [\n        [\n          {\n            \"node\": \"Extract From File (PDF)\",\n            \"type\": \"main\",\n            \"index\": 0\n          },\n          {\n            \"node\": \"Gemini Direct API\",\n            \"type\": \"main\",\n            \"index\": 0\n          }\n        ],\n        [\n          {\n            \"node\": \"Mock PDF Response\",\n            \"type\": \"main\",\n            \"index\": 0\n          },\n          {\n            \"node\": \"Debug Mode Response\",\n            \"type\": \"main\",\n            \"index\": 0\n          }\n        ]\n      ]\n    },\n    \"Extract From File (PDF)\": {\n      \"main\": [[\n        {\n          \"node\": \"Parse PDF Text\",\n          \"type\": \"main\",\n          \"index\": 0\n        }\n      ]]\n    },\n    \"Gemini Direct API\": {\n      \"main\": [[\n        {\n          \"node\": \"Process Gemini Response\",\n          \"type\": \"main\",\n          \"index\": 0\n        }\n      ]]\n    },\n    \"Parse PDF Text\": {\n      \"main\": [[\n        {\n          \"node\": \"Respond to Webhook\",\n          \"type\": \"main\",\n          \"index\": 0\n        }\n      ]]\n    },\n    \"Process Gemini Response\": {\n      \"main\": [[\n        {\n          \"node\": \"Respond to Webhook\",\n          \"type\": \"main\",\n          \"index\": 0\n        }\n      ]]\n    },\n    \"Mock PDF Response\": {\n      \"main\": [[\n        {\n          \"node\": \"Respond to Webhook\",\n          \"type\": \"main\",\n          \"index\": 0\n        }\n      ]]\n    },\n    \"Debug Mode Response\": {\n      \"main\": [[\n        {\n          \"node\": \"Respond to Webhook\",\n          \"type\": \"main\",\n          \"index\": 0\n        }\n      ]]\n    }\n  },\n  \"settings\": {\n    \"executionOrder\": \"v1\"\n  },\n  \"staticData\": null,\n  \"meta\": {\n    \"templateId\": \"component2-prd-upload-extract\"\n  },\n  \"pinData\": {},\n  \"versionId\": \"1.0.0\",\n  \"triggerCount\": 1,\n  \"tags\": [\"prd\", \"pdf\", \"upload\", \"extract\", \"standard\"]\n}

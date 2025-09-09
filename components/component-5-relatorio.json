@@ -1,0 +1,56 @@
+{
+  "name": "Component 5 - Relatorio",
+  "description": "Teste isolado de geração de relatórios HTML e JSON",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "test/relatorio",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook_test_relatorio",
+      "name": "Webhook Test Relatorio",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-1000, 1600],
+      "webhookId": "test-relatorio-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// TESTE COMPONENTE 5: GERADOR DE RELATÓRIOS\nconsole.log('=== RELATORIO TEST ===');\nconsole.log('Input:', JSON.stringify($json));\n\n// Simular dados para o relatório\nconst dadosRelatorio = {\n  empresa: 'Ocean Dive LTDA',\n  periodo: 'Janeiro 2020',\n  data_geracao: new Date().toISOString(),\n  conciliacao: {\n    total_transacoes_banco: 5,\n    total_lancamentos_nibo: 5,\n    matches_encontrados: 5,\n    taxa_sucesso: 100,\n    valor_total_conciliado: 6545.00,\n    pendencias: 0\n  },\n  detalhes: [\n    {\n      data: '2020-01-03',\n      banco_desc: 'TED RECEBIDA',\n      nibo_desc: 'Recebimento Cliente ABC',\n      valor: 5000.00,\n      status: '✅ Conciliado',\n      confianca: '98%'\n    },\n    {\n      data: '2020-01-05',\n      banco_desc: 'PAGTO FORNECEDOR',\n      nibo_desc: 'Pagamento Fornecedor XYZ',\n      valor: -1500.00,\n      status: '✅ Conciliado',\n      confianca: '98%'\n    },\n    {\n      data: '2020-01-10',\n      banco_desc: 'TARIFA BANCARIA',\n      nibo_desc: 'Tarifas Bancarias',\n      valor: -45.00,\n      status: '✅ Conciliado',\n      confianca: '85%'\n    }\n  ],\n  resumo_financeiro: {\n    saldo_inicial: 10000.00,\n    total_entradas: 5750.00,\n    total_saidas: -3845.00,\n    saldo_final: 11905.00\n  }\n};\n\n// Gerar HTML do relatório\nfunction gerarHTML(dados) {\n  return `\n<!DOCTYPE html>\n<html>\n<head>\n  <title>Relatório de Conciliação - ${dados.empresa}</title>\n  <style>\n    body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; }\n    .container { max-width: 1200px; margin: 0 auto; }\n    .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 10px; margin-bottom: 30px; }\n    .card { background: white; padding: 25px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }\n    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }\n    .metric { text-align: center; padding: 20px; background: #f8f9fa; border-radius: 8px; }\n    .metric-value { font-size: 2em; font-weight: bold; color: #667eea; }\n    .metric-label { color: #666; margin-top: 10px; }\n    table { width: 100%; border-collapse: collapse; margin-top: 20px; }\n    th { background: #667eea; color: white; padding: 12px; text-align: left; }\n    td { padding: 12px; border-bottom: 1px solid #eee; }\n    tr:hover { background: #f8f9fa; }\n    .success { color: #28a745; font-weight: bold; }\n    .warning { color: #ffc107; }\n    .danger { color: #dc3545; }\n    .badge { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 0.85em; }\n    .badge-success { background: #d4edda; color: #155724; }\n    .badge-warning { background: #fff3cd; color: #856404; }\n  </style>\n</head>\n<body>\n  <div class=\"container\">\n    <div class=\"header\">\n      <h1>📊 Relatório de Conciliação Bancária</h1>\n      <p>${dados.empresa} - ${dados.periodo}</p>\n      <p style=\"font-size: 0.9em; opacity: 0.9;\">Gerado em: ${new Date(dados.data_geracao).toLocaleString('pt-BR')}</p>\n    </div>\n    \n    <div class=\"card\">\n      <h2>📈 Métricas de Conciliação</h2>\n      <div class=\"metrics\">\n        <div class=\"metric\">\n          <div class=\"metric-value\">${dados.conciliacao.taxa_sucesso}%</div>\n          <div class=\"metric-label\">Taxa de Sucesso</div>\n        </div>\n        <div class=\"metric\">\n          <div class=\"metric-value\">${dados.conciliacao.matches_encontrados}/${dados.conciliacao.total_transacoes_banco}</div>\n          <div class=\"metric-label\">Matches</div>\n        </div>\n        <div class=\"metric\">\n          <div class=\"metric-value\">R$ ${dados.conciliacao.valor_total_conciliado.toFixed(2)}</div>\n          <div class=\"metric-label\">Valor Conciliado</div>\n        </div>\n        <div class=\"metric\">\n          <div class=\"metric-value\">${dados.conciliacao.pendencias}</div>\n          <div class=\"metric-label\">Pendências</div>\n        </div>\n      </div>\n    </div>\n    \n    <div class=\"card\">\n      <h2>💰 Resumo Financeiro</h2>\n      <div class=\"metrics\">\n        <div class=\"metric\">\n          <div class=\"metric-value\">R$ ${dados.resumo_financeiro.saldo_inicial.toFixed(2)}</div>\n          <div class=\"metric-label\">Saldo Inicial</div>\n        </div>\n        <div class=\"metric\">\n          <div class=\"metric-value success\">R$ ${dados.resumo_financeiro.total_entradas.toFixed(2)}</div>\n          <div class=\"metric-label\">Total Entradas</div>\n        </div>\n        <div class=\"metric\">\n          <div class=\"metric-value danger\">R$ ${dados.resumo_financeiro.total_saidas.toFixed(2)}</div>\n          <div class=\"metric-label\">Total Saídas</div>\n        </div>\n        <div class=\"metric\">\n          <div class=\"metric-value\">R$ ${dados.resumo_financeiro.saldo_final.toFixed(2)}</div>\n          <div class=\"metric-label\">Saldo Final</div>\n        </div>\n      </div>\n    </div>\n    \n    <div class=\"card\">\n      <h2>📋 Detalhes da Conciliação</h2>\n      <table>\n        <thead>\n          <tr>\n            <th>Data</th>\n            <th>Descrição Banco</th>\n            <th>Descrição Nibo</th>\n            <th>Valor</th>\n            <th>Status</th>\n            <th>Confiança</th>\n          </tr>\n        </thead>\n        <tbody>\n          ${dados.detalhes.map(item => `\n            <tr>\n              <td>${item.data}</td>\n              <td>${item.banco_desc}</td>\n              <td>${item.nibo_desc}</td>\n              <td class=\"${item.valor > 0 ? 'success' : 'danger'}\">R$ ${item.valor.toFixed(2)}</td>\n              <td>${item.status}</td>\n              <td><span class=\"badge badge-success\">${item.confianca}</span></td>\n            </tr>\n          `).join('')}\n        </tbody>\n      </table>\n    </div>\n    \n    <div class=\"card\">\n      <h2>🎯 Recomendações</h2>\n      <ul>\n        <li>✅ Taxa de conciliação em 100% - Excelente!</li>\n        <li>📊 Exportar relatório para contador</li>\n        <li>📁 Arquivar documentação do período</li>\n        <li>🔄 Agendar próxima conciliação para Fevereiro/2020</li>\n      </ul>\n    </div>\n  </div>\n</body>\n</html>`;\n}\n\n// Gerar relatório HTML\nconst htmlContent = gerarHTML(dadosRelatorio);\n\n// Gerar versão simplificada para chat\nconst chatVersion = `\n📊 RELATÓRIO DE CONCILIAÇÃO\n${'-'.repeat(30)}\n🏢 Empresa: ${dadosRelatorio.empresa}\n📅 Período: ${dadosRelatorio.periodo}\n\n✅ RESULTADO DA CONCILIAÇÃO\n• Taxa de Sucesso: ${dadosRelatorio.conciliacao.taxa_sucesso}%\n• Matches: ${dadosRelatorio.conciliacao.matches_encontrados}/${dadosRelatorio.conciliacao.total_transacoes_banco}\n• Valor Total: R$ ${dadosRelatorio.conciliacao.valor_total_conciliado.toFixed(2)}\n• Pendências: ${dadosRelatorio.conciliacao.pendencias}\n\n💰 RESUMO FINANCEIRO\n• Saldo Inicial: R$ ${dadosRelatorio.resumo_financeiro.saldo_inicial.toFixed(2)}\n• Entradas: R$ ${dadosRelatorio.resumo_financeiro.total_entradas.toFixed(2)}\n• Saídas: R$ ${dadosRelatorio.resumo_financeiro.total_saidas.toFixed(2)}\n• Saldo Final: R$ ${dadosRelatorio.resumo_financeiro.saldo_final.toFixed(2)}\n\n📋 TOP 3 TRANSAÇÕES\n${dadosRelatorio.detalhes.slice(0, 3).map(d => \n  `• ${d.data}: R$ ${d.valor.toFixed(2)} - ${d.status}`\n).join('\\n')}\n\n🎯 Status: Conciliação Completa!\n`;\n\n// Preparar resposta\nconst response = {\n  success: true,\n  component: 'relatorio',\n  timestamp: new Date().toISOString(),\n  message: 'Relatório gerado com sucesso',\n  formato: {\n    html: true,\n    json: true,\n    csv: true,\n    pdf: false // Implementar depois\n  },\n  dados: dadosRelatorio,\n  html_preview: htmlContent.substring(0, 500) + '... [HTML completo disponível]',\n  chat_version: chatVersion,\n  download_links: {\n    html: '/download/relatorio_conciliacao_202001.html',\n    json: '/download/relatorio_conciliacao_202001.json',\n    csv: '/download/relatorio_conciliacao_202001.csv'\n  },\n  next_steps: [\n    'Salvar no Google Drive',\n    'Enviar por email',\n    'Exportar para contador',\n    'Arquivar no sistema'\n  ]\n};\n\nconsole.log('Relatorio Response:', response);\n\nreturn [response];"
+      },
+      "id": "code_relatorio_test",
+      "name": "Relatorio Component",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-800, 1600]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "respond_relatorio_test",
+      "name": "Respond Relatorio Test",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [-600, 1600]
+    }
+  ],
+  "connections": {
+    "Webhook Test Relatorio": {
+      "main": [[{
+        "node": "Relatorio Component",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Relatorio Component": {
+      "main": [[{
+        "node": "Respond Relatorio Test",
+        "type": "main",
+        "index": 0
+      }]]
+    }
+  }
+}

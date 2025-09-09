@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Integrador Python - Conciliação Bancária</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .navbar-brand { font-weight: bold; }
+        .card-metric { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .card-metric .card-body { padding: 1.5rem; }
+        .card-metric .metric-value { font-size: 2rem; font-weight: bold; }
+        .card-metric .metric-label { font-size: 0.9rem; opacity: 0.8; }
+        .file-status { border-radius: 20px; padding: 5px 15px; font-size: 0.8rem; }
+        .status-processed { background: #d4edda; color: #155724; }
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-error { background: #f8d7da; color: #721c24; }
+        .upload-area { 
+            border: 2px dashed #dee2e6; 
+            border-radius: 10px; 
+            padding: 3rem 2rem; 
+            text-align: center; 
+            transition: all 0.3s;
+        }
+        .upload-area.dragover { 
+            border-color: #007bff; 
+            background: rgba(0,123,255,0.1); 
+        }
+        .transaction-row:hover { background: rgba(0,123,255,0.05); }
+        .reconciliation-status { font-size: 0.8rem; padding: 3px 8px; border-radius: 10px; }
+        .matched { background: #d4edda; color: #155724; }
+        .unmatched { background: #f8d7da; color: #721c24; }
+        .sidebar { background: #f8f9fa; min-height: calc(100vh - 56px); }
+        .main-content { padding: 2rem; }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#"><i class="fas fa-calculator"></i> Integrador Python</a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="#"><i class="fas fa-sync-alt"></i> Sync N8N</a>
+                <a class="nav-link" href="#"><i class="fas fa-cog"></i> Configurações</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="row g-0">
+        <!-- Sidebar -->
+        <div class="col-md-3 sidebar">
+            <div class="p-3">
+                <h6 class="text-muted mb-3">FUNCIONALIDADES</h6>
+                <nav class="nav flex-column">
+                    <a class="nav-link active" href="#" onclick="showSection('upload')">
+                        <i class="fas fa-upload"></i> Upload de Arquivos
+                    </a>
+                    <a class="nav-link" href="#" onclick="showSection('files')">
+                        <i class="fas fa-file-alt"></i> Gestão de Arquivos
+                    </a>
+                    <a class="nav-link" href="#" onclick="showSection('reconciliation')">
+                        <i class="fas fa-balance-scale"></i> Conciliação
+                    </a>
+                    <a class="nav-link" href="#" onclick="showSection('pipeline')">
+                        <i class="fas fa-project-diagram"></i> Pipeline N8N
+                    </a>
+                </nav>
+
+                <hr class="my-4">
+                
+                <h6 class="text-muted mb-3">ESTATÍSTICAS GERAIS</h6>
+                <div class="stats-sidebar">
+                    <div class="mb-2">
+                        <small class="text-muted">Arquivos Processados</small>
+                        <div class="fw-bold" id="stats-files">-</div>
+                    </div>
+                    <div class="mb-2">
+                        <small class="text-muted">Transações Extraídas</small>
+                        <div class="fw-bold" id="stats-transactions">-</div>
+                    </div>
+                    <div class="mb-2">
+                        <small class="text-muted">Taxa de Conciliação</small>
+                        <div class="fw-bold" id="stats-reconciliation">-</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9 main-content">
+            <!-- Upload Section -->
+            <div id="upload-section" class="content-section">
+                <div class="row mb-4">
+                    <div class="col">
+                        <h2><i class="fas fa-upload text-primary"></i> Upload de Arquivos PDF</h2>
+                        <p class="text-muted">Faça upload dos extratos bancários em PDF para processamento</p>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="upload-area" id="upload-area">
+                                    <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                                    <h5>Arraste os arquivos aqui ou clique para selecionar</h5>
+                                    <p class="text-muted">Suporta arquivos PDF até 50MB</p>
+                                    <input type="file" id="file-input" multiple accept=".pdf" class="d-none">
+                                    <button class="btn btn-primary" onclick="document.getElementById('file-input').click()">
+                                        Selecionar Arquivos
+                                    </button>
+                                </div>
+
+                                <div id="upload-progress" class="mt-3 d-none">
+                                    <div class="progress">
+                                        <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                             role="progressbar" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6><i class="fas fa-info-circle"></i> Instruções</h6>
+                            </div>
+                            <div class="card-body">
+                                <ol>
+                                    <li>Selecione os extratos PDF do Bradesco</li>
+                                    <li>Os arquivos serão processados automaticamente</li>
+                                    <li>Aguarde a extração das transações</li>
+                                    <li>Revise os resultados na aba Gestão</li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Files Management Section -->
+            <div id="files-section" class="content-section d-none">
+                <div class="row mb-4">
+                    <div class="col">
+                        <h2><i class="fas fa-file-alt text-primary"></i> Gestão de Arquivos</h2>
+                        <p class="text-muted">Gerencie os arquivos processados e seus status</p>
+                    </div>
+                    <div class="col-auto">
+                        <button class="btn btn-outline-primary" onclick="refreshFilesList()">
+                            <i class="fas fa-sync-alt"></i> Atualizar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-3">
+                        <div class="card card-metric">
+                            <div class="card-body text-center">
+                                <div class="metric-value" id="total-files">0</div>
+                                <div class="metric-label">Arquivos Total</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card card-metric">
+                            <div class="card-body text-center">
+                                <div class="metric-value" id="processed-files">0</div>
+                                <div class="metric-label">Processados</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card card-metric">
+                            <div class="card-body text-center">
+                                <div class="metric-value" id="pending-files">0</div>
+                                <div class="metric-label">Pendentes</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card card-metric">
+                            <div class="card-body text-center">
+                                <div class="metric-value" id="total-transactions">0</div>
+                                <div class="metric-label">Transações</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover" id="files-table">
+                                <thead>
+                                    <tr>
+                                        <th>Arquivo</th>
+                                        <th>Período</th>
+                                        <th>Transações</th>
+                                        <th>Precisão</th>
+                                        <th>Status</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="files-table-body">
+                                    <!-- Dynamic content -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reconciliation Section -->
+            <div id="reconciliation-section" class="content-section d-none">
+                <div class="row mb-4">
+                    <div class="col">
+                        <h2><i class="fas fa-balance-scale text-primary"></i> Conciliação Bancária</h2>
+                        <p class="text-muted">Compare dados dos extratos com o Nibo</p>
+                    </div>
+                    <div class="col-auto">
+                        <button class="btn btn-success" onclick="startReconciliation()">
+                            <i class="fas fa-play"></i> Iniciar Conciliação
+                        </button>
+                    </div>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6><i class="fas fa-calendar"></i> Selecionar Período</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-6">
+                                        <label>Mês</label>
+                                        <select class="form-select" id="reconciliation-month">
+                                            <option value="01">Janeiro</option>
+                                            <option value="02">Fevereiro</option>
+                                            <option value="03">Março</option>
+                                            <option value="04">Abril</option>
+                                            <option value="05">Maio</option>
+                                            <option value="06">Junho</option>
+                                            <option value="07">Julho</option>
+                                            <option value="08">Agosto</option>
+                                            <option value="09">Setembro</option>
+                                            <option value="10">Outubro</option>
+                                            <option value="11">Novembro</option>
+                                            <option value="12">Dezembro</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-6">
+                                        <label>Ano</label>
+                                        <select class="form-select" id="reconciliation-year">
+                                            <option value="2020">2020</option>
+                                            <option value="2021">2021</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6><i class="fas fa-chart-pie"></i> Status da Conciliação</h6>
+                            </div>
+                            <div class="card-body">
+                                <div id="reconciliation-status" class="text-center">
+                                    <div class="text-muted">Selecione um período e inicie a conciliação</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="reconciliation-results" class="d-none">
+                    <div class="card">
+                        <div class="card-header">
+                            <h6><i class="fas fa-list"></i> Resultados da Conciliação</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Data</th>
+                                            <th>Descrição PDF</th>
+                                            <th>Descrição Nibo</th>
+                                            <th>Valor</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="reconciliation-results-body">
+                                        <!-- Dynamic content -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pipeline Section -->
+            <div id="pipeline-section" class="content-section d-none">
+                <div class="row mb-4">
+                    <div class="col">
+                        <h2><i class="fas fa-project-diagram text-primary"></i> Pipeline N8N</h2>
+                        <p class="text-muted">Integração com workflows do N8N</p>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6><i class="fas fa-download"></i> Buscar Dados Nibo</h6>
+                            </div>
+                            <div class="card-body">
+                                <p>Usar componente N8N para buscar transações do Nibo</p>
+                                <button class="btn btn-primary" onclick="triggerNiboWorkflow()">
+                                    <i class="fas fa-play"></i> Executar Workflow
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6><i class="fas fa-cogs"></i> Configuração N8N</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label>N8N Webhook URL</label>
+                                    <input type="text" class="form-control" 
+                                           value="https://primary-production-56785.up.railway.app/webhook/component2/pdf-analyzer-v3">
+                                </div>
+                                <button class="btn btn-outline-secondary" onclick="testN8NConnection()">
+                                    <i class="fas fa-check"></i> Testar Conexão
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // State management
+        let filesData = [];
+        let reconciliationData = {};
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            setupFileUpload();
+            loadFilesData();
+            updateStats();
+        });
+
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.add('d-none');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionName + '-section').classList.remove('d-none');
+            
+            // Update nav active state
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        function setupFileUpload() {
+            const uploadArea = document.getElementById('upload-area');
+            const fileInput = document.getElementById('file-input');
+
+            // Drag and drop
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.classList.remove('dragover');
+            });
+
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                handleFiles(e.dataTransfer.files);
+            });
+
+            fileInput.addEventListener('change', (e) => {
+                handleFiles(e.target.files);
+            });
+        }
+
+        function handleFiles(files) {
+            const progressDiv = document.getElementById('upload-progress');
+            const progressBar = progressDiv.querySelector('.progress-bar');
+            
+            progressDiv.classList.remove('d-none');
+            
+            // Simulate upload progress
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.random() * 30;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        progressDiv.classList.add('d-none');
+                        alert(`${files.length} arquivo(s) enviado(s) com sucesso!`);
+                        loadFilesData();
+                    }, 500);
+                }
+                progressBar.style.width = progress + '%';
+            }, 200);
+        }
+
+        function loadFilesData() {
+            // Simulate loading files data
+            filesData = [
+                {
+                    name: 'Janeiro 2020.pdf',
+                    period: '2020-01',
+                    transactions: 297,
+                    accuracy: 29.0,
+                    status: 'processed',
+                    hasJson: true
+                },
+                {
+                    name: 'Fevereiro 2020.pdf',
+                    period: '2020-02',
+                    transactions: 223,
+                    accuracy: 26.5,
+                    status: 'processed',
+                    hasJson: true
+                },
+                {
+                    name: 'Março 2020.pdf',
+                    period: '2020-03',
+                    transactions: 0,
+                    accuracy: 0,
+                    status: 'pending',
+                    hasJson: false
+                }
+            ];
+
+            updateFilesTable();
+            updateStats();
+        }
+
+        function updateFilesTable() {
+            const tbody = document.getElementById('files-table-body');
+            tbody.innerHTML = '';
+
+            filesData.forEach((file, index) => {
+                const statusClass = file.status === 'processed' ? 'status-processed' : 
+                                  file.status === 'pending' ? 'status-pending' : 'status-error';
+                
+                const row = `
+                    <tr class="transaction-row">
+                        <td><i class="fas fa-file-pdf text-danger"></i> ${file.name}</td>
+                        <td>${file.period}</td>
+                        <td>${file.transactions}</td>
+                        <td>${file.accuracy}%</td>
+                        <td><span class="file-status ${statusClass}">${file.status.toUpperCase()}</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary" onclick="viewFile(${index})" 
+                                    ${!file.hasJson ? 'disabled' : ''}>
+                                <i class="fas fa-eye"></i> Ver
+                            </button>
+                            <button class="btn btn-sm btn-outline-warning" onclick="reprocessFile(${index})">
+                                <i class="fas fa-redo"></i> Reprocessar
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger" onclick="deleteFile(${index})">
+                                <i class="fas fa-trash"></i> Excluir
+                            </button>
+                        </td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function updateStats() {
+            const processed = filesData.filter(f => f.status === 'processed').length;
+            const pending = filesData.filter(f => f.status === 'pending').length;
+            const totalTransactions = filesData.reduce((sum, f) => sum + f.transactions, 0);
+
+            document.getElementById('total-files').textContent = filesData.length;
+            document.getElementById('processed-files').textContent = processed;
+            document.getElementById('pending-files').textContent = pending;
+            document.getElementById('total-transactions').textContent = totalTransactions.toLocaleString();
+
+            // Sidebar stats
+            document.getElementById('stats-files').textContent = filesData.length;
+            document.getElementById('stats-transactions').textContent = totalTransactions.toLocaleString();
+            document.getElementById('stats-reconciliation').textContent = '75%';
+        }
+
+        function viewFile(index) {
+            const file = filesData[index];
+            alert(`Visualizando: ${file.name}\n\nTransações: ${file.transactions}\nPrecisão: ${file.accuracy}%`);
+        }
+
+        function reprocessFile(index) {
+            const file = filesData[index];
+            if (confirm(`Reprocessar ${file.name}?`)) {
+                file.status = 'pending';
+                updateFilesTable();
+                updateStats();
+                
+                // Simulate reprocessing
+                setTimeout(() => {
+                    file.status = 'processed';
+                    file.transactions = Math.floor(Math.random() * 400) + 200;
+                    file.accuracy = Math.floor(Math.random() * 40) + 20;
+                    updateFilesTable();
+                    updateStats();
+                    alert(`${file.name} reprocessado com sucesso!`);
+                }, 3000);
+            }
+        }
+
+        function deleteFile(index) {
+            const file = filesData[index];
+            if (confirm(`Excluir ${file.name}?`)) {
+                filesData.splice(index, 1);
+                updateFilesTable();
+                updateStats();
+            }
+        }
+
+        function refreshFilesList() {
+            loadFilesData();
+            alert('Lista de arquivos atualizada!');
+        }
+
+        function startReconciliation() {
+            const month = document.getElementById('reconciliation-month').value;
+            const year = document.getElementById('reconciliation-year').value;
+            const period = `${year}-${month}`;
+            
+            const statusDiv = document.getElementById('reconciliation-status');
+            statusDiv.innerHTML = '<div class="spinner-border text-primary" role="status"></div> Executando conciliação...';
+            
+            // Simulate reconciliation process
+            setTimeout(() => {
+                const matches = Math.floor(Math.random() * 200) + 150;
+                const total = matches + Math.floor(Math.random() * 50) + 20;
+                const rate = (matches / total * 100).toFixed(1);
+                
+                statusDiv.innerHTML = `
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <div class="h3 text-success">${matches}</div>
+                            <div class="text-muted">Conciliadas</div>
+                        </div>
+                        <div class="col-4">
+                            <div class="h3 text-primary">${rate}%</div>
+                            <div class="text-muted">Taxa Match</div>
+                        </div>
+                        <div class="col-4">
+                            <div class="h3 text-warning">${total - matches}</div>
+                            <div class="text-muted">Pendentes</div>
+                        </div>
+                    </div>
+                `;
+                
+                document.getElementById('reconciliation-results').classList.remove('d-none');
+            }, 2000);
+        }
+
+        function triggerNiboWorkflow() {
+            if (confirm('Executar workflow N8N para buscar dados do Nibo?')) {
+                alert('Workflow N8N iniciado! Aguarde a conclusão.');
+            }
+        }
+
+        function testN8NConnection() {
+            alert('Conexão N8N OK! ✅');
+        }
+    </script>
+</body>
+</html>

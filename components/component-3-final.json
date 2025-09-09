@@ -1,0 +1,299 @@
+{
+  "name": "Component 3 - API Nibo FINAL",
+  "description": "Component 3 FINAL - Versão definitiva baseada na configuração que funciona",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "component3-final/nibo",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook_final",
+      "name": "Webhook Final",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-1200, 1600],
+      "webhookId": "component3-final-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// COMPONENT 3 FINAL - Router com Credenciais N8N\nconsole.log('=== COMPONENT 3 FINAL ROUTER ===');\nconsole.log('Input:', JSON.stringify($json));\n\nconst userInput = ($json.chatInput || $json.message || '').toLowerCase().trim();\nconst action = $json.action || 'list_accounts';\n\n// Router simplificado\nlet operation = 'list_accounts';\nif (userInput.includes('extrato') || userInput.includes('statement') || action === 'get_statement') {\n  operation = 'get_statement';\n} else if (userInput.includes('selecionar') || userInput.match(/\\d+/) || action === 'select_account') {\n  operation = 'select_account';\n}\n\nconsole.log('FINAL Operation:', operation);\n\nreturn [{\n  operation: operation,\n  userInput: userInput,\n  timestamp: new Date().toISOString(),\n  account_id: $json.account_id || 'f1760167-02c5-45a8-a750-96ff384330d4',\n  start_date: $json.start_date || '2020-01-01',\n  end_date: $json.end_date || '2020-01-31'\n  // Token será obtido das credenciais N8N automaticamente\n}];"
+      },
+      "id": "final_router",
+      "name": "Final Router",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-1000, 1600]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "list_accounts",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "get_statement",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "select_account",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "fallbackOutput": "extra"
+      },
+      "id": "final_switch",
+      "name": "Final Switch",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [-800, 1600]
+    },
+    {
+      "parameters": {
+        "url": "https://api.nibo.com.br/empresas/v1/accounts",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json"
+            },
+            {
+              "name": "user-agent",
+              "value": "N8N-Component3-Final/1.0"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000,
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "final_list_accounts",
+      "name": "Final List Accounts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-600, 1500],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "nibo-oceandive",
+          "name": "Nibo-OceanDive"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://api.nibo.com.br/empresas/v1/accounts/{{ $json.account_id }}/views/statement",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "startDate",
+              "value": "={{ $json.start_date }}"
+            },
+            {
+              "name": "endDate",
+              "value": "={{ $json.end_date }}"
+            },
+            {
+              "name": "$orderby",
+              "value": "transactionDate"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json"
+            },
+            {
+              "name": "user-agent",
+              "value": "N8N-Component3-Final/1.0"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000,
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "final_get_statement",
+      "name": "Final Get Statement",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-600, 1600],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "nibo-oceandive",
+          "name": "Nibo-OceanDive"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// FINAL ACCOUNT SELECTOR\nconsole.log('=== FINAL ACCOUNT SELECTOR ===');\n\nconst userInput = $json.userInput;\nlet selectedAccountId = 'f1760167-02c5-45a8-a750-96ff384330d4'; // Bradesco CC default\nlet accountName = '1.2.1.Bradesco - C/C';\n\n// Contas disponíveis baseadas nos dados reais\nconst accounts = [\n  { id: 'f1760167-02c5-45a8-a750-96ff384330d4', name: '1.2.1.Bradesco - C/C', number: 1 },\n  { id: 'd4d1965c-a41f-46d7-a0e5-8c36e8ea5b7a', name: 'Bradesco POUPANÇA', number: 2 },\n  { id: '51621850-3210-45b6-b077-6d9ddc3f5573', name: '1.3.2.Bradesco Aplicação Automática', number: 3 },\n  { id: '7cfa8c2c-72c7-485d-82e2-ae3b3f50a758', name: '1.1.1.Fundo de Caixa', number: 4 }\n];\n\n// Extrair número se fornecido\nconst accountMatch = userInput.match(/\\d+/);\nif (accountMatch) {\n  const accountNumber = parseInt(accountMatch[0]);\n  const selected = accounts.find(acc => acc.number === accountNumber);\n  if (selected) {\n    selectedAccountId = selected.id;\n    accountName = selected.name;\n  }\n}\n\nreturn [{\n  success: true,\n  component: 'component3_final',\n  operation: 'select_account',\n  account_id: selectedAccountId,\n  account_name: accountName,\n  message: `✅ COMPONENT 3 FINAL: Conta selecionada ${accountName}`,\n  timestamp: new Date().toISOString()\n}];"
+      },
+      "id": "final_account_selector",
+      "name": "Final Account Selector",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-600, 1700]
+    },
+    {
+      "parameters": {
+        "jsCode": "// FINAL PROCESS ACCOUNTS - Versão Simplificada\nconsole.log('=== FINAL PROCESS ACCOUNTS ===');\nconsole.log('API Response received');\n\nlet accounts = [];\nlet message = '';\nlet success = false;\n\ntry {\n  if ($json.error) {\n    message = `❌ COMPONENT 3 FINAL ERROR: ${$json.error.message}\\nCódigo: ${$json.error.httpCode}`;\n    console.log('API Error:', $json.error);\n  } else if ($json.items && Array.isArray($json.items)) {\n    // Processar contas bancárias - exatamente como funcionava\n    const bankAccounts = $json.items.filter(account => \n      account.type === 'BankAccount' && \n      !account.isArchived &&\n      account.isReconcilable\n    );\n    \n    accounts = bankAccounts.map((account, index) => ({\n      number: index + 1,\n      id: account.id,\n      name: account.name,\n      openBalance: account.openBalance || 0,\n      bankNumber: account.bankNumber || 'N/A'\n    }));\n    \n    success = true;\n    \n    message = `🎉 COMPONENT 3 FINAL SUCCESS! ${accounts.length} contas carregadas:\\n\\n` +\n              accounts.slice(0, 5).map(acc => \n                `${acc.number}. 🏦 ${acc.name}\\n   💰 R$ ${acc.openBalance.toFixed(2)}\\n`\n              ).join('\\n') +\n              '\\n✅ API NIBO FUNCIONANDO PERFEITAMENTE!\\n' +\n              '🔥 ESTA É A CONFIGURAÇÃO DEFINITIVA!';\n              \n    console.log('SUCCESS: Processed', accounts.length, 'accounts');\n  } else {\n    message = '❌ FINAL: Formato inesperado da API';\n    console.log('Unexpected format:', $json);\n  }\n} catch (error) {\n  message = `❌ FINAL ERROR: ${error.message}`;\n  console.log('Processing error:', error);\n}\n\nconst response = {\n  success: success,\n  component: 'component3_final',\n  operation: 'list_accounts',\n  accounts: accounts,\n  totalAccounts: accounts.length,\n  message: message,\n  timestamp: new Date().toISOString(),\n  version: 'FINAL',\n  status: success ? 'FUNCIONANDO_PERFEITAMENTE' : 'COM_PROBLEMAS'\n};\n\nconsole.log('FINAL Response:', response);\nreturn [response];"
+      },
+      "id": "final_process_accounts",
+      "name": "Final Process Accounts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-400, 1500]
+    },
+    {
+      "parameters": {
+        "jsCode": "// FINAL PROCESS STATEMENT\nconsole.log('=== FINAL PROCESS STATEMENT ===');\n\nlet transactions = [];\nlet message = '';\nlet success = false;\n\ntry {\n  if ($json.error) {\n    message = `❌ FINAL STATEMENT ERROR: ${$json.error.message}`;\n    console.log('Statement API Error:', $json.error);\n  } else if ($json.items && Array.isArray($json.items)) {\n    transactions = $json.items.map((entry, index) => ({\n      id: entry.id || `entry_${index}`,\n      date: entry.transactionDate ? entry.transactionDate.slice(0, 10) : 'N/A',\n      description: entry.description || 'Sem descrição',\n      value: parseFloat(entry.value || 0)\n    }));\n    \n    const totalCredits = transactions.filter(t => t.value > 0).reduce((sum, t) => sum + t.value, 0);\n    const totalDebits = transactions.filter(t => t.value < 0).reduce((sum, t) => sum + Math.abs(t.value), 0);\n    \n    success = true;\n    message = `🎉 COMPONENT 3 FINAL - EXTRATO SUCCESS!\\n${transactions.length} lançamentos encontrados\\n\\n` +\n              `💰 Total Créditos: R$ ${totalCredits.toFixed(2)}\\n` +\n              `💸 Total Débitos: R$ ${totalDebits.toFixed(2)}\\n\\n` +\n              `✅ EXTRATO FUNCIONANDO PERFEITAMENTE!\\n` +\n              `🔥 CONFIGURAÇÃO DEFINITIVA FUNCIONANDO!`;\n              \n    console.log('STATEMENT SUCCESS: Processed', transactions.length, 'transactions');\n  } else {\n    message = '❌ FINAL: Sem lançamentos no período';\n    console.log('No transactions found:', $json);\n  }\n} catch (error) {\n  message = `❌ FINAL STATEMENT ERROR: ${error.message}`;\n  console.log('Statement processing error:', error);\n}\n\nconst response = {\n  success: success,\n  component: 'component3_final',\n  operation: 'get_statement',\n  transactions: transactions,\n  message: message,\n  timestamp: new Date().toISOString(),\n  version: 'FINAL'\n};\n\nconsole.log('FINAL Statement Response:', response);\nreturn [response];"
+      },
+      "id": "final_process_statement",
+      "name": "Final Process Statement",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-400, 1600]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "final_merge",
+      "name": "Final Merge",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [-200, 1600]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "final_respond",
+      "name": "Final Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [0, 1600]
+    }
+  ],
+  "connections": {
+    "Webhook Final": {
+      "main": [[{
+        "node": "Final Router",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Final Router": {
+      "main": [[{
+        "node": "Final Switch",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Final Switch": {
+      "main": [
+        [{
+          "node": "Final List Accounts",
+          "type": "main",
+          "index": 0
+        }],
+        [{
+          "node": "Final Get Statement",
+          "type": "main",
+          "index": 0
+        }],
+        [{
+          "node": "Final Account Selector",
+          "type": "main",
+          "index": 0
+        }]
+      ]
+    },
+    "Final List Accounts": {
+      "main": [[{
+        "node": "Final Process Accounts",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Final Get Statement": {
+      "main": [[{
+        "node": "Final Process Statement",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Final Account Selector": {
+      "main": [[{
+        "node": "Final Merge",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Final Process Accounts": {
+      "main": [[{
+        "node": "Final Merge",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Final Process Statement": {
+      "main": [[{
+        "node": "Final Merge",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Final Merge": {
+      "main": [[{
+        "node": "Final Respond",
+        "type": "main",
+        "index": 0
+      }]]
+    }
+  }
+}

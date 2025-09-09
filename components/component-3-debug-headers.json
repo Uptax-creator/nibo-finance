@@ -1,0 +1,125 @@
+{
+  "name": "Component 3 - Debug Headers",
+  "description": "Debug para capturar e comparar headers enviados pelo N8N vs curl",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST", 
+        "path": "debug-headers/nibo",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook_debug_headers",
+      "name": "Webhook Debug Headers",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-1200, 2600],
+      "webhookId": "debug-headers-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// DEBUG HEADERS - Capturar todos os headers enviados\nconsole.log('=== DEBUG HEADERS START ===');\nconsole.log('Input:', JSON.stringify($json));\n\n// Preparar dados para requisição\nconst requestData = {\n  operation: 'debug_headers',\n  timestamp: new Date().toISOString(),\n  apitoken: $json.apitoken || '1111111111111111111111111112',\n  test_curl_command: `curl --request GET \\\\\n     --url https://api.nibo.com.br/empresas/v1/accounts \\\\\n     --header 'accept: application/json' \\\\\n     --header 'apitoken: ${$json.apitoken || '1111111111111111111111111112'}' \\\\\n     --verbose`\n};\n\nconsole.log('Request data prepared:', requestData);\nreturn [requestData];"
+      },
+      "id": "prepare_debug_request",
+      "name": "Prepare Debug Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-1000, 2600]
+    },
+    {
+      "parameters": {
+        "url": "https://api.nibo.com.br/empresas/v1/accounts",
+        "options": {
+          "timeout": 10000,
+          "redirect": {
+            "redirect": {},
+            "maxRedirects": 0
+          },
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json",
+              "outputPropertyName": "data"
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apitoken",
+              "value": "={{ $json.apitoken }}"
+            },
+            {
+              "name": "accept", 
+              "value": "application/json"
+            },
+            {
+              "name": "user-agent",
+              "value": "N8N-Debug/1.0"
+            },
+            {
+              "name": "connection",
+              "value": "close"
+            }
+          ]
+        }
+      },
+      "id": "debug_http_request",
+      "name": "Debug HTTP Request",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-800, 2600]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ANALISAR RESULTADO DO DEBUG\nconsole.log('=== DEBUG HEADERS ANALYSIS ===');\nconsole.log('HTTP Response:', JSON.stringify($json));\n\nconst input = $input.first().json;\nlet analysis = {\n  success: false,\n  timestamp: new Date().toISOString(),\n  test_performed: 'HTTP Request Debug Headers',\n  input_token: input.apitoken,\n  response_analysis: {}\n};\n\n// Analisar resposta\nif ($json.error) {\n  analysis.success = false;\n  analysis.response_analysis = {\n    error_type: 'HTTP_ERROR',\n    error_code: $json.error.httpCode || 'unknown',\n    error_message: $json.error.cause?.message || $json.error.message || 'Unknown error',\n    raw_error: $json.error\n  };\n  \n  if ($json.error.httpCode === '401') {\n    analysis.response_analysis.diagnosis = 'AUTHORIZATION_FAILED';\n    analysis.response_analysis.possible_causes = [\n      'Token inválido ou expirado',\n      'Headers sendo enviados incorretamente',\n      'N8N adicionando headers conflitantes',\n      'Case sensitivity nos headers',\n      'Encoding do token diferente do curl'\n    ];\n  }\n} else if ($json.data && $json.data.items) {\n  analysis.success = true;\n  analysis.response_analysis = {\n    result_type: 'SUCCESS',\n    accounts_found: $json.data.items.length,\n    first_account: $json.data.items[0]?.name || 'N/A'\n  };\n} else {\n  analysis.success = false;\n  analysis.response_analysis = {\n    result_type: 'UNEXPECTED_FORMAT',\n    raw_response: $json\n  };\n}\n\n// Preparar resposta detalhada\nconst message = analysis.success \n  ? `🎉 SUCCESS! Debug funcionou - encontradas ${analysis.response_analysis.accounts_found} contas`\n  : `❌ DEBUG FAILED: ${analysis.response_analysis.error_message || 'Formato inesperado'}`;\n\nconst debugReport = {\n  component: 'debug_headers',\n  ...analysis,\n  message: message,\n  curl_equivalent: input.test_curl_command,\n  next_steps: analysis.success \n    ? ['Headers estão funcionando', 'Aplicar configuração aos components principais']\n    : ['Testar curl manualmente', 'Comparar headers N8N vs curl', 'Verificar token na API Nibo']\n};\n\nconsole.log('Debug Report:', JSON.stringify(debugReport));\nreturn [debugReport];"
+      },
+      "id": "analyze_debug_response",
+      "name": "Analyze Debug Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-600, 2600]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "respond_debug_headers",
+      "name": "Respond Debug Headers",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [-400, 2600]
+    }
+  ],
+  "connections": {
+    "Webhook Debug Headers": {
+      "main": [[{
+        "node": "Prepare Debug Request",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Prepare Debug Request": {
+      "main": [[{
+        "node": "Debug HTTP Request",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Debug HTTP Request": {
+      "main": [[{
+        "node": "Analyze Debug Response",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Analyze Debug Response": {
+      "main": [[{
+        "node": "Respond Debug Headers",
+        "type": "main",
+        "index": 0
+      }]]
+    }
+  }
+}

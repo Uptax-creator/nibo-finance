@@ -1,0 +1,60 @@
+{
+  "titulo": "GUIA DE CONEXÃO - Google Drive Storage",
+  "fluxo_atual": {
+    "1": "Process Response2 → Response3 (Webhook)",
+    "2": "Process Response2 → Respond to Chat"
+  },
+  "fluxo_novo": {
+    "1": "Process Response2 → Google Drive Storage Processor",
+    "2": "Google Drive Storage Processor → Google Drive Upload",
+    "3": "Google Drive Upload → Response3 (Webhook)", 
+    "4": "Google Drive Upload → Respond to Chat"
+  },
+  "onde_conectar": {
+    "posicao_atual": "Process Response2 tem 2 saídas conectadas",
+    "nova_estrutura": [
+      {
+        "de": "Process Response2",
+        "para": "Google Drive Storage Processor",
+        "tipo": "main",
+        "index": 0,
+        "nota": "SUBSTITUIR uma das conexões existentes"
+      },
+      {
+        "de": "Google Drive Storage Processor", 
+        "para": "Google Drive Upload",
+        "tipo": "main",
+        "index": 0,
+        "nota": "NOVA conexão"
+      },
+      {
+        "de": "Google Drive Upload",
+        "para": "Response3",
+        "tipo": "main", 
+        "index": 0,
+        "nota": "Para Webhook response"
+      },
+      {
+        "de": "Google Drive Upload",
+        "para": "Respond to Chat",
+        "tipo": "main",
+        "index": 1, 
+        "nota": "Para Chat response"
+      }
+    ]
+  },
+  "configuracao_visual": {
+    "posicoes_sugeridas": [
+      {
+        "node": "Google Drive Storage Processor",
+        "position": [400, 1840],
+        "entre": "Process Response2 e Response3"
+      },
+      {
+        "node": "Google Drive Upload", 
+        "position": [560, 1840],
+        "entre": "Storage Processor e Response"
+      }
+    ]
+  }
+}

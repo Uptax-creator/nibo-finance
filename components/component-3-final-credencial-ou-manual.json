@@ -1,0 +1,289 @@
+{
+  "name": "Component 3 - API Nibo FINAL (Credencial ou Manual)",
+  "description": "Component 3 FINAL - Usa credencial N8N ou token manual como fallback",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "component3-hybrid/nibo",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook_hybrid",
+      "name": "Webhook Hybrid",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-1200, 1200],
+      "webhookId": "component3-hybrid-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// COMPONENT 3 HYBRID - Router com Credencial + Fallback\nconsole.log('=== COMPONENT 3 HYBRID ROUTER ===');\nconsole.log('Input:', JSON.stringify($json));\n\nconst userInput = ($json.chatInput || $json.message || '').toLowerCase().trim();\nconst action = $json.action || 'list_accounts';\n\n// Router\nlet operation = 'list_accounts';\nif (userInput.includes('extrato') || userInput.includes('statement') || action === 'get_statement') {\n  operation = 'get_statement';\n} else if (userInput.includes('selecionar') || userInput.match(/\\d+/) || action === 'select_account') {\n  operation = 'select_account';\n}\n\nconsole.log('HYBRID Operation:', operation);\n\n// Preparar dados\nconst routerData = {\n  operation: operation,\n  userInput: userInput,\n  timestamp: new Date().toISOString(),\n  account_id: $json.account_id || 'f1760167-02c5-45a8-a750-96ff384330d4',\n  start_date: $json.start_date || '2020-01-01',\n  end_date: $json.end_date || '2020-01-31'\n};\n\n// Verificar se token foi enviado manualmente\nif ($json.apitoken) {\n  routerData.use_manual_token = true;\n  routerData.manual_token = $json.apitoken;\n  console.log('HYBRID: Usando token manual fornecido');\n} else {\n  routerData.use_manual_token = false;\n  console.log('HYBRID: Tentará usar credencial N8N');\n}\n\nreturn [routerData];"
+      },
+      "id": "hybrid_router",
+      "name": "Hybrid Router",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-1000, 1200]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "list_accounts",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "get_statement",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "select_account",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "fallbackOutput": "extra"
+      },
+      "id": "hybrid_switch",
+      "name": "Hybrid Switch",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [-800, 1200]
+    },
+    {
+      "parameters": {
+        "url": "https://api.nibo.com.br/empresas/v1/accounts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apitoken",
+              "value": "={{ $json.use_manual_token ? $json.manual_token : $credentials('Nibo-OceanDive').apitoken }}"
+            },
+            {
+              "name": "accept",
+              "value": "application/json"
+            },
+            {
+              "name": "user-agent",
+              "value": "N8N-Component3-Hybrid/1.0"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000,
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "hybrid_list_accounts",
+      "name": "Hybrid List Accounts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-600, 1100]
+    },
+    {
+      "parameters": {
+        "url": "=https://api.nibo.com.br/empresas/v1/accounts/{{ $json.account_id }}/views/statement",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "startDate",
+              "value": "={{ $json.start_date }}"
+            },
+            {
+              "name": "endDate",
+              "value": "={{ $json.end_date }}"
+            },
+            {
+              "name": "$orderby",
+              "value": "transactionDate"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apitoken",
+              "value": "={{ $json.use_manual_token ? $json.manual_token : $credentials('Nibo-OceanDive').apitoken }}"
+            },
+            {
+              "name": "accept",
+              "value": "application/json"
+            },
+            {
+              "name": "user-agent",
+              "value": "N8N-Component3-Hybrid/1.0"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000,
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "hybrid_get_statement",
+      "name": "Hybrid Get Statement",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-600, 1200]
+    },
+    {
+      "parameters": {
+        "jsCode": "// HYBRID ACCOUNT SELECTOR\nconsole.log('=== HYBRID ACCOUNT SELECTOR ===');\n\nconst userInput = $json.userInput;\nlet selectedAccountId = 'f1760167-02c5-45a8-a750-96ff384330d4';\nlet accountName = '1.2.1.Bradesco - C/C';\n\nconst accounts = [\n  { id: 'f1760167-02c5-45a8-a750-96ff384330d4', name: '1.2.1.Bradesco - C/C', number: 1 },\n  { id: 'd4d1965c-a41f-46d7-a0e5-8c36e8ea5b7a', name: 'Bradesco POUPANÇA', number: 2 },\n  { id: '51621850-3210-45b6-b077-6d9ddc3f5573', name: '1.3.2.Bradesco Aplicação Automática', number: 3 },\n  { id: '7cfa8c2c-72c7-485d-82e2-ae3b3f50a758', name: '1.1.1.Fundo de Caixa', number: 4 }\n];\n\nconst accountMatch = userInput.match(/\\d+/);\nif (accountMatch) {\n  const accountNumber = parseInt(accountMatch[0]);\n  const selected = accounts.find(acc => acc.number === accountNumber);\n  if (selected) {\n    selectedAccountId = selected.id;\n    accountName = selected.name;\n  }\n}\n\nreturn [{\n  success: true,\n  component: 'component3_hybrid',\n  operation: 'select_account',\n  account_id: selectedAccountId,\n  account_name: accountName,\n  message: `✅ HYBRID: Conta selecionada ${accountName}`,\n  timestamp: new Date().toISOString()\n}];"
+      },
+      "id": "hybrid_account_selector",
+      "name": "Hybrid Account Selector",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-600, 1300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// HYBRID PROCESS ACCOUNTS\nconsole.log('=== HYBRID PROCESS ACCOUNTS ===');\n\nlet accounts = [];\nlet message = '';\nlet success = false;\nlet authMethod = 'unknown';\n\ntry {\n  if ($json.error) {\n    message = `❌ HYBRID ERROR: ${$json.error.message}\\nCódigo: ${$json.error.httpCode}`;\n    if ($json.error.httpCode === '401') {\n      authMethod = 'failed';\n      message += '\\n\\n🔧 Verificar:\\n1. Credencial N8N configurada\\n2. Token manual válido';\n    }\n  } else if ($json.items && Array.isArray($json.items)) {\n    const bankAccounts = $json.items.filter(account => \n      account.type === 'BankAccount' && \n      !account.isArchived &&\n      account.isReconcilable\n    );\n    \n    accounts = bankAccounts.map((account, index) => ({\n      number: index + 1,\n      id: account.id,\n      name: account.name,\n      openBalance: account.openBalance || 0,\n      bankNumber: account.bankNumber || 'N/A'\n    }));\n    \n    success = true;\n    authMethod = 'success';\n    \n    message = `🎉 HYBRID SUCCESS! ${accounts.length} contas carregadas:\\n\\n` +\n              accounts.slice(0, 5).map(acc => \n                `${acc.number}. 🏦 ${acc.name}\\n   💰 R$ ${acc.openBalance.toFixed(2)}\\n`\n              ).join('\\n') +\n              '\\n✅ AUTENTICAÇÃO HÍBRIDA FUNCIONANDO!\\n' +\n              '🔄 Usa credencial N8N ou token manual';\n  } else {\n    message = '❌ HYBRID: Formato inesperado';\n  }\n} catch (error) {\n  message = `❌ HYBRID ERROR: ${error.message}`;\n}\n\nreturn [{\n  success: success,\n  component: 'component3_hybrid',\n  operation: 'list_accounts',\n  accounts: accounts,\n  totalAccounts: accounts.length,\n  message: message,\n  authMethod: authMethod,\n  timestamp: new Date().toISOString(),\n  version: 'HYBRID'\n}];"
+      },
+      "id": "hybrid_process_accounts",
+      "name": "Hybrid Process Accounts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-400, 1100]
+    },
+    {
+      "parameters": {
+        "jsCode": "// HYBRID PROCESS STATEMENT\nconsole.log('=== HYBRID PROCESS STATEMENT ===');\n\nlet transactions = [];\nlet message = '';\nlet success = false;\n\ntry {\n  if ($json.error) {\n    message = `❌ HYBRID STATEMENT ERROR: ${$json.error.message}`;\n    if ($json.error.httpCode === '401') {\n      message += '\\n\\n🔧 Verificar token/credencial';\n    }\n  } else if ($json.items && Array.isArray($json.items)) {\n    transactions = $json.items.map((entry, index) => ({\n      id: entry.id || `entry_${index}`,\n      date: entry.transactionDate ? entry.transactionDate.slice(0, 10) : 'N/A',\n      description: entry.description || 'Sem descrição',\n      value: parseFloat(entry.value || 0)\n    }));\n    \n    const totalCredits = transactions.filter(t => t.value > 0).reduce((sum, t) => sum + t.value, 0);\n    const totalDebits = transactions.filter(t => t.value < 0).reduce((sum, t) => sum + Math.abs(t.value), 0);\n    \n    success = true;\n    message = `🎉 HYBRID STATEMENT SUCCESS!\\n${transactions.length} lançamentos\\n\\n` +\n              `💰 Créditos: R$ ${totalCredits.toFixed(2)}\\n` +\n              `💸 Débitos: R$ ${totalDebits.toFixed(2)}\\n\\n` +\n              `✅ EXTRATO HÍBRIDO FUNCIONANDO!`;\n  } else {\n    message = '❌ HYBRID: Sem lançamentos no período';\n  }\n} catch (error) {\n  message = `❌ HYBRID STATEMENT ERROR: ${error.message}`;\n}\n\nreturn [{\n  success: success,\n  component: 'component3_hybrid',\n  operation: 'get_statement',\n  transactions: transactions,\n  message: message,\n  timestamp: new Date().toISOString(),\n  version: 'HYBRID'\n}];"
+      },
+      "id": "hybrid_process_statement",
+      "name": "Hybrid Process Statement",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-400, 1200]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "hybrid_merge",
+      "name": "Hybrid Merge",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [-200, 1200]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "hybrid_respond",
+      "name": "Hybrid Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [0, 1200]
+    }
+  ],
+  "connections": {
+    "Webhook Hybrid": {
+      "main": [[{
+        "node": "Hybrid Router",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Hybrid Router": {
+      "main": [[{
+        "node": "Hybrid Switch",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Hybrid Switch": {
+      "main": [
+        [{
+          "node": "Hybrid List Accounts",
+          "type": "main",
+          "index": 0
+        }],
+        [{
+          "node": "Hybrid Get Statement",
+          "type": "main",
+          "index": 0
+        }],
+        [{
+          "node": "Hybrid Account Selector",
+          "type": "main",
+          "index": 0
+        }]
+      ]
+    },
+    "Hybrid List Accounts": {
+      "main": [[{
+        "node": "Hybrid Process Accounts",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Hybrid Get Statement": {
+      "main": [[{
+        "node": "Hybrid Process Statement",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Hybrid Account Selector": {
+      "main": [[{
+        "node": "Hybrid Merge",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Hybrid Process Accounts": {
+      "main": [[{
+        "node": "Hybrid Merge",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Hybrid Process Statement": {
+      "main": [[{
+        "node": "Hybrid Merge",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Hybrid Merge": {
+      "main": [[{
+        "node": "Hybrid Respond",
+        "type": "main",
+        "index": 0
+      }]]
+    }
+  }
+}

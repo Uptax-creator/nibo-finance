@@ -1,0 +1,246 @@
+{
+  "processing_timestamp": "20250909_095408",
+  "summary": {
+    "total_files_processed": 21,
+    "successful_extractions": 21,
+    "failed_extractions": 0,
+    "success_rate": 1.0,
+    "total_transactions_extracted": 6461,
+    "average_balance_accuracy": 0.28584690834870236,
+    "total_credits_processed": 130513991.47999997,
+    "total_debits_processed": 32089845.869999994
+  },
+  "file_details": [
+    {
+      "file_name": "Abril 2020.pdf",
+      "file_path": "/Users/kleber.ribeiro/Library/CloudStorage/OneDrive-UPTAXSolucoestributarias/uptaxdev/N8N/zprojects/nibo_finance/movimento_pdf/2020_pdf/Abril 2020.pdf",
+      "transactions_extracted": 223,
+      "balance_accuracy": 0.242152466367713,
+      "total_credits": 404310.65,
+      "total_debits": 580562.3,
+      "invalid_transactions": 169,
+      "data_integrity_score": 0.242152466367713,
+      "processing_status": "SUCCESS"
+    },
+    {
+      "file_name": "Dezembro 2020.pdf",
+      "file_path": "/Users/kleber.ribeiro/Library/CloudStorage/OneDrive-UPTAXSolucoestributarias/uptaxdev/N8N/zprojects/nibo_finance/movimento_pdf/2020_pdf/Dezembro 2020.pdf",
+      "transactions_extracted": 290,
+      "balance_accuracy": 0.2689655172413793,
+      "total_credits": 734080.75,
+      "total_debits": 1438343.0799999998,
+      "invalid_transactions": 212,
+      "data_integrity_score": 0.2689655172413793,
+      "processing_status": "SUCCESS"
+    },
+    {
+      "file_name": "Fevereiro 2020.pdf",
+      "file_path": "/Users/kleber.ribeiro/Library/CloudStorage/OneDrive-UPTAXSolucoestributarias/uptaxdev/N8N/zprojects/nibo_finance/movimento_pdf/2020_pdf/Fevereiro 2020.pdf",
+      "transactions_extracted": 223,
+      "balance_accuracy": 0.2645739910313901,
+      "total_credits": 410026.61,
+      "total_debits": 398845.3399999999,
+      "invalid_transactions": 164,
+      "data_integrity_score": 0.2645739910313901,
+      "processing_status": "SUCCESS"
+    },
+    {
+      "file_name": "Janeiro 2020.pdf",
+      "file_path": "/Users/kleber.ribeiro/Library/CloudStorage/OneDrive-UPTAXSolucoestributarias/uptaxdev/N8N/zprojects/nibo_finance/movimento_pdf/2020_pdf/Janeiro 2020.pdf",
+      "transactions_extracted": 185,
+      "balance_accuracy": 0.21621621621621623,
+      "total_credits": 314132.63,
+      "total_debits": 1044172.54,
+      "invalid_transactions": 145,
+      "data_integrity_score": 0.21621621621621623,
+      "processing_status": "SUCCESS"
+    },
+    {
+      "file_name": "Julho 2020.pdf",
+      "file_path": "/Users/kleber.ribeiro/Library/CloudStorage/OneDrive-UPTAXSolucoestributarias/uptaxdev/N8N/zprojects/nibo_finance/movimento_pdf/2020_pdf/Julho 2020.pdf",
+      "transactions_extracted": 411,
+      "balance_accuracy": 0.27007299270072993,
+      "total_credits": 911065.22,
+      "total_debits": 1010576.0,
+      "invalid_transactions": 300,
+      "data_integrity_score": 0.27007299270072993,
+      "processing_status": "SUCCESS"
+    },
+    {
+      "file_name": "Junho 2020.pdf",
+      "file_path": "/Users/kleber.ribeiro/Library/CloudStorage/OneDrive-UPTAXSolucoestributarias/uptaxdev/N8N/zprojects/nibo_finance/movimento_pdf/2020_pdf/Junho 2020.pdf",
+      "transactions_extracted": 310,
+      "balance_accuracy": 0.2129032258064516,
+      "total_credits": 489485.51,
+      "total_debits": 2071952.46,
+      "invalid_transactions": 244,
+      "data_integrity_score": 0.2129032258064516,
+      "processing_status": "SUCCESS"
+    },
+    {
+      "file_name": "Maio 2020.pdf",
+      "file_path": "/Users/kleber.ribeiro/Library/CloudStorage/OneDrive-UPTAXSolucoestributarias/uptaxdev/N8N/zprojects/nibo_finance/movimento_pdf/2020_pdf/Maio 2020.pdf",
+      "transactions_extracted": 209,
+      "balance_accuracy": 0.4019138755980861,
+      "total_credits": 481130.19,
+      "total_debits": 409523.44000000006,
+      "invalid_transactions": 125,
+      "data_integrity_score": 0.4019138755980861,
+      "processing_status": "SUCCESS"
+    },
+    {
+      "file_name": "Março 2020.pdf",
+      "file_path": "/Users/kleber.ribeiro/Library/CloudStorage/OneDrive-UPTAXSolucoestributarias/uptaxdev/N8N/zprojects/nibo_finance/movimento_pdf/2020_pdf/Março 2020.pdf",
+      "transactions_extracted": 229,
+      "balance_accuracy": 0.2838427947598253,
+      "total_credits": 322382.77999999997,
+      "total_debits": 556528.2000000001,
+      "invalid_transactions": 164,
+      "data_integrity_score": 0.2838427947598253,
+      "processing_status": "SUCCESS"
+    },
+    {
+      "file_name": "Novembro 2020.pdf",
+      "file_path": "/Users/kleber.ribeiro/Library/CloudStorage/OneDrive-UPTAXSolucoestributarias/uptaxdev/N8N/zprojects/nibo_finance/movimento_pdf/2020_pdf/Novembro 2020.pdf",
+      "transactions_extracted": 366,
+      "balance_accuracy": 0.34153005464480873,
+      "total_credits": 686727.27,
+      "total_debits": 1250943.7599999998,
+      "invalid_transactions": 241,
+      "data_integrity_score": 0.34153005464480873,
+      "processing_status": "SUCCESS"
+    },
+    {
+      "file_name": "Outubro 2020.pdf",
+      "file_path": "/Users/kleber.ribeiro/Library/CloudStorage/OneDrive-UPTAXSolucoestributarias/uptaxdev/N8N/zprojects/nibo_finance/movimento_pdf/2020_pdf/Outubro 2020.pdf",
+      "transactions_extracted": 433,
+      "balance_accuracy": 0.2702078521939954,
+      "total_credits": 777236.0700000001,
+      "total_debits": 1410592.7399999998,
+      "invalid_transactions": 316,
+      "data_integrity_score": 0.2702078521939954,
+      "processing_status": "SUCCESS"
+    },
+    {
+      "file_name": "Setembro 2020.pdf",
+      "file_path": "/Users/kleber.ribeiro/Library/CloudStorage/OneDrive-UPTAXSolucoestributarias/uptaxdev/N8N/zprojects/nibo_finance/movimento_pdf/2020_pdf/Setembro 2020.pdf",
+      "transactions_extracted": 379,
+      "balance_accuracy": 0.2717678100263852,
+      "total_credits": 3050884.22,
+      "total_debits": 5955600.12,
+      "invalid_transactions": 276,
+      "data_integrity_score": 0.2717678100263852,
+      "processing_status": "SUCCESS"
+    },
+    {
+      "file_name": "Abril.pdf",
+      "file_path": "/Users/kleber.ribeiro/Library/CloudStorage/OneDrive-UPTAXSolucoestributarias/uptaxdev/N8N/zprojects/nibo_finance/movimento_pdf/2021_pdf/Abril.pdf",
+      "transactions_extracted": 307,
+      "balance_accuracy": 0.2931596091205212,
+      "total_credits": 1235534.85,
+      "total_debits": 2337994.8600000003,
+      "invalid_transactions": 217,
+      "data_integrity_score": 0.2931596091205212,
+      "processing_status": "SUCCESS"
+    },
+    {
+      "file_name": "Agosto.pdf",
+      "file_path": "/Users/kleber.ribeiro/Library/CloudStorage/OneDrive-UPTAXSolucoestributarias/uptaxdev/N8N/zprojects/nibo_finance/movimento_pdf/2021_pdf/Agosto.pdf",
+      "transactions_extracted": 392,
+      "balance_accuracy": 0.35459183673469385,
+      "total_credits": 696072.38,
+      "total_debits": 1191344.88,
+      "invalid_transactions": 253,
+      "data_integrity_score": 0.35459183673469385,
+      "processing_status": "SUCCESS"
+    },
+    {
+      "file_name": "Fevereiro.pdf",
+      "file_path": "/Users/kleber.ribeiro/Library/CloudStorage/OneDrive-UPTAXSolucoestributarias/uptaxdev/N8N/zprojects/nibo_finance/movimento_pdf/2021_pdf/Fevereiro.pdf",
+      "transactions_extracted": 293,
+      "balance_accuracy": 0.4232081911262799,
+      "total_credits": 618010.2699999999,
+      "total_debits": 687831.0599999999,
+      "invalid_transactions": 169,
+      "data_integrity_score": 0.4232081911262799,
+      "processing_status": "SUCCESS"
+    },
+    {
+      "file_name": "Janeiro.pdf",
+      "file_path": "/Users/kleber.ribeiro/Library/CloudStorage/OneDrive-UPTAXSolucoestributarias/uptaxdev/N8N/zprojects/nibo_finance/movimento_pdf/2021_pdf/Janeiro.pdf",
+      "transactions_extracted": 297,
+      "balance_accuracy": 0.2895622895622896,
+      "total_credits": 608040.2,
+      "total_debits": 753439.63,
+      "invalid_transactions": 211,
+      "data_integrity_score": 0.2895622895622896,
+      "processing_status": "SUCCESS"
+    },
+    {
+      "file_name": "Julho.pdf",
+      "file_path": "/Users/kleber.ribeiro/Library/CloudStorage/OneDrive-UPTAXSolucoestributarias/uptaxdev/N8N/zprojects/nibo_finance/movimento_pdf/2021_pdf/Julho.pdf",
+      "transactions_extracted": 425,
+      "balance_accuracy": 0.32,
+      "total_credits": 856071.49,
+      "total_debits": 2208129.46,
+      "invalid_transactions": 289,
+      "data_integrity_score": 0.32,
+      "processing_status": "SUCCESS"
+    },
+    {
+      "file_name": "Junho.pdf",
+      "file_path": "/Users/kleber.ribeiro/Library/CloudStorage/OneDrive-UPTAXSolucoestributarias/uptaxdev/N8N/zprojects/nibo_finance/movimento_pdf/2021_pdf/Junho.pdf",
+      "transactions_extracted": 392,
+      "balance_accuracy": 0.33163265306122447,
+      "total_credits": 1187629.4500000002,
+      "total_debits": 2268256.9,
+      "invalid_transactions": 262,
+      "data_integrity_score": 0.33163265306122447,
+      "processing_status": "SUCCESS"
+    },
+    {
+      "file_name": "Maio 2021.pdf",
+      "file_path": "/Users/kleber.ribeiro/Library/CloudStorage/OneDrive-UPTAXSolucoestributarias/uptaxdev/N8N/zprojects/nibo_finance/movimento_pdf/2021_pdf/Maio 2021.pdf",
+      "transactions_extracted": 333,
+      "balance_accuracy": 0.2972972972972973,
+      "total_credits": 718931.94,
+      "total_debits": 1052323.94,
+      "invalid_transactions": 234,
+      "data_integrity_score": 0.2972972972972973,
+      "processing_status": "SUCCESS"
+    },
+    {
+      "file_name": "Março.pdf",
+      "file_path": "/Users/kleber.ribeiro/Library/CloudStorage/OneDrive-UPTAXSolucoestributarias/uptaxdev/N8N/zprojects/nibo_finance/movimento_pdf/2021_pdf/Março.pdf",
+      "transactions_extracted": 350,
+      "balance_accuracy": 0.26857142857142857,
+      "total_credits": 1489940.8900000001,
+      "total_debits": 3326010.92,
+      "invalid_transactions": 256,
+      "data_integrity_score": 0.26857142857142857,
+      "processing_status": "SUCCESS"
+    },
+    {
+      "file_name": "Setembro.pdf",
+      "file_path": "/Users/kleber.ribeiro/Library/CloudStorage/OneDrive-UPTAXSolucoestributarias/uptaxdev/N8N/zprojects/nibo_finance/movimento_pdf/2021_pdf/Setembro.pdf",
+      "transactions_extracted": 374,
+      "balance_accuracy": 0.35561497326203206,
+      "total_credits": 958609.37,
+      "total_debits": 2136874.2399999998,
+      "invalid_transactions": 241,
+      "data_integrity_score": 0.35561497326203206,
+      "processing_status": "SUCCESS"
+    },
+    {
+      "file_name": "Dezembro uni24.pdf",
+      "file_path": "/Users/kleber.ribeiro/Library/CloudStorage/OneDrive-UPTAXSolucoestributarias/uptaxdev/N8N/zprojects/nibo_finance/movimento_pdf/2024_pdf/Dezembro uni24.pdf",
+      "transactions_extracted": 40,
+      "balance_accuracy": 0.025,
+      "total_credits": 113563688.73999998,
+      "total_debits": 0.0,
+      "invalid_transactions": 39,
+      "data_integrity_score": 0.025,
+      "processing_status": "SUCCESS"
+    }
+  ]
+}

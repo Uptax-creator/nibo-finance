@@ -1,0 +1,156 @@
+{
+  "name": "Component 3 - API Nibo Mock",
+  "description": "Versão mock para testar sem credenciais reais",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST", 
+        "path": "mock/nibo",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook_mock_nibo",
+      "name": "Webhook Mock Nibo",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-800, 300],
+      "webhookId": "nibo-mock-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// MOCK API NIBO - ROUTER DE OPERAÇÕES\nconsole.log('=== MOCK API NIBO ===');\nconsole.log('Input:', JSON.stringify($json));\n\nconst userInput = ($json.chatInput || $json.message || '').toLowerCase().trim();\nconst action = $json.action || 'list_accounts';\n\n// Definir operação\nlet operation = 'list_accounts';\n\nif (userInput.includes('conta') || userInput.includes('list') || action === 'list_accounts') {\n  operation = 'list_accounts';\n} else if (userInput.includes('extrato') || userInput.includes('statement') || action === 'get_statement') {\n  operation = 'get_statement';\n} else if (userInput.includes('selecionar') || userInput.match(/\\\\d+/) || action === 'select_account') {\n  operation = 'select_account';\n}\n\nconsole.log('Operation determined:', operation);\n\nreturn [{\n  operation: operation,\n  userInput: userInput,\n  timestamp: new Date().toISOString(),\n  account_id: $json.account_id || null,\n  start_date: $json.start_date || '2020-01-01',\n  end_date: $json.end_date || '2020-01-31'\n}];"
+      },
+      "id": "mock_router",
+      "name": "Mock Router",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-600, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "list_accounts",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "get_statement",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "fallbackOutput": "extra"
+      },
+      "id": "mock_switch",
+      "name": "Mock Switch",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [-400, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// MOCK - LISTA DE CONTAS\nconsole.log('=== MOCK LIST ACCOUNTS ===');\n\n// Simular resposta da API Nibo\nconst mockAccounts = {\n  value: [\n    {\n      Id: 'acc_001',\n      Name: 'Bradesco Conta Corrente',\n      BankName: 'Banco Bradesco S.A.',\n      AccountTypeName: 'Conta Corrente',\n      BankAgency: '1234',\n      BankAccount: '12345-6'\n    },\n    {\n      Id: 'acc_002',\n      Name: 'Bradesco Poupança',\n      BankName: 'Banco Bradesco S.A.',\n      AccountTypeName: 'Conta Poupança',\n      BankAgency: '1234',\n      BankAccount: '98765-4'\n    },\n    {\n      Id: 'acc_003',\n      Name: 'Itaú Conta Corrente',\n      BankName: 'Itaú Unibanco S.A.',\n      AccountTypeName: 'Conta Corrente',\n      BankAgency: '5678',\n      BankAccount: '11111-1'\n    }\n  ]\n};\n\nconst accounts = mockAccounts.value.map((account, index) => ({\n  number: index + 1,\n  id: account.Id,\n  name: account.Name,\n  bank: account.BankName,\n  type: account.AccountTypeName,\n  agency: account.BankAgency,\n  accountNumber: account.BankAccount\n}));\n\nconst message = `📋 Contas encontradas: ${accounts.length}\\\\n\\\\n` +\n              accounts.map(acc => \n                `${acc.number}. ${acc.name}\\\\n` +\n                `   🏦 ${acc.bank}\\\\n` +\n                `   📊 ${acc.type}\\\\n` +\n                `   🔢 Ag: ${acc.agency} CC: ${acc.accountNumber}\\\\n`\n              ).join('\\\\n') +\n              '\\\\n💬 Digite o número da conta para selecionar:';\n\nconst response = {\n  success: true,\n  component: 'api_nibo_mock',\n  operation: 'list_accounts',\n  accounts: accounts,\n  message: message,\n  timestamp: new Date().toISOString(),\n  mock: true,\n  next_steps: [\n    'Selecione uma conta digitando o número',\n    'Informe o período desejado',\n    'Execute a busca do extrato'\n  ]\n};\n\nconsole.log('Mock Accounts Response:', response);\n\nreturn [response];"
+      },
+      "id": "mock_list_accounts",
+      "name": "Mock List Accounts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-200, 200]
+    },
+    {
+      "parameters": {
+        "jsCode": "// MOCK - EXTRATO DE CONTA\nconsole.log('=== MOCK GET STATEMENT ===');\n\n// Simular resposta da API Nibo Statement\nconst mockStatement = {\n  value: [\n    {\n      Id: 'entry_001',\n      Date: '2020-01-02',\n      Description: 'PIX RECEBIDO - CLIENTE XPTO',\n      Value: 1500.00,\n      CategoryName: 'Receitas',\n      Reconciled: false\n    },\n    {\n      Id: 'entry_002',\n      Date: '2020-01-03',\n      Description: 'TED ENVIADA - FORNECEDOR ABC',\n      Value: -800.50,\n      CategoryName: 'Despesas Operacionais',\n      Reconciled: false\n    },\n    {\n      Id: 'entry_003',\n      Date: '2020-01-05',\n      Description: 'DEPOSITO EM CONTA',\n      Value: 2000.00,\n      CategoryName: 'Receitas',\n      Reconciled: true\n    },\n    {\n      Id: 'entry_004',\n      Date: '2020-01-08',\n      Description: 'PAGAMENTO BOLETO',\n      Value: -350.75,\n      CategoryName: 'Despesas Administrativas',\n      Reconciled: false\n    }\n  ]\n};\n\nconst transactions = mockStatement.value.map((entry, index) => ({\n  id: entry.Id,\n  date: entry.Date,\n  description: entry.Description,\n  value: parseFloat(entry.Value),\n  type: entry.Value >= 0 ? 'credit' : 'debit',\n  category: entry.CategoryName,\n  reconciled: entry.Reconciled\n}));\n\n// Calcular resumo\nconst credits = transactions.filter(t => t.type === 'credit');\nconst debits = transactions.filter(t => t.type === 'debit');\nconst totalCredits = credits.reduce((sum, t) => sum + t.value, 0);\nconst totalDebits = debits.reduce((sum, t) => sum + Math.abs(t.value), 0);\n\nconst summary = {\n  total_transactions: transactions.length,\n  total_credits: totalCredits,\n  total_debits: totalDebits,\n  net_balance: totalCredits - totalDebits,\n  reconciled_count: transactions.filter(t => t.reconciled).length,\n  pending_count: transactions.filter(t => !t.reconciled).length\n};\n\nconst message = `💰 Extrato MOCK carregado com sucesso!\\\\n\\\\n` +\n              `📊 Resumo do período:\\\\n` +\n              `• Total de lançamentos: ${summary.total_transactions}\\\\n` +\n              `• Créditos: R$ ${summary.total_credits.toFixed(2)}\\\\n` +\n              `• Débitos: R$ ${summary.total_debits.toFixed(2)}\\\\n` +\n              `• Saldo líquido: R$ ${summary.net_balance.toFixed(2)}\\\\n` +\n              `• Conciliados: ${summary.reconciled_count}\\\\n` +\n              `• Pendentes: ${summary.pending_count}\\\\n\\\\n` +\n              `🎯 Próximo passo: Configurar API real`;\n\nconst response = {\n  success: true,\n  component: 'api_nibo_mock',\n  operation: 'get_statement',\n  data: {\n    transactions: transactions,\n    summary: summary\n  },\n  message: message,\n  timestamp: new Date().toISOString(),\n  mock: true,\n  next_steps: [\n    'Configurar credenciais API Nibo real',\n    'Testar endpoint real',\n    'Executar conciliação com dados reais'\n  ]\n};\n\nconsole.log('Mock Statement Response:', response);\n\nreturn [response];"
+      },
+      "id": "mock_get_statement",
+      "name": "Mock Get Statement",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-200, 400]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "merge_mock_responses",
+      "name": "Merge Mock Responses",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [0, 300]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "respond_mock_nibo",
+      "name": "Respond Mock Nibo",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [200, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Mock Nibo": {
+      "main": [[{
+        "node": "Mock Router",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Mock Router": {
+      "main": [[{
+        "node": "Mock Switch",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Mock Switch": {
+      "main": [
+        [{
+          "node": "Mock List Accounts",
+          "type": "main",
+          "index": 0
+        }],
+        [{
+          "node": "Mock Get Statement", 
+          "type": "main",
+          "index": 0
+        }]
+      ]
+    },
+    "Mock List Accounts": {
+      "main": [[{
+        "node": "Merge Mock Responses",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Mock Get Statement": {
+      "main": [[{
+        "node": "Merge Mock Responses",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Merge Mock Responses": {
+      "main": [[{
+        "node": "Respond Mock Nibo",
+        "type": "main",
+        "index": 0
+      }]]
+    }
+  }
+}

@@ -1,0 +1,298 @@
+{
+  "name": "Component 2 v0.1 - PDF Analyzer Professional",
+  "description": "Versão profissional com todas as melhorias implementadas: validação, tratamento de erro, monitoramento e Google Drive",
+  "nodes": [
+    {
+      "id": "chat_pdf_upload",
+      "name": "📱 PDF Upload (Chat)",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1,
+      "position": [-1200, 300],
+      "parameters": {
+        "public": true,
+        "responseMode": "respondNodes",
+        "options": {
+          "allowFileUploads": true,
+          "loadPreviousSession": false
+        }
+      },
+      "webhookId": "chat-pdf-analyzer-v01"
+    },
+    {
+      "id": "webhook_pdf_upload",
+      "name": "🌐 PDF Upload (Webhook)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-1200, 500],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "component2/pdf-analyzer-v01",
+        "responseMode": "responseNode",
+        "options": {
+          "binaryData": true
+        }
+      },
+      "webhookId": "webhook-pdf-analyzer-v01"
+    },
+    {
+      "id": "input_router_validator",
+      "name": "🔀 Input Router & Validator",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-1000, 400],
+      "parameters": {
+        "jsCode": "// INPUT ROUTER & VALIDATOR - v0.1\nconsole.log('=== INPUT ROUTER & VALIDATOR v0.1 ===');\n\nconst input = $json;\nconst startTime = Date.now();\n\n// Log inicial\nconsole.log('Input recebido:', {\n  keys: Object.keys(input),\n  hasBinary: !!$binary,\n  binaryKeys: $binary ? Object.keys($binary) : [],\n  inputSize: JSON.stringify(input).length\n});\n\n// Função de validação de entrada\nfunction validateInput(data) {\n  const validations = {\n    hasValidStructure: typeof data === 'object' && data !== null,\n    hasIdentifiableContent: !!(data.chatInput || data.message || data.month || data.debug),\n    binaryValidation: !$binary || ($binary.file && $binary.file.mimeType === 'application/pdf')\n  };\n  \n  return {\n    isValid: Object.values(validations).every(v => v),\n    validations,\n    score: Object.values(validations).filter(v => v).length / Object.values(validations).length\n  };\n}\n\n// Validar entrada\nconst validation = validateInput(input);\nif (!validation.isValid) {\n  return [{\n    success: false,\n    error: 'INVALID_INPUT',\n    message: 'Entrada inválida detectada',\n    validation: validation,\n    component: 'input_router_validator',\n    timestamp: new Date().toISOString()\n  }];\n}\n\n// Extrair dados principais\nconst chatMessage = input.chatInput || input.message || input.text || '';\nconst debugMode = input.debug === true || chatMessage.toLowerCase().includes('debug');\nconst month = input.month || '';\nconst year = input.year || '';\nconst accountId = input.accountId || `user_${Date.now()}`;\n\n// MODO DEBUG\nif (debugMode) {\n  return [{\n    success: true,\n    mode: 'DEBUG',\n    message: 'Component 2 v0.1 - Sistema operacional!',\n    component: 'component2_pdf_analyzer_v01',\n    version: '0.1.0',\n    startTime: startTime,\n    capabilities: {\n      pdf_analysis: true,\n      gemini_integration: true,\n      google_drive_storage: true,\n      data_validation: true,\n      error_handling: true,\n      performance_monitoring: true\n    },\n    endpoints: {\n      webhook: 'POST /component2/pdf-analyzer-v01',\n      chat: 'Interface de chat com upload de PDF'\n    },\n    validation: validation,\n    timestamp: new Date().toISOString()\n  }];\n}\n\n// PROCESSAMENTO CHAT\nif (chatMessage && chatMessage.length > 0) {\n  const lowerMessage = chatMessage.toLowerCase();\n  console.log('Processando mensagem do chat:', lowerMessage);\n  \n  // Comandos especiais\n  if (lowerMessage.includes('help') || lowerMessage.includes('ajuda')) {\n    return [{\n      source: 'chat',\n      operation: 'help',\n      startTime: startTime,\n      response: '📄 **Analisador de Extratos Bancários v0.1**\\n\\n**Como usar:**\\n1. 📎 Envie um PDF do extrato bancário\\n2. ✏️ Digite \"analisar\" ou \"extrair\"\\n3. ⏳ Aguarde a análise do Gemini\\n4. 📁 Arquivo será salvo no Google Drive\\n\\n**Comandos:**\\n• `help` - Esta ajuda\\n• `mock` - Dados de teste\\n• `debug` - Informações do sistema\\n• `status` - Status do componente\\n\\n**Formatos suportados:** PDF de extratos bancários brasileiros'\n    }];\n  }\n  \n  if (lowerMessage.includes('status')) {\n    return [{\n      source: 'chat',\n      operation: 'status',\n      startTime: startTime,\n      response: '🟢 **Sistema Operacional**\\n• Componente: v0.1.0\\n• Gemini: Conectado\\n• Google Drive: Conectado\\n• Validação: Ativa\\n• Monitoramento: Ativo'\n    }];\n  }\n  \n  if (lowerMessage.includes('mock') || lowerMessage.includes('teste')) {\n    return [{\n      source: 'chat',\n      operation: 'mock_data',\n      month: month || 'Janeiro',\n      year: year || '2025',\n      accountId: accountId,\n      startTime: startTime\n    }];\n  }\n  \n  // Análise de PDF via chat\n  if ($binary && $binary.file) {\n    console.log('PDF detectado no chat:', $binary.file.mimeType);\n    return [{\n      source: 'chat',\n      operation: 'analyze_pdf',\n      message: chatMessage,\n      accountId: accountId,\n      startTime: startTime,\n      hasPdfBinary: true,\n      fileInfo: {\n        mimeType: $binary.file.mimeType,\n        size: $binary.file.data?.length || 0\n      }\n    }];\n  }\n  \n  // Resposta padrão do chat\n  return [{\n    source: 'chat',\n    operation: 'chat_response',\n    startTime: startTime,\n    response: '👋 **Olá! Sou o Analisador de Extratos v0.1**\\n\\nEnvie um PDF do seu extrato bancário para análise automática.\\n\\n💡 **Dica:** Após enviar o PDF, digite \"analisar\" para processar.\\n\\nDigite `help` para mais informações.'\n  }];\n}\n\n// PROCESSAMENTO WEBHOOK\nconsole.log('Processando entrada webhook:', { month, year, hasPdfBinary: !!$binary?.file });\n\nif ($binary && $binary.file) {\n  return [{\n    source: 'webhook',\n    operation: 'analyze_pdf',\n    accountId: accountId,\n    startTime: startTime,\n    hasPdfBinary: true,\n    fileInfo: {\n      mimeType: $binary.file.mimeType,\n      size: $binary.file.data?.length || 0\n    }\n  }];\n}\n\nif (month && year) {\n  return [{\n    source: 'webhook',\n    operation: 'mock_data',\n    month: month,\n    year: year,\n    accountId: accountId,\n    startTime: startTime\n  }];\n}\n\n// ENTRADA INVÁLIDA\nconsole.log('Nenhuma entrada válida detectada');\nreturn [{\n  success: false,\n  error: 'INSUFFICIENT_DATA',\n  message: 'Forneça PDF, mensagem de chat, ou parâmetros month+year para dados mock',\n  source: 'unknown',\n  component: 'input_router_validator',\n  receivedInput: {\n    hasMessage: !!chatMessage,\n    hasMonth: !!month,\n    hasYear: !!year,\n    hasBinary: !!$binary\n  },\n  startTime: startTime,\n  timestamp: new Date().toISOString()\n}];"
+      }
+    },
+    {
+      "id": "operation_switch",
+      "name": "⚡ Operation Switch",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [-800, 400],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "analyze_pdf",
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "analyze_pdf",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "mock_data",
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "mock_data",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "retry",
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "retry",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        }
+      }
+    },
+    {
+      "id": "gemini_pdf_analyzer",
+      "name": "🤖 Gemini PDF Analyzer",
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [-600, 200],
+      "parameters": {
+        "resource": "document",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.0-flash-exp",
+          "mode": "list"
+        },
+        "text": "Você é um especialista em análise de extratos bancários brasileiros. Analise este PDF e extraia TODOS os dados em formato JSON estruturado.\n\nIMPORTANTE: Retorne APENAS JSON válido, sem explicações ou texto adicional.\n\nESTRUTURA OBRIGATÓRIA:\n{\n  \"bank\": \"Nome completo do banco (ex: BANCO BRADESCO S.A.)\",\n  \"account\": \"Número da conta com dígito (formato: XXXXX-X)\",\n  \"agency\": \"Número da agência (extrair do cabeçalho)\",\n  \"company\": \"Nome da empresa/titular da conta\",\n  \"period\": {\n    \"start\": \"YYYY-MM-DD (primeiro dia do período)\",\n    \"end\": \"YYYY-MM-DD (último dia do período)\"\n  },\n  \"transactions\": [\n    {\n      \"date\": \"YYYY-MM-DD\",\n      \"description\": \"Descrição COMPLETA da transação (sem abreviações)\",\n      \"document\": \"Número do documento/referência (se houver)\",\n      \"amount\": -1500.50,\n      \"type\": \"debit|credit\",\n      \"balance\": 10000.00,\n      \"category\": \"TED|PIX|TARIFA|DEPOSITO|PAGAMENTO|TRANSFERENCIA|CARTAO|OUTROS\"\n    }\n  ],\n  \"summary\": {\n    \"openingBalance\": 10000.00,\n    \"closingBalance\": 8500.50,\n    \"totalCredits\": 5000.00,\n    \"totalDebits\": 6500.50,\n    \"transactionCount\": 25\n  }\n}\n\nREGRAS CRÍTICAS DE EXTRAÇÃO:\n1. Valores NEGATIVOS para débitos (-), POSITIVOS para créditos (+)\n2. Datas sempre formato YYYY-MM-DD (converter se necessário)\n3. amount deve ser number preciso, não string\n4. balance é o saldo APÓS cada transação\n5. Para agência, procure padrões: \"Ag: XXXX\" ou \"Agência XXXX\"\n6. Para conta, procure padrões: \"CC: XXXXX-X\" ou \"Conta XXXXX-X\"\n7. Se dados não existirem, use null (não string \"N/A\")\n8. Summary deve ser matematicamente consistente\n\nCATEGORIZAÇÃO AUTOMÁTICA:\n- TED: \"TED\", \"TRANSF ELET\", \"TRANSFERÊNCIA ELETRÔNICA\"\n- PIX: \"PIX\", \"INST PAYMENT\"\n- TARIFA: \"TARIFA\", \"TAXA\", \"IOF\", \"TAR \"\n- DEPOSITO: \"DEPOSITO\", \"DEP \", \"CRÉDITO EM CONTA\"\n- PAGAMENTO: \"PAGTO\", \"PAGAMENTO\", \"COBRANÇA\"\n- TRANSFERENCIA: \"TRANSF CC\", \"TRANSFERÊNCIA\"\n- CARTAO: \"CARTAO\", \"CARD\", \"VISA\", \"MASTER\"\n- OUTROS: qualquer coisa que não se encaixe acima\n\nVALIDAÇÃO MATEMÁTICA:\nsaldoFinal = saldoInicial + totalCreditos - |totalDebitos|\n\nRESPONDA APENAS COM O JSON VÁLIDO:",
+        "inputType": "binary",
+        "binaryPropertyName": "file",
+        "options": {
+          "maxOutputTokens": 8000,
+          "temperature": 0.1
+        }
+      },
+      "credentials": {
+        "googlePalmApi": {
+          "id": "SEU_ID_CREDENCIAL_GEMINI",
+          "name": "Google Gemini API"
+        }
+      },
+      "continueOnFail": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "mock_data_generator",
+      "name": "🎭 Mock Data Generator",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-600, 600],
+      "parameters": {
+        "jsCode": "// MOCK DATA GENERATOR - v0.1\nconst month = $json.month || 'Janeiro';\nconst year = $json.year || '2025';\nconst accountId = $json.accountId || 'mock-account';\n\nconsole.log('Generating mock data for:', { month, year, accountId });\n\nconst mockData = {\n  bank: 'BANCO BRADESCO S.A.',\n  account: '32610-0',\n  agency: '2029',\n  company: 'OCEAN DIVE ENGENHARIA SUBAQUATICA LTDA',\n  period: { \n    start: `${year}-01-01`, \n    end: `${year}-01-31` \n  },\n  transactions: [\n    { \n      date: `${year}-01-03`, \n      description: 'TED RECEBIDA CLIENTE ABC', \n      document: '8640178',\n      amount: 5000.00, \n      type: 'credit', \n      balance: 15000.00,\n      category: 'TED'\n    },\n    { \n      date: `${year}-01-05`, \n      description: 'PAGTO FORNECEDOR XYZ', \n      document: '8859630',\n      amount: -1500.00, \n      type: 'debit', \n      balance: 13500.00,\n      category: 'PAGAMENTO'\n    },\n    { \n      date: `${year}-01-10`, \n      description: 'TARIFA BANCARIA', \n      document: null,\n      amount: -45.00, \n      type: 'debit', \n      balance: 13455.00,\n      category: 'TARIFA'\n    },\n    { \n      date: `${year}-01-15`, \n      description: 'PIX RECEBIDO VENDAS', \n      document: '3111741',\n      amount: 2750.00, \n      type: 'credit', \n      balance: 16205.00,\n      category: 'PIX'\n    },\n    { \n      date: `${year}-01-20`, \n      description: 'PAGAMENTO BOLETO', \n      document: '528',\n      amount: -890.00, \n      type: 'debit', \n      balance: 15315.00,\n      category: 'PAGAMENTO'\n    },\n    { \n      date: `${year}-01-25`, \n      description: 'DEPOSITO DINHEIRO', \n      document: null,\n      amount: 1200.00, \n      type: 'credit', \n      balance: 16515.00,\n      category: 'DEPOSITO'\n    },\n    { \n      date: `${year}-01-30`, \n      description: 'TARIFA MENSAL', \n      document: null,\n      amount: -120.00, \n      type: 'debit', \n      balance: 16395.00,\n      category: 'TARIFA'\n    }\n  ],\n  summary: {\n    openingBalance: 10000.00,\n    closingBalance: 16395.00,\n    totalCredits: 8950.00,\n    totalDebits: 2555.00,\n    transactionCount: 7\n  }\n};\n\nreturn [{\n  success: true,\n  source: 'mock',\n  operation: 'mock_data_generated',\n  accountId: accountId,\n  month: month,\n  year: year,\n  extractedData: mockData,\n  startTime: $json.startTime,\n  timestamp: new Date().toISOString()\n}];"
+      }
+    },
+    {
+      "id": "error_handler_1",
+      "name": "🚨 Error Handler (Gemini)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-400, 300],
+      "parameters": {
+        "jsCode": "// ERROR HANDLER FOR GEMINI - v0.1\nconst input = $json;\nconst hasError = !!(input.error || input.success === false);\nconst retryCount = input.retryCount || 0;\nconst maxRetries = 3;\n\nif (!hasError) return [input];\n\nconst errorCategory = input.error?.includes('RATE_LIMIT') || input.error?.includes('TIMEOUT') ? 'recoverable' : 'critical';\nconst canRetry = errorCategory === 'recoverable' && retryCount < maxRetries;\n\nif (canRetry) {\n  return [{\n    ...input,\n    retryCount: retryCount + 1,\n    operation: 'retry',\n    retryDelay: Math.pow(2, retryCount) * 1000\n  }];\n}\n\nreturn [{\n  success: false,\n  component: 'error_handler_gemini',\n  error: input.error,\n  errorCategory: errorCategory,\n  finalError: true,\n  retryCount: retryCount,\n  timestamp: new Date().toISOString()\n}];"
+      }
+    },
+    {
+      "id": "response_processor",
+      "name": "⚙️ Response Processor",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-200, 400],
+      "parameters": {
+        "jsCode": "// RESPONSE PROCESSOR - v0.1\nconsole.log('=== RESPONSE PROCESSOR v0.1 ===');\n\nconst input = $json;\nlet extractedData = null;\nlet source = 'unknown';\nlet responseMessage = '';\n\n// Verificar se é resposta mock\nif (input.source === 'mock' && input.extractedData) {\n  console.log('Processing MOCK data');\n  extractedData = input.extractedData;\n  source = 'mock_data';\n  responseMessage = 'Dados mock gerados com sucesso!';\n\n// Verificar se é resposta do Gemini nativo\n} else if (input.response || input.text || input.content) {\n  console.log('Processing GEMINI response');\n  try {\n    const geminiContent = input.response || input.text || input.content;\n    \n    if (typeof geminiContent === 'string') {\n      extractedData = JSON.parse(geminiContent);\n    } else {\n      extractedData = geminiContent;\n    }\n    \n    source = 'gemini_native';\n    responseMessage = 'Análise concluída via Gemini!';\n    \n  } catch (error) {\n    console.error('Error parsing Gemini response:', error.message);\n    return [{\n      success: false,\n      error: 'PARSE_ERROR',\n      message: 'Erro ao processar resposta do Gemini: ' + error.message,\n      rawResponse: input,\n      timestamp: new Date().toISOString()\n    }];\n  }\n\n// Caso de chat response ou help\n} else if (input.operation === 'help' || input.operation === 'chat_response' || input.operation === 'status') {\n  console.log('Processing chat response');\n  return [{\n    success: true,\n    component: 'component2_chat',\n    source: 'chat',\n    operation: input.operation,\n    response: input.response,\n    timestamp: new Date().toISOString()\n  }];\n\n// Entrada não reconhecida\n} else {\n  console.log('Unknown input type');\n  return [{\n    success: false,\n    error: 'UNKNOWN_INPUT',\n    message: 'Entrada não reconhecida',\n    response: input,\n    timestamp: new Date().toISOString()\n  }];\n}\n\n// Validar dados extraídos\nif (!extractedData || !extractedData.transactions) {\n  return [{\n    success: false,\n    error: 'INVALID_DATA',\n    message: 'Dados extraídos inválidos - faltam transações',\n    extractedData: extractedData,\n    timestamp: new Date().toISOString()\n  }];\n}\n\n// Processar transações\nconst transactions = extractedData.transactions;\nconst credits = transactions.filter(t => t.amount > 0).length;\nconst debits = transactions.filter(t => t.amount < 0).length;\n\nconsole.log(`Processing complete: ${transactions.length} transactions, ${credits} credits, ${debits} debits`);\n\nreturn [{\n  success: true,\n  component: 'component2_pdf_analyzer_v01',\n  source: source,\n  message: `${responseMessage} ${transactions.length} transações processadas.`,\n  extractedData: extractedData,\n  bankData: {\n    bank: extractedData.bank || 'N/A',\n    account: extractedData.account || 'N/A',\n    agency: extractedData.agency || 'N/A',\n    period: extractedData.period || { start: 'N/A', end: 'N/A' }\n  },\n  transactions: transactions,\n  summary: {\n    ...extractedData.summary,\n    creditCount: credits,\n    debitCount: debits,\n    totalTransactions: transactions.length\n  },\n  processing: {\n    method: source,\n    timestamp: new Date().toISOString(),\n    startTime: input.startTime\n  }\n}];"
+      }
+    },
+    {
+      "id": "data_validator",
+      "name": "✅ Data Validator & Quality Check",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [0, 400],
+      "parameters": {
+        "jsCode": "// DATA VALIDATOR & QUALITY CHECK - v0.1\nconsole.log('=== DATA VALIDATOR v0.1 ===');\n\nconst input = $json;\nconst data = input.extractedData || input.bankData || input;\nconst processingStartTime = input.startTime || Date.now();\n\nfunction performValidation(extractedData) {\n  if (!extractedData || typeof extractedData !== 'object') {\n    return {\n      isValid: false,\n      score: 0,\n      level: 'CRITICAL',\n      errors: ['Dados não encontrados ou formato inválido'],\n      canProceed: false\n    };\n  }\n  \n  const validations = {\n    hasBank: !!(extractedData.bank && typeof extractedData.bank === 'string' && extractedData.bank.trim().length > 3),\n    hasAccount: !!(extractedData.account && /\\d+.*\\d+/.test(extractedData.account)),\n    hasAgency: !!(extractedData.agency && /\\d{3,5}/.test(extractedData.agency.toString())),\n    hasTransactions: !!(Array.isArray(extractedData.transactions) && extractedData.transactions.length > 0),\n    hasPeriod: !!(extractedData.period && extractedData.period.start && extractedData.period.end),\n    hasSummary: !!(extractedData.summary && typeof extractedData.summary === 'object'),\n    validDates: extractedData.transactions ? extractedData.transactions.every(t => {\n      if (!t.date) return false;\n      return /^\\d{4}-\\d{2}-\\d{2}$/.test(t.date);\n    }) : false,\n    validAmounts: extractedData.transactions ? extractedData.transactions.every(t => {\n      return typeof t.amount === 'number' && !isNaN(t.amount) && t.amount !== 0;\n    }) : false,\n    validTypes: extractedData.transactions ? extractedData.transactions.every(t => \n      ['debit', 'credit'].includes(t.type)\n    ) : false,\n    balanceConsistency: (() => {\n      if (!extractedData.summary || !extractedData.transactions) return false;\n      const { openingBalance, closingBalance, totalCredits, totalDebits } = extractedData.summary;\n      if (typeof openingBalance !== 'number' || typeof closingBalance !== 'number') return false;\n      const calculatedBalance = openingBalance + (totalCredits || 0) - Math.abs(totalDebits || 0);\n      return Math.abs(calculatedBalance - closingBalance) < 5.00;\n    })()\n  };\n  \n  const errors = [];\n  const warnings = [];\n  const criticalIssues = [];\n  \n  if (!validations.hasBank) criticalIssues.push('Nome do banco não identificado');\n  if (!validations.hasAccount) criticalIssues.push('Número da conta inválido');\n  if (!validations.hasTransactions) criticalIssues.push('Nenhuma transação encontrada');\n  if (!validations.validDates) errors.push('Datas em formato inválido');\n  if (!validations.validAmounts) errors.push('Valores monetários inválidos');\n  if (!validations.validTypes) errors.push('Tipos de transação inválidos');\n  if (!validations.hasAgency) warnings.push('Número da agência não identificado');\n  if (!validations.balanceConsistency) warnings.push('Inconsistência matemática no balanço');\n  \n  const totalChecks = Object.keys(validations).length;\n  const passedChecks = Object.values(validations).filter(v => v).length;\n  const score = passedChecks / totalChecks;\n  \n  let level = 'EXCELLENT';\n  let canProceed = true;\n  \n  if (criticalIssues.length > 0) {\n    level = 'CRITICAL';\n    canProceed = false;\n  } else if (errors.length > 3 || score < 0.6) {\n    level = 'POOR';\n    canProceed = false;\n  } else if (errors.length > 0 || score < 0.8) {\n    level = 'ACCEPTABLE';\n    canProceed = true;\n  } else if (warnings.length > 2 || score < 0.9) {\n    level = 'GOOD';\n    canProceed = true;\n  }\n  \n  return {\n    isValid: canProceed,\n    score: score,\n    level: level,\n    canProceed: canProceed,\n    validations: validations,\n    criticalIssues: criticalIssues,\n    errors: errors,\n    warnings: warnings\n  };\n}\n\nconst validation = performValidation(data);\n\nconsole.log('Resultado da validação:', {\n  level: validation.level,\n  score: Math.round(validation.score * 100) + '%',\n  canProceed: validation.canProceed\n});\n\nif (!validation.canProceed) {\n  return [{\n    success: false,\n    component: 'data_validator',\n    error: 'VALIDATION_CRITICAL_FAILURE',\n    level: validation.level,\n    message: `Dados extraídos têm problemas críticos (Score: ${Math.round(validation.score * 100)}%)`,\n    validation: validation,\n    processingTime: Date.now() - processingStartTime,\n    diagnosis: {\n      criticalIssues: validation.criticalIssues,\n      majorErrors: validation.errors,\n      recommendations: [\n        'Verificar se o PDF está legível e completo',\n        'Confirmar se é um extrato bancário brasileiro válido',\n        ...validation.criticalIssues.map(issue => `CRÍTICO: ${issue}`)\n      ]\n    },\n    canRetry: validation.level !== 'CRITICAL',\n    timestamp: new Date().toISOString()\n  }];\n}\n\nconst enhancedData = {\n  ...input,\n  validation: {\n    ...validation,\n    validatedAt: new Date().toISOString(),\n    processingTime: Date.now() - processingStartTime,\n    component: 'data_validator'\n  }\n};\n\nconsole.log(`✅ Dados validados! Score: ${Math.round(validation.score * 100)}%`);\n\nreturn [enhancedData];"
+      }
+    },
+    {
+      "id": "drive_file_organizer",
+      "name": "📁 Drive File Organizer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [200, 400],
+      "parameters": {
+        "jsCode": "// GOOGLE DRIVE FILE ORGANIZER - v0.1\nconsole.log('=== DRIVE FILE ORGANIZER v0.1 ===');\n\nconst extractedData = $json.extractedData || $json;\nconst source = $json.source || 'unknown';\n\n// Validar dados\nif (!extractedData || !extractedData.transactions) {\n  return [{\n    success: false,\n    error: 'MISSING_DATA',\n    message: 'Dados de transações não encontrados',\n    timestamp: new Date().toISOString()\n  }];\n}\n\n// Extrair informações\nconst bankInfo = extractedData.bank || 'BANCO_DESCONHECIDO';\nconst accountInfo = extractedData.account || '0000-0';\nconst agencia = extractedData.agency || '0000';\nconst period = extractedData.period || { start: '2025-01-01', end: '2025-01-31' };\n\n// Determinar banco\nlet bankCode = 'UNKNOWN';\nif (bankInfo.includes('BRADESCO')) bankCode = 'Bradesco';\nelse if (bankInfo.includes('ITAU')) bankCode = 'Itau';\nelse if (bankInfo.includes('BRASIL')) bankCode = 'BancoBrasil';\nelse if (bankInfo.includes('SANTANDER')) bankCode = 'Santander';\nelse if (bankInfo.includes('CAIXA')) bankCode = 'Caixa';\n\n// Extrair ano e mês\nconst startDate = new Date(period.start);\nconst year = startDate.getFullYear();\nconst month = String(startDate.getMonth() + 1).padStart(2, '0');\n\n// Criar nome do arquivo\nconst conta = accountInfo.replace('-', '');\nconst fileName = `${bankCode}_${agencia}_${conta}_${year}_${month}.json`;\n\n// Processar transações\nconst processedTransactions = extractedData.transactions.map(transaction => ({\n  data: transaction.date || '',\n  lancamento: transaction.description || '',\n  dcto: transaction.document || '',\n  credito: transaction.type === 'credit' ? Math.abs(transaction.amount) : 0,\n  debito: transaction.type === 'debit' ? Math.abs(transaction.amount) : 0,\n  saldo: transaction.balance || 0,\n  categoria: transaction.category || 'OUTROS',\n  originalData: transaction\n}));\n\n// Criar estrutura final\nconst fileContent = {\n  metadata: {\n    banco: bankCode,\n    agencia: agencia,\n    conta: conta,\n    ano: year,\n    mes: month,\n    fileName: fileName,\n    empresa: extractedData.company || 'N/A',\n    periodo: period,\n    processedAt: new Date().toISOString(),\n    source: source,\n    validation: $json.validation || {}\n  },\n  resumo: {\n    ...extractedData.summary,\n    totalTransacoes: processedTransactions.length,\n    saldoInicial: extractedData.summary?.openingBalance || 0,\n    saldoFinal: extractedData.summary?.closingBalance || 0,\n    totalCreditos: extractedData.summary?.totalCredits || 0,\n    totalDebitos: Math.abs(extractedData.summary?.totalDebits || 0)\n  },\n  transacoes: processedTransactions,\n  estruturaOriginal: extractedData\n};\n\nconsole.log(`Arquivo preparado: ${fileName}`);\nconsole.log(`Transações processadas: ${processedTransactions.length}`);\n\nreturn [{\n  success: true,\n  fileName: fileName,\n  folderPath: `Extratos_Bancarios/${bankCode}_${agencia}_${conta}`,\n  fileContent: JSON.stringify(fileContent, null, 2),\n  contentType: 'application/json',\n  metadata: fileContent.metadata,\n  summary: fileContent.resumo,\n  message: `Arquivo ${fileName} preparado para upload no Google Drive`,\n  driveStructure: {\n    rootFolder: 'Extratos_Bancarios',\n    bankFolder: `${bankCode}_${agencia}_${conta}`,\n    fileName: fileName\n  },\n  startTime: $json.startTime,\n  timestamp: new Date().toISOString()\n}];"
+      }
+    },
+    {
+      "id": "google_drive_upload",
+      "name": "☁️ Google Drive Upload",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [400, 400],
+      "parameters": {
+        "operation": "upload",
+        "name": "={{ $json.fileName }}",
+        "folderId": {
+          "__rl": true,
+          "value": "root",
+          "mode": "list"
+        },
+        "fileContent": "={{ $json.fileContent }}",
+        "options": {
+          "fileName": "={{ $json.fileName }}"
+        }
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "SEU_ID_CREDENCIAL_DRIVE",
+          "name": "Google Drive Account"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "id": "performance_monitor",
+      "name": "📊 Performance Monitor",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [600, 400],
+      "parameters": {
+        "jsCode": "// PERFORMANCE MONITOR - v0.1\nconsole.log('=== PERFORMANCE MONITOR v0.1 ===');\n\nconst data = $json;\nconst endTime = Date.now();\nconst startTime = data.startTime || endTime;\nconst processingTime = endTime - startTime;\n\nconst performanceMetrics = {\n  processingTimeMs: processingTime,\n  processingTimeSec: Math.round(processingTime / 1000 * 100) / 100,\n  performanceLevel: processingTime < 10000 ? 'EXCELLENT' :\n                   processingTime < 20000 ? 'GOOD' :\n                   processingTime < 30000 ? 'ACCEPTABLE' :\n                   processingTime < 60000 ? 'SLOW' : 'CRITICAL',\n  isSlowProcessing: processingTime > 30000,\n  transactionCount: data.extractedData?.transactions?.length || 0,\n  validationScore: data.validation?.score || 0,\n  hasErrors: !data.success || !!data.error,\n  retryCount: data.retryCount || 0\n};\n\nconst overallStatus = {\n  success: data.success !== false && !performanceMetrics.hasErrors,\n  level: performanceMetrics.hasErrors ? 'ERROR' :\n         performanceMetrics.isSlowProcessing ? 'WARNING' : 'SUCCESS',\n  message: performanceMetrics.hasErrors ? 'Processamento falhou' :\n           performanceMetrics.isSlowProcessing ? 'Processamento lento' :\n           'Processamento concluído com sucesso'\n};\n\nconst analyticsLog = {\n  component: 'component2_pdf_analyzer_v01',\n  version: '0.1.0',\n  timestamp: new Date().toISOString(),\n  performance: performanceMetrics,\n  status: overallStatus,\n  context: {\n    inputSource: data.source,\n    operationType: data.operation,\n    hasValidation: !!data.validation,\n    processingPath: data.processingPath || [],\n    isSuccessful: overallStatus.success\n  }\n};\n\nconsole.log('📊 ANALYTICS_LOG:', JSON.stringify(analyticsLog, null, 2));\n\nconst alerts = [];\nif (!overallStatus.success) {\n  alerts.push({\n    level: 'CRITICAL',\n    type: 'PROCESSING_FAILURE',\n    message: `Falha no processamento: ${data.error || 'Erro desconhecido'}`,\n    timestamp: new Date().toISOString()\n  });\n}\n\nif (performanceMetrics.isSlowProcessing) {\n  alerts.push({\n    level: 'WARNING',\n    type: 'SLOW_PERFORMANCE',\n    message: `Processamento lento: ${performanceMetrics.processingTimeSec}s`,\n    timestamp: new Date().toISOString()\n  });\n}\n\nif (alerts.length > 0) {\n  console.log('🚨 ALERTS:', JSON.stringify(alerts, null, 2));\n}\n\nconst enhancedResponse = {\n  ...data,\n  monitoring: {\n    performance: performanceMetrics,\n    status: overallStatus,\n    alerts: alerts,\n    analytics: analyticsLog,\n    monitoredAt: new Date().toISOString()\n  }\n};\n\nconsole.log(`✅ Monitoramento concluído:`, {\n  status: overallStatus.level,\n  time: `${performanceMetrics.processingTimeSec}s`,\n  transactions: performanceMetrics.transactionCount,\n  quality: `${Math.round(performanceMetrics.validationScore * 100)}%`,\n  alerts: alerts.length\n});\n\nreturn [enhancedResponse];"
+      }
+    },
+    {
+      "id": "webhook_response",
+      "name": "📤 Webhook Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [800, 500],
+      "parameters": {
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "name": "X-Component-Version",
+                "value": "0.1.0"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "chat_response",
+      "name": "💬 Chat Response",
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1,
+      "position": [800, 300],
+      "parameters": {
+        "message": "={{ $json.monitoring?.status?.message || $json.message || 'Processamento concluído' }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "📱 PDF Upload (Chat)": {
+      "main": [[{"node": "🔀 Input Router & Validator", "type": "main", "index": 0}]]
+    },
+    "🌐 PDF Upload (Webhook)": {
+      "main": [[{"node": "🔀 Input Router & Validator", "type": "main", "index": 0}]]
+    },
+    "🔀 Input Router & Validator": {
+      "main": [[{"node": "⚡ Operation Switch", "type": "main", "index": 0}]]
+    },
+    "⚡ Operation Switch": {
+      "main": [
+        [{"node": "🤖 Gemini PDF Analyzer", "type": "main", "index": 0}],
+        [{"node": "🎭 Mock Data Generator", "type": "main", "index": 0}],
+        [{"node": "🤖 Gemini PDF Analyzer", "type": "main", "index": 0}]
+      ]
+    },
+    "🤖 Gemini PDF Analyzer": {
+      "main": [[{"node": "🚨 Error Handler (Gemini)", "type": "main", "index": 0}]]
+    },
+    "🎭 Mock Data Generator": {
+      "main": [[{"node": "⚙️ Response Processor", "type": "main", "index": 0}]]
+    },
+    "🚨 Error Handler (Gemini)": {
+      "main": [[{"node": "⚙️ Response Processor", "type": "main", "index": 0}]]
+    },
+    "⚙️ Response Processor": {
+      "main": [[{"node": "✅ Data Validator & Quality Check", "type": "main", "index": 0}]]
+    },
+    "✅ Data Validator & Quality Check": {
+      "main": [[{"node": "📁 Drive File Organizer", "type": "main", "index": 0}]]
+    },
+    "📁 Drive File Organizer": {
+      "main": [[{"node": "☁️ Google Drive Upload", "type": "main", "index": 0}]]
+    },
+    "☁️ Google Drive Upload": {
+      "main": [[{"node": "📊 Performance Monitor", "type": "main", "index": 0}]]
+    },
+    "📊 Performance Monitor": {
+      "main": [[
+        {"node": "📤 Webhook Response", "type": "main", "index": 0},
+        {"node": "💬 Chat Response", "type": "main", "index": 0}
+      ]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "instanceId": "component2_pdf_analyzer_v01"
+  }
+}

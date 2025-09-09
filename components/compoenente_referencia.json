@@ -1,0 +1,187 @@
+{
+  "meta": { "instanceId": "starter-prd-001" },
+  "nodes": [
+    {
+      "id": "manual",
+      "name": "When clicking 'Test workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [-840, -200]
+    },
+    {
+      "id": "webhook_in",
+      "name": "Webhook (reconcile-month)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-840, 60],
+      "webhookId": "reconcile-month",
+      "parameters": {
+        "path": "reconcile-month",
+        "httpMethod": "POST",
+        "responseMode": "lastNode",
+        "options": { "binaryData": true }
+      }
+    },
+    {
+      "id": "parse",
+      "name": "Parse & Defaults",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-600, 60],
+      "parameters": {
+        "jsCode": "const item = $json;\nconst body = item.body || {};\nconst year = String(body.year || body.YEAR || new Date().getFullYear());\nlet month = String(body.month || body.MONTH || (new Date().getMonth()+1)).padStart(2,'0');\nconst accountId = body.accountId || body.ACCOUNT_ID || $env.NIBO_ACCOUNT_ID;\nconst startDate = `${year}-${month}-01`;\nconst endDate = new Date(Number(year), Number(month), 0).toISOString().slice(0,10);\nreturn [{ json: { year, month, accountId, startDate, endDate } , binary: $binary }];"
+      }
+    },
+    {
+      "id": "has_pdf",
+      "name": "Tem PDF no request?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [-360, 60],
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            { "value1": "={{$binary?.file != null}}" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "gemini_upload",
+      "name": "Google Gemini – Upload File",
+      "type": "@n8n/n8n-nodes-langchain.googlegemini",
+      "typeVersion": 1,
+      "position": [-100, -100],
+      "notes": "Configure credenciais. Usa binary 'file'.",
+      "parameters": {
+        "resource": "file",
+        "operation": "uploadFile",
+        "binaryPropertyName": "file"
+      }
+    },
+    {
+      "id": "gemini_analyze",
+      "name": "Google Gemini – Analyze Document",
+      "type": "@n8n/n8n-nodes-langchain.googlegemini",
+      "typeVersion": 1,
+      "position": [140, -100],
+      "parameters": {
+        "resource": "document",
+        "operation": "analyzeDocument",
+        "schemaHint": "{date, description, amount, openingBalance?, closingBalance?}"
+      }
+    },
+    {
+      "id": "extract_pdf",
+      "name": "Extract From File (PDF)",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [-100, 160],
+      "parameters": { "operation": "pdf" }
+    },
+    {
+      "id": "parse_pdf_text",
+      "name": "Parse texto→linhas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [140, 160],
+      "parameters": {
+        "jsCode": "const out=[]; const t=$json.data || $json.text || '';\n// Heurística simples; ajuste para layout do banco\nfor (const line of t.split(/\\n+/)){\n  const m = line.match(/(\\d{2}\\/\\d{2}\\/\\d{4}).*?([-,\\d\\.]+)$/);\n  if(m){\n    const [_, d, v]=m; const [dd,mm,aa]=d.split('/');\n    const val = Number(v.replace(/\\./g,'').replace(',', '.'));\n    out.push({date:`${aa}-${mm}-${dd}`, description: line.replace(m[0],'').trim(), amount: val});\n  }\n}\nreturn out.map(x=>({json:x}));"
+      }
+    },
+    {
+      "id": "nibo_http",
+      "name": "Nibo API – Statement",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [420, 20],
+      "parameters": {
+        "url": "={{`https://api.nibo.com.br/empresas/v1/accounts/${$json.accountId}/views/statement?startDate=${$json.startDate}&endDate=${$json.endDate}`}}",
+        "options": { "response": {} },
+        "authentication": "none",
+        "headerParametersUi": {
+          "parameter": [
+            { "name": "accept", "value": "application/json" },
+            { "name": "apitoken", "value": "={{$env.NIBO_TOKEN}}"}
+          ]
+        }
+      }
+    },
+    {
+      "id": "normalize_nibo",
+      "name": "Normalize Nibo JSON",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [660, 20],
+      "parameters": {
+        "jsCode": "const rows = $json.value || $json.items || $json.data || [];\nreturn rows.filter(r=>r.type!=='StartAccountBalance').map(r=>({json:{\n  date: (r.transactionDate||r.date||'').slice(0,10),\n  description: r.description||'',\n  amount: r.value ?? ( (r.credit||0) - (r.debit||0) ),\n  isTransfer: r.isTransfer || r.type==='Transfer'\n}}));"
+      }
+    },
+    {
+      "id": "merge_inputs",
+      "name": "Merge (PDF/JSON + Nibo)",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [900, 60],
+      "parameters": { "mode": "passThrough" }
+    },
+    {
+      "id": "reconcile",
+      "name": "Regras de Conciliação",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1140, 60],
+      "parameters": {
+        "jsCode": "const left = $items('gemini_analyze').length ? $items('gemini_analyze').map(i=>i.json) : $items('parse_pdf_text').map(i=>i.json);\nconst right = $items('normalize_nibo').map(i=>i.json);\nconst fmt = s=>s?.toLowerCase().normalize('NFD').replace(/[^\\w\\s]/g,'').replace(/[\\u0300-\\u036f]/g,'');\nconst idxByAmountDate = new Map();\nright.forEach((r,idx)=>{ const k=`${r.amount}|${r.date}`; idxByAmountDate.set(k,(idxByAmountDate.get(k)||[]).concat(idx));});\nconst matches=[], pendLeft=[], pendRight=new Set(right.map((_,i)=>i));\nfor(const l of left){ const k=`${l.amount}|${l.date}`; const cand = idxByAmountDate.get(k)||[]; if(cand.length){ const i=cand.shift(); matches.push({left:l,right:right[i],kind:'hard'}); pendRight.delete(i);} else {pendLeft.push(l);} }\n// soft match por descrição\nfor (let i=0;i<pendLeft.length;i++){\n  const l=pendLeft[i]; const f=fmt(l.description); let best=-1,bj=-1;\n  right.forEach((r,j)=>{ if(!pendRight.has(j)) return; const g=fmt(r.description);\n    const score = f && g ? (f.includes(g)||g.includes(f) ? 1 : 0) : 0;\n    if(score>best){best=score; bj=j;}\n  });\n  if(best>0){ matches.push({left:l,right:right[bj],kind:'soft'}); pendRight.delete(bj); pendLeft[i]=null; }\n}\nconst unresolvedLeft = pendLeft.filter(Boolean);\nconst unresolvedRight = [...pendRight].map(i=>right[i]);\nreturn [{ json: { matches, unresolvedLeft, unresolvedRight } }];"
+      }
+    },
+    {
+      "id": "html",
+      "name": "Build HTML",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1380, 60],
+      "parameters": {
+        "jsCode": "const {year,month}= $items('parse')[0].json;\nconst {matches,unresolvedLeft,unresolvedRight} = $json;\nfunction table(title, rows){\n  const trs = rows.map(r=>`<tr><td>${(r.left?.date||r.date)||''}</td><td>${(r.left?.description||r.description)||''}</td><td>${(r.right?.date||'')}</td><td>${(r.right?.description||'')}</td><td>${(r.left?.amount??r.amount??'')}</td></tr>`).join('');\n  return `<h3>${title}</h3><table border=1 cellpadding=6><tr><th>Data(L)</th><th>Descrição(L)</th><th>Data(R)</th><th>Descrição(R)</th><th>Valor</th></tr>${trs}</table>`;\n}\nconst html = `<!doctype html><meta charset='utf-8'><h2>Conciliação ${year}-${month}</h2>`+\n  table('Matches', matches)+\n  table('Não conciliados (arquivo)', unresolvedLeft)+\n  table('Não conciliados (Nibo)', unresolvedRight);\nreturn [{ json: {html}, binary:{ file:{ data: Buffer.from(html).toString('base64'), fileName:`conc_${year}-${month}.html`, mimeType:'text/html' }}}];"
+      }
+    },
+    {
+      "id": "gdrive",
+      "name": "Google Drive – Upload",
+      "type": "n8n-nodes-base.googledrive",
+      "typeVersion": 1,
+      "position": [1620, 60],
+      "parameters": {
+        "operation": "upload",
+        "binaryData": true,
+        "fileName": "={{$binary.file.fileName}}",
+        "parents": [ "={{$env.GDRIVE_FOLDER_ID}}"]
+      }
+    },
+    {
+      "id": "respond",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1860, 60],
+      "parameters": {
+        "responseBody": "={{ { status:'ok', summary: {matches: $json.matches?.length, unresolvedLeft: $json.unresolvedLeft?.length, unresolvedRight: $json.unresolvedRight?.length} } }}",
+        "responseCode": 200
+      }
+    }
+  ],
+  "connections": {
+    "Webhook (reconcile-month)": { "main": [[{ "node": "Parse & Defaults", "type":"main","index":0 }]] },
+    "Parse & Defaults": { "main": [[{ "node": "Tem PDF no request?", "type":"main","index":0 }, { "node": "Nibo API – Statement", "type":"main","index":0 }]] },
+    "Tem PDF no request?": { "main": [[{ "node": "Google Gemini – Upload File", "type":"main","index":0 }],[{ "node": "Extract From File (PDF)", "type":"main","index":0 }]] },
+    "Google Gemini – Upload File": { "main": [[{ "node": "Google Gemini – Analyze Document","type":"main","index":0 }]] },
+    "Google Gemini – Analyze Document": { "main": [[{ "node": "Merge (PDF/JSON + Nibo)", "type":"main","index":0 }]] },
+    "Extract From File (PDF)": { "main": [[{ "node": "Parse texto→linhas", "type":"main","index":0 }]] },
+    "Parse texto→linhas": { "main": [[{ "node": "Merge (PDF/JSON + Nibo)", "type":"main","index":0 }]] },
+    "Nibo API – Statement": { "main": [[{ "node": "Normalize Nibo JSON", "type":"main","index":0 }]] },
+    "Normalize Nibo JSON": { "main": [[{ "node": "Merge (PDF/JSON + Nibo)", "type":"main","index":0 }]] },
+    "Merge (PDF/JSON + Nibo)": { "main": [[{ "node": "Regras de Conciliação", "type":"main","index":0 }]] },
+    "Regras de Conciliação": { "main": [[{ "node": "Build HTML","type":"main","index":0 }]] },
+    "Build HTML": { "main": [[{ "node": "Google Drive – Upload","type":"main","index":0 }, { "node": "Respond to Webhook","type":"main","index":0 }]] }
+  }
+}

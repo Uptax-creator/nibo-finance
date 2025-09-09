@@ -1,0 +1,100 @@
+{
+  "name": "PDF-Analyzer",
+  "description": "Component standard - PDF-Analyzer",
+  "version": "1.0.0",
+  "compatibility": {
+    "n8nVersion": "1.108.2",
+    "requiredNodes": [
+      "webhook",
+      "code",
+      "if",
+      "respondToWebhook"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "webhook_entry",
+      "name": "Webhook Entry",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -1000,
+        300
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "pdf-analyzer",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "input_validation",
+      "name": "Input Validation",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -800,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Input validation and standardization\nconst input = $json;\nconst debugMode = input.debug || false;\n\n// Log para debug\nconsole.log('=== PDF-ANALYZER START ===');\nconsole.log('Input:', JSON.stringify(input));\n\n// Modo debug\nif (debugMode) {\n  return [{\n    success: true,\n    mode: 'DEBUG',\n    message: 'Component PDF-Analyzer funcionando!',\n    timestamp: new Date().toISOString()\n  }];\n}\n\n// Validação específica do componente\n// TODO: Implementar validações específicas\n\nreturn [{ \n  ...input,\n  validated: true,\n  timestamp: new Date().toISOString()\n}];"
+      }
+    },
+    {
+      "id": "error_handler",
+      "name": "Error Handler",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -400,
+        400
+      ],
+      "continueOnFail": true,
+      "parameters": {
+        "jsCode": "// Error handling\nreturn [{\n  success: false,\n  error: 'Processing Error',\n  message: $error.message || 'Unknown error occurred',\n  component: 'PDF-Analyzer',\n  timestamp: new Date().toISOString()\n}];"
+      }
+    },
+    {
+      "id": "response",
+      "name": "Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Webhook Entry": {
+      "main": [
+        [
+          {
+            "node": "Input Validation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Input Validation": {
+      "main": [
+        [
+          {
+            "node": "Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null
+}

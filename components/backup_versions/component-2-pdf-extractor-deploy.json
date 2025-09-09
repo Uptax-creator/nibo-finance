@@ -1,0 +1,180 @@
+{
+  "name": "Component 2 - PDF Extractor v2",
+  "nodes": [
+    {
+      "id": "webhook_entry",
+      "name": "Webhook PDF Entry",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-1000, 300],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "component2/pdf-extractor",
+        "responseMode": "responseNode",
+        "options": {
+          "binaryData": true
+        }
+      }
+    },
+    {
+      "id": "input_validation",
+      "name": "Input Validation & Parsing",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-800, 300],
+      "parameters": {
+        "jsCode": "// Component 2 - PDF Extractor v2.0\nconsole.log('=== COMPONENT 2 PDF EXTRACTOR START ===');\nconsole.log('Input:', JSON.stringify($json));\nconsole.log('Binary:', $binary ? 'PDF presente' : 'Sem PDF');\n\nconst input = $json;\nconst debugMode = input.debug || false;\nconst pdfPath = input.pdfPath || input.pdf_path || '';\nconst month = input.month || input.MONTH || '';\nconst year = input.year || input.YEAR || '';\n\n// Modo debug\nif (debugMode) {\n  return [{\n    success: true,\n    mode: 'DEBUG',\n    message: 'Component 2 PDF Extractor v2.0 funcionando!',\n    component: 'component2_pdf_extractor',\n    version: '2.0.0',\n    webhook_url: '/component2/pdf-extractor',\n    examples: {\n      debug: { debug: true },\n      pdf_binary: 'Envie PDF como binary data',\n      month_year: { month: 'Janeiro', year: '2021' }\n    },\n    timestamp: new Date().toISOString(),\n    operation: 'debug'\n  }];\n}\n\n// Verificar dados\nconst hasPdfBinary = $binary && $binary.file;\nconst hasMonthYear = month && year;\n\nif (!hasPdfBinary && !hasMonthYear) {\n  return [{\n    success: false,\n    error: 'Validation Error',\n    message: 'Forneça: PDF binary ou month+year',\n    component: 'component2_pdf_extractor',\n    timestamp: new Date().toISOString()\n  }];\n}\n\nreturn [{\n  month: month,\n  year: year,\n  hasPdfBinary: hasPdfBinary,\n  operation: hasPdfBinary ? 'extract_binary' : 'mock_data',\n  component: 'component2_pdf_extractor',\n  timestamp: new Date().toISOString()\n}];"
+      }
+    },
+    {
+      "id": "check_pdf_source",
+      "name": "Check PDF Source",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [-600, 300],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "={{ $json.operation }}",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "has_binary",
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "extract_binary",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "extract_from_binary",
+      "name": "Extract From Binary PDF",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [-400, 200],
+      "parameters": {
+        "operation": "pdf"
+      },
+      "continueOnFail": true
+    },
+    {
+      "id": "mock_pdf_data",
+      "name": "Mock PDF Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-400, 400],
+      "parameters": {
+        "jsCode": "// Gerar dados simulados de extrato bancário\nconst month = $json.month || 'Janeiro';\nconst year = $json.year || '2021';\n\nconst mockPdfText = `BANCO BRADESCO S.A.\nEXTRATO BANCÁRIO\nConta Corrente: 12345-6\nPeríodo: ${month} ${year}\n\n03/01/2021    TED RECEBIDA - CLIENTE ABC                    5.000,00\n05/01/2021    PAGTO FORNECEDOR XYZ                         -1.500,00\n10/01/2021    TARIFA BANCARIA                                -45,00\n15/01/2021    PIX RECEBIDO - VENDAS                        2.750,00\n20/01/2021    PAGAMENTO BOLETO                             -890,00\n25/01/2021    DEPOSITO EM DINHEIRO                         1.200,00\n30/01/2021    TARIFA MENSAL                               -120,00\n\nSaldo Final: R$ 6.395,00`;\n\nreturn [{\n  ...($json || {}),\n  extractedText: mockPdfText,\n  source: 'mock_data',\n  success: true,\n  message: 'Dados simulados gerados'\n}];"
+      }
+    },
+    {
+      "id": "parse_transactions",
+      "name": "Parse PDF Text to Transactions",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-200, 300],
+      "parameters": {
+        "jsCode": "// Parse do texto para transações JSON\nconsole.log('=== PARSING PDF TEXT TO TRANSACTIONS ===');\n\nconst text = $json.extractedText || $json.data || $json.text || '';\nconst source = $json.source || 'extracted';\n\nif (!text || text.trim().length === 0) {\n  return [{\n    success: false,\n    error: 'No Text Extracted',\n    message: 'Nenhum texto foi extraído do PDF',\n    component: 'component2_pdf_extractor',\n    timestamp: new Date().toISOString()\n  }];\n}\n\nconst transactions = [];\nconst lines = text.split(/\\n+/);\n\n// Regex para transações: DD/MM/AAAA DESCRIÇÃO VALOR\nconst transactionRegex = /(\\d{2})[\\/.](\\d{2})[\\/.](\\d{4})\\s+(.+?)\\s+([-]?[\\d\\.,]+)\\s*$/;\n\nfor (const line of lines) {\n  const match = line.match(transactionRegex);\n  if (match) {\n    const [_, day, month, year, description, amountStr] = match;\n    \n    const date = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;\n    const amount = parseFloat(amountStr.replace(/\\./g, '').replace(',', '.').replace(/[^\\d.-]/g, ''));\n    const cleanDescription = description.trim();\n    \n    if (!isNaN(amount) && cleanDescription) {\n      transactions.push({\n        date: date,\n        description: cleanDescription,\n        amount: amount,\n        type: amount >= 0 ? 'credit' : 'debit'\n      });\n    }\n  }\n}\n\n// Calcular resumo\nconst credits = transactions.filter(t => t.amount >= 0);\nconst debits = transactions.filter(t => t.amount < 0);\nconst totalCredits = credits.reduce((sum, t) => sum + t.amount, 0);\nconst totalDebits = Math.abs(debits.reduce((sum, t) => sum + t.amount, 0));\n\nreturn [{\n  success: true,\n  component: 'component2_pdf_extractor',\n  version: '2.0.0',\n  message: `${transactions.length} transações extraídas com sucesso`,\n  source: source,\n  transactions: transactions,\n  summary: {\n    count: transactions.length,\n    totalCredits: parseFloat(totalCredits.toFixed(2)),\n    totalDebits: parseFloat(totalDebits.toFixed(2)),\n    netAmount: parseFloat((totalCredits - totalDebits).toFixed(2)),\n    creditCount: credits.length,\n    debitCount: debits.length\n  },\n  period: {\n    month: $json.month || 'N/A',\n    year: $json.year || 'N/A'\n  },\n  processing: {\n    extractionMethod: source,\n    textLength: text.length,\n    linesProcessed: lines.length,\n    matchedLines: transactions.length\n  },\n  timestamp: new Date().toISOString()\n}];"
+      }
+    },
+    {
+      "id": "response",
+      "name": "Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [0, 300],
+      "parameters": {
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook PDF Entry": {
+      "main": [[
+        {
+          "node": "Input Validation & Parsing",
+          "type": "main",
+          "index": 0
+        }
+      ]]
+    },
+    "Input Validation & Parsing": {
+      "main": [[
+        {
+          "node": "Check PDF Source",
+          "type": "main",
+          "index": 0
+        }
+      ]]
+    },
+    "Check PDF Source": {
+      "main": [
+        [
+          {
+            "node": "Extract From Binary PDF",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mock PDF Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract From Binary PDF": {
+      "main": [[
+        {
+          "node": "Parse PDF Text to Transactions",
+          "type": "main",
+          "index": 0
+        }
+      ]]
+    },
+    "Mock PDF Data": {
+      "main": [[
+        {
+          "node": "Parse PDF Text to Transactions",
+          "type": "main",
+          "index": 0
+        }
+      ]]
+    },
+    "Parse PDF Text to Transactions": {
+      "main": [[
+        {
+          "node": "Response",
+          "type": "main",
+          "index": 0
+        }
+      ]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null
+}

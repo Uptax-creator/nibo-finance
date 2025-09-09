@@ -1,0 +1,301 @@
+{
+  "name": "Component 3 - Definitivo COM CREDENCIAL",
+  "description": "VERSÃO FINAL ÚNICA - USA CREDENCIAL N8N CONFIGURADA - PODE EXCLUIR TODOS OS OUTROS",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "definitivo/nibo",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook_definitivo",
+      "name": "Webhook Definitivo",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-1200, 4000],
+      "webhookId": "definitivo-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// COMPONENT 3 DEFINITIVO - USA CREDENCIAL CONFIGURADA NO N8N\nconsole.log('=== DEFINITIVO COM CREDENCIAL ===');\nconsole.log('Input:', JSON.stringify($json));\n\nconst userInput = ($json.chatInput || $json.message || '').toLowerCase().trim();\nconst action = $json.action || 'list_accounts';\n\n// Definir operação com lógica aprimorada\nlet operation = 'list_accounts';\n\nif (userInput.includes('extrato') || userInput.includes('statement') || userInput.includes('lançamento') || action === 'get_statement') {\n  operation = 'get_statement';\n} else if (userInput.includes('selecionar') || userInput.includes('escolher') || userInput.match(/conta\\s*\\d+/) || action === 'select_account') {\n  operation = 'select_account';\n} else {\n  // Default: list_accounts\n  operation = 'list_accounts';\n}\n\nconsole.log('DEFINITIVO Operation:', operation);\nconsole.log('User input:', userInput);\n\nreturn [{\n  operation: operation,\n  userInput: userInput,\n  originalAction: action,\n  timestamp: new Date().toISOString(),\n  account_id: $json.account_id || 'f1760167-02c5-45a8-a750-96ff384330d4',\n  start_date: $json.start_date || '2020-01-01',\n  end_date: $json.end_date || '2020-01-31',\n  version: 'DEFINITIVO_COM_CREDENCIAL',\n  security: 'N8N_CREDENTIAL_BASED'\n}];"
+      },
+      "id": "definitivo_router",
+      "name": "Definitivo Router",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-1000, 4000]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "list_accounts",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "get_statement",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "select_account",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "fallbackOutput": "extra"
+      },
+      "id": "definitivo_switch",
+      "name": "Definitivo Switch",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [-800, 4000]
+    },
+    {
+      "parameters": {
+        "url": "https://api.nibo.com.br/empresas/v1/accounts",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json"
+            },
+            {
+              "name": "user-agent",
+              "value": "N8N-Definitivo-Secure/1.0"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "definitivo_list_accounts",
+      "name": "Definitivo List Accounts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-600, 3900],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "nibo-oceandive-credential",
+          "name": "Nibo-OceanDive"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://api.nibo.com.br/empresas/v1/accounts/{{ $json.account_id }}/views/statement",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "startDate",
+              "value": "={{ $json.start_date }}"
+            },
+            {
+              "name": "endDate",
+              "value": "={{ $json.end_date }}"
+            },
+            {
+              "name": "$orderby",
+              "value": "transactionDate"
+            },
+            {
+              "name": "$top",
+              "value": "1000"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json"
+            },
+            {
+              "name": "user-agent",
+              "value": "N8N-Definitivo-Secure/1.0"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "definitivo_get_statement",
+      "name": "Definitivo Get Statement",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-600, 4000],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "nibo-oceandive-credential",
+          "name": "Nibo-OceanDive"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// DEFINITIVO ACCOUNT SELECTOR - SEGURO\nconsole.log('=== DEFINITIVO ACCOUNT SELECTOR ===');\nconsole.log('Input:', JSON.stringify($json));\n\nconst userInput = $json.userInput || '';\nlet selectedAccountId = null;\nlet accountName = null;\n\n// Contas reais baseadas nos testes anteriores\nconst availableAccounts = [\n  { id: 'f1760167-02c5-45a8-a750-96ff384330d4', name: '1.2.1.Bradesco - C/C', number: 1, balance: 377565.88 },\n  { id: 'd4d1965c-a41f-46d7-a0e5-8c36e8ea5b7a', name: 'Bradesco POUPANÇA', number: 2, balance: 0 },\n  { id: '51621850-3210-45b6-b077-6d9ddc3f5573', name: '1.3.2.Bradesco Aplicação Automática', number: 3, balance: 0 },\n  { id: '7cfa8c2c-72c7-485d-82e2-ae3b3f50a758', name: '1.1.1.Fundo de Caixa', number: 4, balance: 2000 },\n  { id: '265fe9d1-f537-47a2-aae5-26fbe7988bd9', name: '2.1.2.Adiantamento de Clientes', number: 5, balance: 0 }\n];\n\n// Extrair número da conta do input\nconst accountMatch = userInput.match(/\\\\d+/);\nif (accountMatch) {\n  const accountNumber = parseInt(accountMatch[0]);\n  const selectedAccount = availableAccounts.find(acc => acc.number === accountNumber);\n  \n  if (selectedAccount) {\n    selectedAccountId = selectedAccount.id;\n    accountName = selectedAccount.name;\n  }\n}\n\n// Se não encontrou por número, usar conta padrão (Bradesco CC)\nif (!selectedAccountId) {\n  const defaultAccount = availableAccounts[0]; // Bradesco CC\n  selectedAccountId = defaultAccount.id;\n  accountName = defaultAccount.name;\n}\n\nconst response = {\n  success: true,\n  component: 'definitivo_com_credencial',\n  operation: 'select_account',\n  account_id: selectedAccountId,\n  account_name: accountName,\n  message: `🔒 DEFINITIVO SEGURO: Conta selecionada\\\\n${accountName}\\\\nID: ${selectedAccountId}\\\\n\\\\n💡 Para buscar extrato use:\\\\n{\\\"action\\\": \\\"get_statement\\\", \\\"account_id\\\": \\\"${selectedAccountId}\\\"}`,\n  available_accounts: availableAccounts,\n  version: 'DEFINITIVO_COM_CREDENCIAL',\n  security: 'N8N_CREDENTIAL_BASED',\n  timestamp: new Date().toISOString()\n};\n\nconsole.log('Definitivo Secure Account Selection:', response);\nreturn [response];"
+      },
+      "id": "definitivo_account_selector",
+      "name": "Definitivo Account Selector",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-600, 4100]
+    },
+    {
+      "parameters": {
+        "jsCode": "// DEFINITIVO PROCESS ACCOUNTS - SEGURO\nconsole.log('=== DEFINITIVO PROCESS ACCOUNTS ===');\nconsole.log('API Response received');\n\nlet accounts = [];\nlet message = '';\nlet success = false;\n\ntry {\n  if ($json.error) {\n    message = `❌ DEFINITIVO ERROR: ${$json.error.message || $json.error}\\\\nCódigo: ${$json.error.httpCode || 'N/A'}\\\\n🔒 Verifique credencial 'Nibo-OceanDive' no N8N`;\n  } else if ($json.items && Array.isArray($json.items)) {\n    // Processar contas da API Nibo\n    const bankAccounts = $json.items.filter(account => \n      account.type === 'BankAccount' && \n      !account.isArchived &&\n      account.isReconcilable\n    );\n    \n    accounts = bankAccounts.map((account, index) => ({\n      number: index + 1,\n      id: account.id,\n      name: account.name,\n      openBalance: account.openBalance || 0,\n      bankNumber: account.bankNumber || 'N/A',\n      bankAgency: account.bankAgency || 'N/A',\n      bankAccount: account.bankAccount || 'N/A',\n      updateDate: account.updateDate\n    }));\n    \n    success = true;\n    \n    message = `🔒 DEFINITIVO SEGURO SUCCESS! ${accounts.length} contas via credencial N8N:\\\\n\\\\n` +\n              accounts.slice(0, 5).map(acc => \n                `${acc.number}. 🏦 ${acc.name}\\\\n` +\n                `   💰 R$ ${acc.openBalance.toFixed(2)} | Banco: ${acc.bankNumber}\\\\n` +\n                `   📟 ${acc.id.substring(0, 8)}...\\\\n`\n              ).join('\\\\n') +\n              (accounts.length > 5 ? `\\\\n... e mais ${accounts.length - 5} contas` : '') +\n              '\\\\n\\\\n💬 Para selecionar: {\\\"chatInput\\\": \\\"selecionar conta 1\\\"}\\\\n' +\n              '📊 Para extrato: {\\\"action\\\": \\\"get_statement\\\", \\\"account_id\\\": \\\"f1760167...\\\"}\\\\n\\\\n' +\n              `🔐 Token obtido de forma SEGURA via credencial N8N\\\\n` +\n              `✅ VERSÃO: DEFINITIVO COM CREDENCIAL - ÚNICA NECESSÁRIA`;\n  } else {\n    message = '❌ DEFINITIVO: Formato de resposta inesperado';\n    console.error('Unexpected format:', Object.keys($json));\n  }\n} catch (error) {\n  console.error('DEFINITIVO Error:', error);\n  message = `❌ DEFINITIVO ERROR: ${error.message}`;\n}\n\nconst response = {\n  success: success,\n  component: 'definitivo_com_credencial',\n  operation: 'list_accounts',\n  accounts: accounts,\n  totalAccounts: accounts.length,\n  message: message,\n  version: 'DEFINITIVO_COM_CREDENCIAL',\n  security: 'N8N_CREDENTIAL_BASED',\n  timestamp: new Date().toISOString(),\n  api_status: success ? 'FUNCIONANDO_PERFEITAMENTE' : 'COM_PROBLEMAS'\n};\n\nconsole.log('Definitivo Secure Accounts Response:', response);\nreturn [response];"
+      },
+      "id": "definitivo_process_accounts",
+      "name": "Definitivo Process Accounts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-400, 3900]
+    },
+    {
+      "parameters": {
+        "jsCode": "// DEFINITIVO PROCESS STATEMENT - SEGURO\nconsole.log('=== DEFINITIVO PROCESS STATEMENT ===');\nconsole.log('API Response keys:', Object.keys($json));\nconsole.log('Items count:', $json.items ? $json.items.length : 0);\n\nlet transactions = [];\nlet message = '';\nlet success = false;\n\ntry {\n  if ($json.error) {\n    message = `❌ DEFINITIVO STATEMENT ERROR: ${$json.error.message}\\\\nCódigo: ${$json.error.httpCode}\\\\n🔒 Verifique credencial 'Nibo-OceanDive' no N8N`;\n  } else if ($json.items && Array.isArray($json.items)) {\n    transactions = $json.items.map((entry, index) => ({\n      id: entry.id || `entry_${index}`,\n      date: entry.transactionDate ? entry.transactionDate.slice(0, 10) : entry.date,\n      description: entry.description || 'Sem descrição',\n      value: parseFloat(entry.value || entry.credit - entry.debit || 0),\n      credit: parseFloat(entry.credit || 0),\n      debit: parseFloat(entry.debit || 0),\n      type: (entry.value || (entry.credit - entry.debit)) >= 0 ? 'credit' : 'debit',\n      stakeholderName: entry.stakeholderName || 'N/A',\n      entryId: entry.entryId || entry.reference || '',\n      reconciled: entry.reconciled || false\n    }));\n    \n    // Calcular resumo\n    const credits = transactions.filter(t => t.type === 'credit');\n    const debits = transactions.filter(t => t.type === 'debit');\n    const totalCredits = credits.reduce((sum, t) => sum + Math.abs(t.value), 0);\n    const totalDebits = debits.reduce((sum, t) => sum + Math.abs(t.value), 0);\n    \n    success = true;\n    \n    message = `🔒 DEFINITIVO SEGURO STATEMENT SUCCESS!\\\\n\\\\n` +\n              `📊 Período: ${$input.first().json.start_date} a ${$input.first().json.end_date}\\\\n` +\n              `💰 Total de lançamentos: ${transactions.length}\\\\n` +\n              `⬆️ Créditos: R$ ${totalCredits.toFixed(2)}\\\\n` +\n              `⬇️ Débitos: R$ ${totalDebits.toFixed(2)}\\\\n` +\n              `💵 Saldo líquido: R$ ${(totalCredits - totalDebits).toFixed(2)}\\\\n` +\n              `✅ Conciliados: ${transactions.filter(t => t.reconciled).length}\\\\n` +\n              `⏳ Pendentes: ${transactions.filter(t => !t.reconciled).length}\\\\n\\\\n` +\n              `📋 Primeiros lançamentos:\\\\n` +\n              transactions.slice(0, 3).map(t => \n                `• ${t.date}: ${t.description} - R$ ${t.value.toFixed(2)}`\n              ).join('\\\\n') +\n              (transactions.length > 3 ? `\\\\n... e mais ${transactions.length - 3} lançamentos` : '') +\n              `\\\\n\\\\n🎯 Dados prontos para Component 4 - Conciliação!\\\\n` +\n              `🔐 Token obtido de forma SEGURA via credencial N8N\\\\n` +\n              `✅ VERSÃO: DEFINITIVO COM CREDENCIAL`;\n  } else if ($json.items && $json.items.length === 0) {\n    message = `📋 DEFINITIVO: Extrato carregado mas SEM LANÇAMENTOS\\\\n` +\n              `Período: ${$input.first().json.start_date} a ${$input.first().json.end_date}\\\\n` +\n              `Conta: ${$input.first().json.account_id}\\\\n\\\\n` +\n              `💡 Tente outros períodos ou verifique se a conta tem movimentação.\\\\n` +\n              `🔐 Credencial N8N funcionando corretamente`;\n    success = true; // Não é erro, apenas sem dados\n  } else {\n    message = '❌ DEFINITIVO: Formato de resposta do extrato inesperado';\n    console.error('Statement unexpected format:', Object.keys($json));\n  }\n} catch (error) {\n  console.error('DEFINITIVO Statement Error:', error);\n  message = `❌ DEFINITIVO STATEMENT ERROR: ${error.message}`;\n}\n\nconst response = {\n  success: success,\n  component: 'definitivo_com_credencial',\n  operation: 'get_statement',\n  data: {\n    transactions: transactions,\n    summary: {\n      total: transactions.length,\n      credits: transactions.filter(t => t.type === 'credit').length,\n      debits: transactions.filter(t => t.type === 'debit').length,\n      reconciled: transactions.filter(t => t.reconciled).length\n    }\n  },\n  message: message,\n  version: 'DEFINITIVO_COM_CREDENCIAL',\n  security: 'N8N_CREDENTIAL_BASED',\n  timestamp: new Date().toISOString(),\n  account_id: $input.first().json.account_id,\n  period: {\n    start: $input.first().json.start_date,\n    end: $input.first().json.end_date\n  }\n};\n\nconsole.log('Definitivo Secure Statement Response:', response);\nreturn [response];"
+      },
+      "id": "definitivo_process_statement",
+      "name": "Definitivo Process Statement",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-400, 4000]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "definitivo_merge",
+      "name": "Definitivo Merge",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [-200, 4000]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "definitivo_respond",
+      "name": "Definitivo Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [0, 4000]
+    }
+  ],
+  "connections": {
+    "Webhook Definitivo": {
+      "main": [[{
+        "node": "Definitivo Router",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Definitivo Router": {
+      "main": [[{
+        "node": "Definitivo Switch",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Definitivo Switch": {
+      "main": [
+        [{
+          "node": "Definitivo List Accounts",
+          "type": "main",
+          "index": 0
+        }],
+        [{
+          "node": "Definitivo Get Statement",
+          "type": "main",
+          "index": 0
+        }],
+        [{
+          "node": "Definitivo Account Selector",
+          "type": "main",
+          "index": 0
+        }]
+      ]
+    },
+    "Definitivo List Accounts": {
+      "main": [[{
+        "node": "Definitivo Process Accounts",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Definitivo Get Statement": {
+      "main": [[{
+        "node": "Definitivo Process Statement",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Definitivo Account Selector": {
+      "main": [[{
+        "node": "Definitivo Merge",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Definitivo Process Accounts": {
+      "main": [[{
+        "node": "Definitivo Merge",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Definitivo Process Statement": {
+      "main": [[{
+        "node": "Definitivo Merge",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Definitivo Merge": {
+      "main": [[{
+        "node": "Definitivo Respond",
+        "type": "main",
+        "index": 0
+      }]]
+    }
+  }
+}

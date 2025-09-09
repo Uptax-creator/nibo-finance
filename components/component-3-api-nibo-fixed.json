@@ -1,0 +1,285 @@
+{
+  "name": "Component 3 - API Nibo Fixed",
+  "description": "API Nibo com estrutura correta baseada no exemplo real",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "fixed/nibo",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook_nibo_fixed",
+      "name": "Webhook Nibo Fixed",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-1200, 1400],
+      "webhookId": "nibo-fixed-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// API NIBO FIXED - ROUTER DE OPERAÇÕES\nconsole.log('=== API NIBO FIXED ===');\nconsole.log('Input:', JSON.stringify($json));\n\nconst userInput = ($json.chatInput || $json.message || '').toLowerCase().trim();\nconst action = $json.action || 'list_accounts';\nconst sessionData = $json.sessionData || {};\n\n// Definir ação baseada no input\nlet operation = 'list_accounts';\n\nif (userInput.includes('conta') || userInput.includes('list') || action === 'list_accounts') {\n  operation = 'list_accounts';\n} else if (userInput.includes('extrato') || userInput.includes('statement') || action === 'get_statement') {\n  operation = 'get_statement';\n} else if (userInput.includes('selecionar') || userInput.match(/\\\\d+/) || action === 'select_account') {\n  operation = 'select_account';\n}\n\nconsole.log('Operation determined:', operation);\n\nreturn [{\n  operation: operation,\n  userInput: userInput,\n  sessionData: sessionData,\n  timestamp: new Date().toISOString(),\n  account_id: $json.account_id || null,\n  start_date: $json.start_date || '2020-01-01',\n  end_date: $json.end_date || '2020-01-31'\n}];"
+      },
+      "id": "nibo_router_fixed",
+      "name": "Nibo Router Fixed",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-1000, 1400]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "list_accounts",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "get_statement",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "leftValue": "={{ $json.operation }}",
+              "rightValue": "select_account",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "fallbackOutput": "extra"
+      },
+      "id": "nibo_switch_fixed",
+      "name": "Nibo Switch Fixed",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [-800, 1400]
+    },
+    {
+      "parameters": {
+        "url": "https://api.nibo.com.br/empresas/v1/accounts",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apitoken",
+              "value": "={{ $credentials.niboApi.apitoken }}"
+            },
+            {
+              "name": "accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "nibo_list_accounts_fixed",
+      "name": "List Accounts Fixed",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-600, 1300],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "nibo-credentials",
+          "name": "Nibo API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://api.nibo.com.br/accounts/{{ $json.account_id }}/views/statement",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "startDate",
+              "value": "={{ $json.start_date }}"
+            },
+            {
+              "name": "endDate",
+              "value": "={{ $json.end_date }}"
+            },
+            {
+              "name": "$orderby",
+              "value": "transactionDate"
+            },
+            {
+              "name": "$top",
+              "value": "1000"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apitoken",
+              "value": "={{ $credentials.niboApi.apitoken }}"
+            },
+            {
+              "name": "accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "nibo_get_statement_fixed",
+      "name": "Get Statement Fixed",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-600, 1400],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "nibo-credentials",
+          "name": "Nibo API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// PROCESSAR SELEÇÃO DE CONTA\nconsole.log('=== SELECT ACCOUNT FIXED ===');\nconsole.log('Input:', JSON.stringify($json));\n\nconst userInput = $json.userInput;\nlet selectedAccountId = null;\nlet accountName = null;\n\n// Extrair número da conta do input do usuário\nconst accountMatch = userInput.match(/\\\\d+/);\nif (accountMatch) {\n  const accountNumber = parseInt(accountMatch[0]);\n  \n  // Contas reais baseadas no exemplo da API\n  const availableAccounts = [\n    { id: 'f1760167-02c5-45a8-a750-96ff384330d4', name: '1.2.1.Bradesco - C/C', number: 1 },\n    { id: 'd4d1965c-a41f-46d7-a0e5-8c36e8ea5b7a', name: 'Bradesco POUPANÇA', number: 2 },\n    { id: '51621850-3210-45b6-b077-6d9ddc3f5573', name: '1.3.2.Bradesco Aplicação Automática', number: 3 },\n    { id: '7cfa8c2c-72c7-485d-82e2-ae3b3f50a758', name: '1.1.1.Fundo de Caixa', number: 4 }\n  ];\n  \n  const selectedAccount = availableAccounts.find(acc => acc.number === accountNumber);\n  if (selectedAccount) {\n    selectedAccountId = selectedAccount.id;\n    accountName = selectedAccount.name;\n  }\n}\n\nconst response = {\n  success: selectedAccountId ? true : false,\n  operation: 'select_account',\n  account_id: selectedAccountId,\n  account_name: accountName,\n  message: selectedAccountId ? \n    `✅ Conta selecionada: ${accountName}` :\n    '❌ Por favor, selecione uma conta válida (1-4)',\n  next_step: selectedAccountId ? \n    'Agora informe o período (ex: 2020-01-01 a 2020-01-31)' :\n    'Tente novamente com um número válido',\n  timestamp: new Date().toISOString()\n};\n\nconsole.log('Account Selection Response:', response);\n\nreturn [response];"
+      },
+      "id": "account_selector_fixed",
+      "name": "Account Selector Fixed",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-600, 1500]
+    },
+    {
+      "parameters": {
+        "jsCode": "// PROCESSAR RESPOSTA DA API DE CONTAS (ESTRUTURA REAL)\nconsole.log('=== PROCESS ACCOUNTS FIXED ===');\nconsole.log('Response:', JSON.stringify($json));\n\nlet accounts = [];\nlet message = '';\n\ntry {\n  // Processar resposta da API Nibo (estrutura real)\n  if ($json.items && Array.isArray($json.items)) {\n    // Filtrar apenas contas bancárias não arquivadas\n    const bankAccounts = $json.items.filter(account => \n      account.type === 'BankAccount' && \n      !account.isArchived &&\n      account.isReconcilable\n    );\n    \n    accounts = bankAccounts.map((account, index) => ({\n      number: index + 1,\n      id: account.id,\n      name: account.name,\n      openBalance: account.openBalance || 0,\n      bankNumber: account.bankNumber || 'N/A',\n      bankAgency: account.bankAgency || 'N/A',\n      bankAccount: account.bankAccount || 'N/A',\n      isAutomated: account.isAutomated || false,\n      canBeAutomated: account.canBeAutomated || false\n    }));\n    \n    message = `📋 Contas bancárias encontradas: ${accounts.length}\\\\n\\\\n` +\n              accounts.map(acc => \n                `${acc.number}. ${acc.name}\\\\n` +\n                `   💰 Saldo: R$ ${acc.openBalance.toFixed(2)}\\\\n` +\n                `   🏦 Banco: ${acc.bankNumber}\\\\n` +\n                `   🔢 Ag: ${acc.bankAgency} CC: ${acc.bankAccount}\\\\n` +\n                `   🤖 Automatizada: ${acc.isAutomated ? 'Sim' : 'Não'}\\\\n`\n              ).join('\\\\n') +\n              '\\\\n💬 Digite o número da conta para selecionar:';\n  } else {\n    message = '❌ Não foi possível carregar as contas. Verifique as credenciais da API.';\n    console.error('Unexpected response format:', $json);\n  }\n} catch (error) {\n  console.error('Error processing accounts:', error);\n  message = `❌ Erro ao processar contas: ${error.message}`;\n}\n\nconst response = {\n  success: accounts.length > 0,\n  component: 'api_nibo_fixed',\n  operation: 'list_accounts',\n  accounts: accounts,\n  totalAccounts: accounts.length,\n  message: message,\n  timestamp: new Date().toISOString(),\n  next_steps: accounts.length > 0 ? [\n    'Selecione uma conta digitando o número',\n    'Informe o período desejado',\n    'Execute a busca do extrato'\n  ] : [\n    'Verificar credenciais da API',\n    'Verificar conectividade',\n    'Tentar novamente'\n  ]\n};\n\nconsole.log('Accounts Fixed Response:', response);\n\nreturn [response];"
+      },
+      "id": "process_accounts_fixed",
+      "name": "Process Accounts Fixed",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-400, 1300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// PROCESSAR RESPOSTA DO EXTRATO (ESTRUTURA REAL)\nconsole.log('=== PROCESS STATEMENT FIXED ===');\nconsole.log('Response:', JSON.stringify($json));\n\nlet transactions = [];\nlet summary = {};\nlet message = '';\n\ntry {\n  // Processar resposta da API Nibo Statement (estrutura real)\n  if ($json.items && Array.isArray($json.items)) {\n    transactions = $json.items.map((entry, index) => ({\n      id: entry.id || `entry_${index}`,\n      date: entry.transactionDate ? entry.transactionDate.slice(0, 10) : entry.date,\n      description: entry.description || 'Sem descrição',\n      value: parseFloat(entry.value || entry.credit - entry.debit || 0),\n      credit: parseFloat(entry.credit || 0),\n      debit: parseFloat(entry.debit || 0),\n      type: entry.value >= 0 ? 'credit' : 'debit',\n      stakeholderName: entry.stakeholderName || 'N/A',\n      entryId: entry.entryId || entry.reference || '',\n      isTransfer: entry.isTransfer || false,\n      reconciled: entry.reconciled || false\n    }));\n    \n    // Calcular resumo\n    const credits = transactions.filter(t => t.type === 'credit');\n    const debits = transactions.filter(t => t.type === 'debit');\n    const totalCredits = credits.reduce((sum, t) => sum + Math.abs(t.value), 0);\n    const totalDebits = debits.reduce((sum, t) => sum + Math.abs(t.value), 0);\n    \n    summary = {\n      total_transactions: transactions.length,\n      total_credits: totalCredits,\n      total_debits: totalDebits,\n      net_balance: totalCredits - totalDebits,\n      reconciled_count: transactions.filter(t => t.reconciled).length,\n      pending_count: transactions.filter(t => !t.reconciled).length,\n      transfers_count: transactions.filter(t => t.isTransfer).length\n    };\n    \n    message = `💰 Extrato carregado com sucesso!\\\\n\\\\n` +\n              `📊 Resumo do período:\\\\n` +\n              `• Total de lançamentos: ${summary.total_transactions}\\\\n` +\n              `• Créditos: R$ ${summary.total_credits.toFixed(2)}\\\\n` +\n              `• Débitos: R$ ${summary.total_debits.toFixed(2)}\\\\n` +\n              `• Saldo líquido: R$ ${summary.net_balance.toFixed(2)}\\\\n` +\n              `• Conciliados: ${summary.reconciled_count}\\\\n` +\n              `• Pendentes: ${summary.pending_count}\\\\n` +\n              `• Transferências: ${summary.transfers_count}\\\\n\\\\n` +\n              `🎯 Próximo passo: Enviar PDF do extrato bancário para conciliação`;\n  } else {\n    message = '❌ Não foram encontrados lançamentos para o período informado.';\n    console.error('Unexpected statement format:', $json);\n  }\n} catch (error) {\n  console.error('Error processing statement:', error);\n  message = `❌ Erro ao processar extrato: ${error.message}`;\n}\n\nconst response = {\n  success: transactions.length > 0,\n  component: 'api_nibo_fixed',\n  operation: 'get_statement',\n  data: {\n    transactions: transactions,\n    summary: summary\n  },\n  message: message,\n  timestamp: new Date().toISOString(),\n  next_steps: transactions.length > 0 ? [\n    'Processar PDF do extrato bancário',\n    'Executar conciliação automática',\n    'Gerar relatório de divergências'\n  ] : [\n    'Verificar período informado',\n    'Verificar ID da conta',\n    'Tentar com outras datas'\n  ]\n};\n\nconsole.log('Statement Fixed Response:', response);\n\nreturn [response];"
+      },
+      "id": "process_statement_fixed",
+      "name": "Process Statement Fixed",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-400, 1400]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "merge_nibo_responses_fixed",
+      "name": "Merge Nibo Responses Fixed",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [-200, 1400]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "respond_nibo_fixed",
+      "name": "Respond Nibo Fixed",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [0, 1400]
+    }
+  ],
+  "connections": {
+    "Webhook Nibo Fixed": {
+      "main": [[{
+        "node": "Nibo Router Fixed",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Nibo Router Fixed": {
+      "main": [[{
+        "node": "Nibo Switch Fixed",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Nibo Switch Fixed": {
+      "main": [
+        [{
+          "node": "List Accounts Fixed",
+          "type": "main",
+          "index": 0
+        }],
+        [{
+          "node": "Get Statement Fixed",
+          "type": "main",
+          "index": 0
+        }],
+        [{
+          "node": "Account Selector Fixed",
+          "type": "main",
+          "index": 0
+        }]
+      ]
+    },
+    "List Accounts Fixed": {
+      "main": [[{
+        "node": "Process Accounts Fixed",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Get Statement Fixed": {
+      "main": [[{
+        "node": "Process Statement Fixed",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Account Selector Fixed": {
+      "main": [[{
+        "node": "Merge Nibo Responses Fixed",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Process Accounts Fixed": {
+      "main": [[{
+        "node": "Merge Nibo Responses Fixed",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Process Statement Fixed": {
+      "main": [[{
+        "node": "Merge Nibo Responses Fixed",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Merge Nibo Responses Fixed": {
+      "main": [[{
+        "node": "Respond Nibo Fixed",
+        "type": "main",
+        "index": 0
+      }]]
+    }
+  }
+}

@@ -1,0 +1,150 @@
+{
+  "name": "Component 2 Enhanced - Chat PDF + Google Drive Storage",
+  "description": "Versão completa com armazenamento automático no Google Drive",
+  "architecture": {
+    "flow": [
+      "1. Chat/Webhook Input → Input Router",
+      "2. Input Router → Operation Switch", 
+      "3a. PDF Analysis → Gemini AI → Process Response",
+      "3b. Mock Data → Generate Mock → Process Response", 
+      "4. Process Response → Google Drive Storage Processor",
+      "5. Storage Processor → Google Drive Upload",
+      "6. Response to User (Chat/Webhook)"
+    ]
+  },
+  "nodes_required": [
+    {
+      "name": "Chat PDF Upload",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "config": {
+        "responseMode": "respondNodes",
+        "allowFileUploads": true
+      }
+    },
+    {
+      "name": "Webhook PDF Entry", 
+      "type": "n8n-nodes-base.webhook",
+      "config": {
+        "path": "component2/chat-pdf-analyzer",
+        "method": "POST"
+      }
+    },
+    {
+      "name": "Input Router",
+      "type": "n8n-nodes-base.code", 
+      "file": "input-router-fixed.js"
+    },
+    {
+      "name": "Operation Switch",
+      "type": "n8n-nodes-base.if",
+      "config": {
+        "conditions": ["analyze_pdf", "mock_data", "chat_response"]
+      }
+    },
+    {
+      "name": "Gemini PDF Analyzer",
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "config": {
+        "resource": "document",
+        "model": "gemini-2.0-flash-exp"
+      }
+    },
+    {
+      "name": "Generate Mock Data",
+      "type": "n8n-nodes-base.code",
+      "file": "mock-data-generator-fixed.js"
+    },
+    {
+      "name": "Process Response",
+      "type": "n8n-nodes-base.code", 
+      "file": "process-response-fixed.js"
+    },
+    {
+      "name": "Google Drive Storage Processor",
+      "type": "n8n-nodes-base.code",
+      "file": "google-drive-storage-processor.js"
+    },
+    {
+      "name": "Google Drive Upload",
+      "type": "n8n-nodes-base.googleDrive",
+      "config": {
+        "operation": "upload",
+        "folderId": "auto-create-based-on-bank-account",
+        "fileName": "dynamic-from-processor"
+      }
+    },
+    {
+      "name": "Response Handler",
+      "type": "n8n-nodes-base.respondToWebhook"
+    },
+    {
+      "name": "Chat Response",
+      "type": "@n8n/n8n-nodes-langchain.chat"
+    }
+  ],
+  "google_drive_structure": {
+    "root_folder": "Extratos_Bancarios",
+    "organization": {
+      "by_bank_account": "Bradesco_2029_32610-0/",
+      "by_year_month": "2020_01/",
+      "file_format": "Bradesco_2029_32610-0_2020_01.json"
+    },
+    "benefits": [
+      "Organização automática por banco/agência/conta",
+      "Histórico completo de todas as extrações",
+      "Backup seguro na nuvem",
+      "Fácil consulta e análise posterior",
+      "Integração com Component 3 (Reconciliação)"
+    ]
+  },
+  "data_structure": {
+    "json_format": {
+      "metadata": {
+        "banco": "Bradesco",
+        "agencia": "2029", 
+        "conta": "32610-0",
+        "ano": 2020,
+        "mes": "01"
+      },
+      "resumo": {
+        "saldoInicial": 377565.88,
+        "saldoFinal": 171692.24,
+        "totalCreditos": 314132.63,
+        "totalDebitos": 520006.27,
+        "totalTransacoes": 150
+      },
+      "transacoes": [
+        {
+          "data": "2020-01-02",
+          "lancamento": "TED-TRANSF ELET DISPON",
+          "dcto": "8640178",
+          "credito": 9500.00,
+          "debito": 0,
+          "saldo": 387065.88
+        }
+      ]
+    }
+  },
+  "best_practices": {
+    "security": [
+      "Credenciais Google Drive criptografadas",
+      "Acesso por pasta específica",
+      "Log de todas as operações"
+    ],
+    "performance": [
+      "Upload assíncrono", 
+      "Validação prévia dos dados",
+      "Retry logic para falhas"
+    ],
+    "organization": [
+      "Estrutura de pastas padronizada",
+      "Nomenclatura consistente",
+      "Metadata completa em cada arquivo"
+    ]
+  },
+  "integration_component3": {
+    "description": "Component 3 poderá consultar diretamente os arquivos no Google Drive",
+    "query_pattern": "Buscar por Banco_Agencia_Conta para comparar com dados Nibo",
+    "reconciliation_ready": true
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "error_fix": "Chat Trigger Response Mode",
+  "problema": "Response Mode deve ser Respond Nodes",
+  "solucao": "Configurar Chat Trigger corretamente",
+  "configuracao_correta": {
+    "parameters": {
+      "public": true,
+      "responseMode": "respondNodes",
+      "options": {
+        "allowFileUploads": true,
+        "loadPreviousSession": false
+      }
+    }
+  },
+  "instrucoes": [
+    "1. Abra o node 'Chat PDF Upload'",
+    "2. Em 'Response Mode' selecione 'Respond Nodes'",  
+    "3. Mantenha 'Allow File Uploads' = true",
+    "4. Salve o workflow"
+  ]
+}

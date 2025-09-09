@@ -1,0 +1,56 @@
+{
+  "name": "Component 4 - Conciliador",
+  "description": "Teste isolado do motor de conciliação Nibo x Banco",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "test/conciliar",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook_test_conciliar",
+      "name": "Webhook Test Conciliador",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-1000, 1400],
+      "webhookId": "test-conciliar-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// TESTE COMPONENTE 4: CONCILIADOR\nconsole.log('=== CONCILIADOR TEST ===');\nconsole.log('Input:', JSON.stringify($json));\n\n// Simular dados do banco (extrato)\nconst dadosBanco = [\n  { data: '2020-01-03', descricao: 'TED RECEBIDA - CLIENTE ABC', valor: 5000.00 },\n  { data: '2020-01-05', descricao: 'PAGTO FORNECEDOR XYZ', valor: -1500.00 },\n  { data: '2020-01-10', descricao: 'TARIFA BANCARIA', valor: -45.00 },\n  { data: '2020-01-15', descricao: 'PIX RECEBIDO', valor: 750.00 },\n  { data: '2020-01-20', descricao: 'BOLETO PAGO', valor: -2300.00 }\n];\n\n// Simular dados do Nibo\nconst dadosNibo = [\n  { data: '2020-01-03', descricao: 'Recebimento Cliente ABC - NF 1234', valor: 5000.00, id: 'nibo_001' },\n  { data: '2020-01-05', descricao: 'Pagamento Fornecedor XYZ - NF 5678', valor: -1500.00, id: 'nibo_002' },\n  { data: '2020-01-10', descricao: 'Tarifas Bancarias', valor: -45.00, id: 'nibo_003' },\n  { data: '2020-01-15', descricao: 'Recebimento PIX - Cliente DEF', valor: 750.00, id: 'nibo_004' },\n  { data: '2020-01-20', descricao: 'Pagamento Boleto - Aluguel', valor: -2300.00, id: 'nibo_005' }\n];\n\n// Função de conciliação\nfunction conciliar(banco, nibo) {\n  const matches = [];\n  const pendentes_banco = [...banco];\n  const pendentes_nibo = [...nibo];\n  const conciliados = [];\n  \n  // Algoritmo 1: Match exato por valor e data\n  banco.forEach((itemBanco, idxBanco) => {\n    nibo.forEach((itemNibo, idxNibo) => {\n      if (itemBanco.valor === itemNibo.valor && \n          itemBanco.data === itemNibo.data &&\n          !conciliados.includes(itemNibo.id)) {\n        \n        matches.push({\n          tipo: 'MATCH_EXATO',\n          banco: itemBanco,\n          nibo: itemNibo,\n          confianca: 98,\n          criterio: 'Valor + Data idênticos'\n        });\n        \n        conciliados.push(itemNibo.id);\n        pendentes_banco.splice(pendentes_banco.indexOf(itemBanco), 1);\n        pendentes_nibo.splice(pendentes_nibo.indexOf(itemNibo), 1);\n      }\n    });\n  });\n  \n  // Algoritmo 2: Match por palavra-chave\n  const keywords = {\n    'TED': ['Recebimento', 'Transferencia'],\n    'PIX': ['PIX', 'Instantaneo'],\n    'BOLETO': ['Boleto', 'Pagamento'],\n    'TARIFA': ['Tarifa', 'Taxa'],\n    'FORNECEDOR': ['Fornecedor', 'Pagamento']\n  };\n  \n  pendentes_banco.forEach(itemBanco => {\n    pendentes_nibo.forEach(itemNibo => {\n      if (Math.abs(itemBanco.valor - itemNibo.valor) < 0.01) {\n        let matchFound = false;\n        \n        for (let [bankKey, niboKeys] of Object.entries(keywords)) {\n          if (itemBanco.descricao.includes(bankKey)) {\n            for (let niboKey of niboKeys) {\n              if (itemNibo.descricao.includes(niboKey)) {\n                matches.push({\n                  tipo: 'MATCH_KEYWORD',\n                  banco: itemBanco,\n                  nibo: itemNibo,\n                  confianca: 85,\n                  criterio: `Palavra-chave: ${bankKey} → ${niboKey}`\n                });\n                matchFound = true;\n                break;\n              }\n            }\n          }\n          if (matchFound) break;\n        }\n      }\n    });\n  });\n  \n  return {\n    matches: matches,\n    pendentes_banco: pendentes_banco,\n    pendentes_nibo: pendentes_nibo,\n    estatisticas: {\n      total_banco: banco.length,\n      total_nibo: nibo.length,\n      total_matches: matches.length,\n      match_exato: matches.filter(m => m.tipo === 'MATCH_EXATO').length,\n      match_keyword: matches.filter(m => m.tipo === 'MATCH_KEYWORD').length,\n      taxa_sucesso: Math.round((matches.length / Math.max(banco.length, nibo.length)) * 100)\n    }\n  };\n}\n\n// Executar conciliação\nconst resultado = conciliar(dadosBanco, dadosNibo);\n\n// Preparar resposta\nconst response = {\n  success: true,\n  component: 'conciliador',\n  timestamp: new Date().toISOString(),\n  message: 'Conciliação executada com sucesso',\n  resultado: resultado,\n  resumo: {\n    texto: `Conciliação Completa\\n` +\n           `Taxa de Sucesso: ${resultado.estatisticas.taxa_sucesso}%\\n` +\n           `Matches: ${resultado.estatisticas.total_matches}/${resultado.estatisticas.total_banco}\\n` +\n           `- Exatos: ${resultado.estatisticas.match_exato}\\n` +\n           `- Por Palavra-chave: ${resultado.estatisticas.match_keyword}\\n` +\n           `Pendentes Banco: ${resultado.pendentes_banco.length}\\n` +\n           `Pendentes Nibo: ${resultado.pendentes_nibo.length}`\n  },\n  detalhes_matches: resultado.matches.map(m => ({\n    tipo: m.tipo,\n    confianca: `${m.confianca}%`,\n    banco: `${m.banco.data} - ${m.banco.descricao} - R$ ${m.banco.valor}`,\n    nibo: `${m.nibo.data} - ${m.nibo.descricao} - R$ ${m.nibo.valor}`,\n    criterio: m.criterio\n  }))\n};\n\nconsole.log('Conciliador Response:', response);\n\nreturn [response];"
+      },
+      "id": "code_conciliador_test",
+      "name": "Conciliador Component",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-800, 1400]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "respond_conciliador_test",
+      "name": "Respond Conciliador Test",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [-600, 1400]
+    }
+  ],
+  "connections": {
+    "Webhook Test Conciliador": {
+      "main": [[{
+        "node": "Conciliador Component",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Conciliador Component": {
+      "main": [[{
+        "node": "Respond Conciliador Test",
+        "type": "main",
+        "index": 0
+      }]]
+    }
+  }
+}

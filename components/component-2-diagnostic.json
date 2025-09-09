@@ -1,0 +1,70 @@
+{
+  "name": "Component 2 - Diagnostic Test",
+  "nodes": [
+    {
+      "id": "webhook_entry",
+      "name": "Webhook Test",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-600, 300],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "component2/diagnostic-test",
+        "responseMode": "responseNode"
+      }
+    },
+    {
+      "id": "simple_response",
+      "name": "Simple Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-400, 300],
+      "parameters": {
+        "jsCode": "// Simple diagnostic response\nconst input = $json;\n\nreturn [{\n  success: true,\n  message: 'Component 2 Diagnostic Test funcionando!',\n  timestamp: new Date().toISOString(),\n  inputReceived: input,\n  component: 'diagnostic_test',\n  status: 'OK'\n}];"
+      }
+    },
+    {
+      "id": "response",
+      "name": "Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [-200, 300],
+      "parameters": {
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook Test": {
+      "main": [[
+        {
+          "node": "Simple Response",
+          "type": "main",
+          "index": 0
+        }
+      ]]
+    },
+    "Simple Response": {
+      "main": [[
+        {
+          "node": "Response",
+          "type": "main",
+          "index": 0
+        }
+      ]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null
+}

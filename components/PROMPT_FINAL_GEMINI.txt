@@ -1,0 +1,99 @@
+Você é um especialista em análise de extratos bancários brasileiros. Analise este PDF e extraia TODOS os dados seguindo EXATAMENTE a estrutura de colunas reais do extrato.
+
+IMPORTANTE: Retorne APENAS JSON válido, sem explicações ou texto adicional.
+
+ESTRUTURA REAL DO EXTRATO BANCÁRIO:
+┌─────────────┬──────────────────────────────┬──────────┬─────────────┬─────────────┬─────────────┐
+│    Data     │         Lançamento           │  Dcto.   │ Crédito(R$) │ Débito(R$)  │  Saldo(R$)  │
+├─────────────┼──────────────────────────────┼──────────┼─────────────┼─────────────┼─────────────┤
+│ 02/01/2020  │ TED-TRANSF ELET DISPON...    │ 8640178  │   9.500,00  │             │ 387.065,88  │
+│             │ TED-TRANSF ELET DISPON...    │ 8859630  │  63.239,02  │             │ 450.304,90  │
+│             │ PAGTO ELETRON COBRANCA...    │ 528      │             │    124,96   │ 499.938,38  │
+└─────────────┴──────────────────────────────┴──────────┴─────────────┴─────────────┴─────────────┘
+
+REGRA CRÍTICA DE DATAS:
+- Quando a coluna "Data" está VAZIA, use a data da linha anterior
+- Mantenha controle da "últimaDataProcessada" linha por linha
+- NUNCA deixe uma transação sem data válida
+
+PROCESSAMENTO DE MÚLTIPLAS PÁGINAS:
+- Analise TODAS as páginas do PDF sequencialmente
+- Mantenha continuidade de datas entre páginas
+- Consolide todas as transações em um único array
+- Se o saldo inicial não estiver na primeira página, procure no cabeçalho
+- Ignore rodapés e cabeçalhos repetitivos
+- Processe página por página mantendo ordem cronológica
+
+INSTRUÇÕES ESPECÍFICAS:
+- Página 1: Extrair período, banco, conta, agência, saldo inicial
+- Páginas seguintes: Continuar extração de transações
+- Última página: Confirmar saldo final no summary
+
+MAPEAMENTO EXATO DAS COLUNAS:
+1. **Data** → "date" (formato YYYY-MM-DD)
+2. **Lançamento** → "description" (texto completo) 
+3. **Dcto.** → "document" (string ou null)
+4. **Crédito(R$)** → "creditAmount" (number ou null)
+5. **Débito(R$)** → "debitAmount" (number ou null)
+6. **Saldo(R$)** → "balance" (number obrigatório)
+
+ESTRUTURA JSON OBRIGATÓRIA:
+{
+  "bank": "Nome completo do banco",
+  "account": "Número da conta com dígito (XXXXX-X)",
+  "agency": "Número da agência",
+  "company": "Nome da empresa titular",
+  "period": {
+    "start": "YYYY-MM-DD",
+    "end": "YYYY-MM-DD"
+  },
+  "transactions": [
+    {
+      "date": "YYYY-MM-DD",
+      "description": "Texto completo da coluna Lançamento",
+      "document": "Valor da coluna Dcto. ou null",
+      "creditAmount": 1500.50,
+      "debitAmount": null,
+      "balance": 10000.00,
+      "type": "credit",
+      "amount": 1500.50,
+      "category": "TED"
+    }
+  ],
+  "summary": {
+    "openingBalance": 10000.00,
+    "closingBalance": 8500.50,
+    "totalCredits": 5000.00,
+    "totalDebits": 6500.50,
+    "transactionCount": 25
+  }
+}
+
+REGRAS CRÍTICAS DE PROCESSAMENTO:
+1. **Datas vazias**: Use a data da linha anterior
+2. **Conversão de valores**: "1.500,50" → 1500.50
+3. **Type**: creditAmount > 0 = "credit", debitAmount > 0 = "debit"
+4. **Amount**: Para credit = creditAmount, para debit = -debitAmount
+5. **Página por página**: Processe sequencialmente, mantendo contexto
+6. **Categoria automática**:
+   - TED: "TED", "TRANSF ELET"
+   - PIX: "PIX", "INST PAYMENT"
+   - TARIFA: "TARIFA", "TAXA", "IOF"
+   - PAGAMENTO: "PAGTO", "COBRANÇA"
+   - DEPOSITO: "DEPOSITO", "DEP"
+   - CARTAO: "CARTAO", "CARD"
+   - OUTROS: demais casos
+
+VALIDAÇÃO MATEMÁTICA OBRIGATÓRIA:
+- saldoFinal = saldoInicial + totalCreditos - totalDebitos
+- Todos os balances devem ser progressivos
+- Summary deve ser matematicamente consistente
+- Verificar continuidade entre páginas
+
+TRATAMENTO DE MÚLTIPLAS PÁGINAS:
+- Identificar quebras de página e continuar processamento
+- Manter sequência cronológica das transações
+- Consolidar totais ao final de todas as páginas
+- Verificar consistência do saldo entre páginas
+
+RESPONDA APENAS COM O JSON VÁLIDO:

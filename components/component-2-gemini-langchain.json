@@ -1,0 +1,177 @@
+{
+  "name": "Component 2 - Gemini LangChain PDF Analyzer",
+  "description": "Análise de PDFs bancários usando nodes LangChain Gemini nativos",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "component2/analyze-pdf-langchain",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook_pdf_langchain",
+      "name": "Webhook PDF LangChain",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-800, 300],
+      "webhookId": "component2-langchain"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Preparar análise com LangChain\nconst pdfPath = $json.pdfPath || '';\nconst month = $json.month || '';\nconst year = $json.year || '';\nconst accountId = $json.accountId || 'f1760167-02c5-45a8-a750-96ff384330d4';\n\n// Validar entrada\nif (!pdfPath && !month && !year) {\n  return [{\n    error: true,\n    message: 'Forneça pdfPath OU month/year',\n    example: {\n      option1: { pdfPath: 'zprojects/nibo_finance/movimento_pdf/2021_pdf/Janeiro.pdf' },\n      option2: { month: 'Janeiro', year: '2021' }\n    }\n  }];\n}\n\n// Construir caminho do PDF se necessário\nlet finalPath = pdfPath;\nif (!pdfPath && month && year) {\n  finalPath = `zprojects/nibo_finance/movimento_pdf/${year}_pdf/${month}.pdf`;\n}\n\n// Preparar prompt especializado para extratos bancários\nconst analysisPrompt = `\nAnalise este extrato bancário em PDF e extraia TODAS as transações.\n\nRetorne um JSON estruturado com o seguinte formato:\n{\n  \"bank\": \"nome do banco\",\n  \"account\": \"número da conta\",\n  \"period\": {\n    \"start\": \"YYYY-MM-DD\",\n    \"end\": \"YYYY-MM-DD\"\n  },\n  \"transactions\": [\n    {\n      \"date\": \"YYYY-MM-DD\",\n      \"description\": \"descrição completa\",\n      \"value\": número (negativo para débitos),\n      \"type\": \"credit\" ou \"debit\",\n      \"balance\": número (saldo após transação)\n    }\n  ],\n  \"summary\": {\n    \"openingBalance\": número,\n    \"closingBalance\": número,\n    \"totalCredits\": número,\n    \"totalDebits\": número,\n    \"transactionCount\": número\n  }\n}\n\nIMPORTANTE:\n- Extraia TODAS as transações visíveis\n- Use valores negativos para débitos\n- Mantenha descrições originais\n- Formato de data: YYYY-MM-DD\n- Valores numéricos sem formatação\n`;\n\nreturn [{\n  pdfPath: finalPath,\n  accountId: accountId,\n  month: month || 'auto',\n  year: year || 'auto',\n  analysisPrompt: analysisPrompt,\n  operation: 'langchain_analyze'\n}];"
+      },
+      "id": "prepare_langchain_analysis",
+      "name": "Prepare LangChain Analysis",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-600, 300]
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "purpose",
+                "value": "bank_statement_analysis"
+              },
+              {
+                "name": "accountId", 
+                "value": "={{ $json.accountId }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "upload_pdf_gemini",
+      "name": "Upload PDF to Gemini",
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [-400, 300],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "gemini_credentials",
+          "name": "Google Gemini API"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "resource": "document",
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gemini-1.5-pro"
+        },
+        "prompt": "={{ $node.prepare_langchain_analysis.json.analysisPrompt }}",
+        "options": {
+          "temperature": 0.1,
+          "maxTokens": 8192,
+          "responseFormat": "json"
+        }
+      },
+      "id": "analyze_pdf_gemini",
+      "name": "Analyze PDF with Gemini",
+      "type": "@n8n/n8n-nodes-langchain.googleGemini", 
+      "typeVersion": 1,
+      "position": [-200, 300],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "gemini_credentials",
+          "name": "Google Gemini API"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Processar resposta LangChain Gemini\nconst geminiResponse = $node.analyze_pdf_gemini.json;\nconst uploadResponse = $node.upload_pdf_gemini.json;\nconst config = $node.prepare_langchain_analysis.json;\n\n// Verificar erros\nif (geminiResponse.error || uploadResponse.error) {\n  return [{\n    success: false,\n    error: 'LangChain Gemini Error',\n    uploadError: uploadResponse.error,\n    analysisError: geminiResponse.error,\n    message: 'Erro ao processar PDF com LangChain Gemini'\n  }];\n}\n\n// Extrair dados da resposta\nlet extractedData;\ntry {\n  // LangChain pode retornar formato diferente\n  const content = geminiResponse.response || geminiResponse.content || geminiResponse.text;\n  \n  if (typeof content === 'string') {\n    extractedData = JSON.parse(content);\n  } else if (typeof content === 'object') {\n    extractedData = content;\n  } else {\n    throw new Error('Formato de resposta não reconhecido');\n  }\n} catch (error) {\n  return [{\n    success: false,\n    error: 'Parse Error',\n    message: 'Erro ao processar resposta LangChain Gemini',\n    rawResponse: geminiResponse,\n    parseError: error.message\n  }];\n}\n\n// Validar estrutura dos dados\nif (!extractedData.transactions || !Array.isArray(extractedData.transactions)) {\n  return [{\n    success: false,\n    error: 'Invalid Data Structure',\n    message: 'PDF analisado mas estrutura de transações inválida',\n    extractedData: extractedData\n  }];\n}\n\n// Formatar resposta final\nreturn [{\n  success: true,\n  component: 'component2_langchain_analyzer',\n  method: 'langchain_gemini',\n  pdfPath: config.pdfPath,\n  accountId: config.accountId,\n  fileId: uploadResponse.fileId || 'unknown',\n  extractedData: extractedData,\n  summary: {\n    bank: extractedData.bank || 'Unknown',\n    period: extractedData.period,\n    transactionCount: extractedData.transactions?.length || 0,\n    totalCredits: extractedData.summary?.totalCredits || 0,\n    totalDebits: extractedData.summary?.totalDebits || 0,\n    balance: extractedData.summary?.closingBalance || 0\n  },\n  message: `✅ PDF analisado com LangChain! ${extractedData.transactions?.length || 0} transações encontradas.`,\n  timestamp: new Date().toISOString()\n}];"
+      },
+      "id": "process_langchain_response",
+      "name": "Process LangChain Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [0, 300]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "respond_langchain",
+      "name": "Respond LangChain",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [200, 300]
+    }
+  ],
+  "connections": {
+    "webhook_pdf_langchain": {
+      "main": [
+        [
+          {
+            "node": "prepare_langchain_analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "prepare_langchain_analysis": {
+      "main": [
+        [
+          {
+            "node": "upload_pdf_gemini",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "upload_pdf_gemini": {
+      "main": [
+        [
+          {
+            "node": "analyze_pdf_gemini",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "analyze_pdf_gemini": {
+      "main": [
+        [
+          {
+            "node": "process_langchain_response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "process_langchain_response": {
+      "main": [
+        [
+          {
+            "node": "respond_langchain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateId": "component2-langchain-gemini"
+  },
+  "pinData": {},
+  "versionId": "2.0.0",
+  "triggerCount": 1,
+  "tags": ["pdf", "gemini", "langchain", "banking"]
+}
